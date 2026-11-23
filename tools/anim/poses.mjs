@@ -107,3 +107,25 @@ export const benchFlag = (torso, legN, legF) => ({
   legF,
   root: { by: 'hip', at: hipFromShoulder2(72, 286, torso, 270) },
 })
+
+// ---- helpers added by builder C (variant patterns) ----
+/**
+ * face-down straight body with the toes (ankle at `toe`) resting somewhere other than the floor (feet on a bench):
+ * the shoulder sits at height `shoulderY`, the torso angle follows from the body length; hands at `hand`
+ */
+export const plankTo = (toe, shoulderY, hand) => {
+  const L = LEN.thigh + LEN.shin + LEN.torso
+  const dy = shoulderY - toe[1]
+  const dx = -Math.sqrt(L * L - dy * dy)
+  const torso = (((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360
+  const d = dir(torso)
+  const leg = { ik: toe, bend: 'back', foot: 160 }
+  return {
+    torso,
+    armN: hands(hand[0], hand[1]),
+    armF: hands(hand[0], hand[1]),
+    legN: leg,
+    legF: leg,
+    root: { by: 'hip', at: [toe[0] + d[0] * (LEN.thigh + LEN.shin), toe[1] + d[1] * (LEN.thigh + LEN.shin)] },
+  }
+}
