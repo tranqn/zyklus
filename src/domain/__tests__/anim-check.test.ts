@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ANIMATION, MOBILITY_ANIMATION } from '../animations'
 import { ANIM_VERSION } from '../animVersions'
-import { CLIPS } from '../clips'
+import { CLIP_VERSION } from '../clipVersions'
 
 type Issue = { kind: string; detail: string; t: number; value: number }
 type Result = { name: string; issues: Issue[] }
@@ -32,7 +32,7 @@ describe('animation poses (tools/anim/check.mjs)', () => {
   })
 
   it('every 3D clip exists in both themes with poster and HEVC variant', () => {
-    const missing = Object.values(CLIPS).flatMap((c) =>
+    const missing = Object.keys(CLIP_VERSION).flatMap((c) =>
       ['light', 'dark'].flatMap((th) => ['.mp4', '.hevc.mp4', '.jpg'].map((ext) => `${c}-${th}${ext}`)),
     ).filter((f) => !existsSync(new URL(`../../../public/anim3d/${f}`, import.meta.url)))
     expect(missing).toEqual([])

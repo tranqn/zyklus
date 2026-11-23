@@ -1,31 +1,12 @@
+import { CLIP_VERSION } from './clipVersions'
+
 /**
- * 3D exercise clips (pilot, rendered with Blender by tools/anim3d). An exercise listed here plays
- * public/anim3d/<clip>-<light|dark>.mp4 instead of its Lottie animation when the device has the
- * test switch on (Settings). Everything else keeps the 2D animation.
+ * 3D exercise clips (Blender, tools/anim3d). Clips share the pattern names of the 2D animations
+ * (domain/animations.ts); a pattern with a clip plays public/anim3d/<pattern>-<light|dark>.mp4,
+ * every other pattern keeps its Lottie animation.
  */
-export const CLIPS: Record<string, string> = {
-  'kniebeuge-lh': 'squat',
-  'rdl-lh': 'hinge',
-  'bankdruecken-lh': 'bench_press',
-  klimmzuege: 'pullup',
-  liegestuetze: 'push_up',
-}
+export const hasClip = (pattern: string | undefined): pattern is string => !!pattern && pattern in CLIP_VERSION
 
-const KEY = 'zyklus-3d'
+export const clipBase = (pattern: string, dark: boolean) => `./anim3d/${pattern}-${dark ? 'dark' : 'light'}`
 
-export function clipsEnabled(): boolean {
-  try {
-    return localStorage.getItem(KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-export function setClipsEnabled(on: boolean) {
-  try {
-    if (on) localStorage.setItem(KEY, '1')
-    else localStorage.removeItem(KEY)
-  } catch {
-    // storage blocked: the switch simply does not stick
-  }
-}
+export const clipVersion = (pattern: string) => CLIP_VERSION[pattern] ?? '0'

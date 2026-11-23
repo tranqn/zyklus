@@ -2,7 +2,7 @@
 // Angles: 0 = up, 90 = forward (figure faces right), 180 = down, 270 = back.
 /* eslint-disable no-unused-vars */
 import { dir, FLOOR_Y, LEN } from './rig.mjs'
-import { ANKLE_Y, X, hangArms, feet, hands, plank, stand, hipFromShoulder, flag, seatedLegs, KNEE_Y, kneel, quad, frontLegs, toePlank, hipFromShoulder2, seatedFront, benchFlag } from './poses.mjs'
+import { ANKLE_Y, X, hangArms, feet, hands, plank, stand, hipFromShoulder, flag, seatedLegs, KNEE_Y, kneel, quad, frontLegs, toePlank, hipFromShoulder2, seatedFront, benchFlag, plankTo } from './poses.mjs'
 
 /** hip of a body that hangs from fixed shoulders when the figure is drawn at `scale` (see spec.scale) */
 const SC = 0.82
@@ -20,6 +20,23 @@ const invRow = (torso) => {
   const leg = torso + 180
   return { torso, armN: hands(140, 194, 'back'), armF: hands(143, 196, 'back'), legN: [leg, leg, torso + 105], legF: [leg + 1, leg + 1, torso + 105], root: { by: 'hip', at: hip } }
 }
+
+/** standing overhead press at scale SC (the figure would hit the canvas edge at full size): hip and shoulder height, torso upright */
+const OHP_HIP_Y = ANKLE_Y - (LEN.thigh + LEN.shin) * SC + 1
+const OHP_SH_Y = OHP_HIP_Y - LEN.torso * SC
+const OHP_X = 176
+const ohp = (armN, armF, over = {}) => ({ torso: 0, armN, armF, legN: feet(), legF: feet(), root: { by: 'hip', at: [OHP_X, OHP_HIP_Y] }, ...over })
+
+/** hack squat machine: the lower back stays on the pad that slides down the rail (rail direction = 25 deg back from vertical) */
+const HACK = (s) => ({ torso: 335, armN: [178, 176], armF: [176, 174], legN: { ik: [226, ANKLE_Y], bend: 'fwd', foot: 90 }, legF: { ik: [222, ANKLE_Y], bend: 'fwd', foot: 90 }, root: { by: 'hip', at: [190 + s * 0.4226, 172 + s * 0.906] } })
+
+/** calf raise on a step (top y 308): heel dropped, flat, raised; the hip height follows the ankle (leg 149 px) */
+const CALF_X = 180
+const calf = (ankleY, foot, hipY) => ({ leg: { ik: [CALF_X, ankleY], bend: 'fwd', foot }, hipY })
+const CALF_DOWN = calf(316, 57, 167)
+const CALF_UP = calf(286, 128, 137)
+const calfPose = ({ leg, hipY }, over = {}) => stand({ legN: leg, legF: leg, root: { by: 'hip', at: [X - 4, hipY] }, ...over })
+const CALF_STEP = { type: 'block', x: 212, y: 320, w: 80, h: 24 }
 
 export const STRENGTH = {
   squat: {
@@ -541,4 +558,325 @@ export const STRENGTH = {
       { pose: benchFlag(254, [80, 118, 118], [82, 120, 120]), hold: 0.15, move: 1.0 },
     ],
   },
+  // ---- variants (builder C): equipment, body position or tempo that the first pattern did not show ----
+  // Maschine: Rücken an der Lehne, Griffe auf Brusthöhe, die hebelartigen Griffarme laufen von hinten nach vorn
+  chest_press_machine: {
+    label: 'Brustpresse (Maschine)',
+    props: [{ type: 'block', x: 168, y: 276, w: 74, h: 14 }, { type: 'block', x: 128, y: 190, w: 18, h: 150 }, { type: 'block', x: 128, y: 300, w: 12, h: 52 }, { type: 'cable', at: [108, 226], to: 'handN' }, { type: 'handle' }],
+    phases: [
+      { pose: { torso: 0, armN: hands(196, 168, 'back'), armF: hands(192, 170, 'back'), ...seatedLegs(168), root: { by: 'hip', at: [168, 262] } }, hold: 0.2, move: 1.0 },
+      { pose: { torso: 0, armN: hands(274, 166, 'back'), armF: hands(270, 168, 'back'), ...seatedLegs(168), root: { by: 'hip', at: [168, 262] } }, hold: 0.25, move: 1.1 },
+    ],
+  },
+  // Füße auf einer Bank (Oberkante y 235): der Körper liegt fast waagerecht, unten sinkt der Kopf unter die Füße
+  push_up_feet_elevated: {
+    label: 'Liegestütze mit erhöhten Füßen',
+    props: [{ type: 'bench', x: 318, y: 238, w: 64, legs: false }, { type: 'block', x: 300, y: 281, w: 8, h: 84 }, { type: 'block', x: 336, y: 281, w: 8, h: 84 }],
+    phases: [
+      { pose: plankTo([334, 207], 212, [94, FLOOR_Y - 4]), hold: 0.25, move: 1.0 },
+      { pose: plankTo([334, 207], 268, [94, FLOOR_Y - 4]), hold: 0.1, move: 0.9 },
+    ],
+  },
+  // Füße auf der Bank, Hände auf Griffen (Oberkante y 302): die Brust sinkt unter die Höhe der Hände
+  push_up_deficit: {
+    label: 'Decline-Defizit-Liegestütze',
+    props: [{ type: 'bench', x: 318, y: 238, w: 64, legs: false }, { type: 'block', x: 300, y: 281, w: 8, h: 84 }, { type: 'block', x: 336, y: 281, w: 8, h: 84 }, { type: 'block', x: 94, y: 312, w: 40, h: 20 }],
+    phases: [
+      { pose: plankTo([334, 207], 196, [94, 298]), hold: 0.25, move: 1.0 },
+      { pose: plankTo([334, 207], 274, [94, 298]), hold: 0.25, move: 1.0 },
+    ],
+  },
+  // Brustdips: Oberkörper nach vorn geneigt, die Beine hängen gebeugt hinter dem Körper
+  dips_chest: {
+    label: 'Dips (Brustfokus)',
+    floor: false,
+    scale: SC,
+    props: [{ type: 'bar', x: 192, y: 170 }],
+    phases: [
+      { pose: { torso: 24, armN: hands(190, 172, 'back'), armF: hands(190, 172, 'back'), legN: [170, 245, 200], legF: [174, 249, 204], root: { by: 'hip', at: hang(190, 86, 24) } }, hold: 0.25, move: 1.0 },
+      { pose: { torso: 40, armN: hands(190, 172, 'back'), armF: hands(190, 172, 'back'), legN: [170, 245, 200], legF: [174, 249, 204], root: { by: 'hip', at: hang(182, 128, 40) } }, hold: 0.1, move: 0.9 },
+    ],
+  },
+  // Trizepsdips: Oberkörper aufrecht, die Ellbogen zeigen nach hinten
+  dips_triceps: {
+    label: 'Dips (Trizepsfokus)',
+    floor: false,
+    scale: SC,
+    props: [{ type: 'bar', x: 192, y: 170 }],
+    phases: [
+      { pose: { torso: 2, armN: hands(190, 172, 'back'), armF: hands(190, 172, 'back'), legN: [182, 252, 196], legF: [186, 256, 200], root: { by: 'hip', at: hang(190, 84, 2) } }, hold: 0.25, move: 1.0 },
+      { pose: { torso: 0, armN: hands(190, 172, 'back'), armF: hands(190, 172, 'back'), legN: [182, 252, 196], legF: [186, 256, 200], root: { by: 'hip', at: hang(186, 126, 0) } }, hold: 0.1, move: 0.9 },
+    ],
+  },
+  // Negativ: oben starten, in vier Sekunden ablassen, unten kurz hängen, schnell wieder hoch (Sprung)
+  pullup_negative: {
+    label: 'Negative Klimmzüge',
+    floor: false,
+    scale: SC,
+    props: [{ type: 'bar', x: 182, y: 30 }],
+    phases: [
+      { pose: { torso: 350, armN: hands(182, 32, 'back'), armF: hands(182, 32, 'back'), legN: [172, 196, 166], legF: [176, 202, 170], root: { by: 'hip', at: hang(162, 36, 350) } }, hold: 0.5, move: 2.0 },
+      { pose: { torso: 348, armN: hands(182, 32, 'back'), armF: hands(182, 32, 'back'), legN: [175, 198, 168], legF: [179, 204, 172], root: { by: 'hip', at: hang(164, 70, 348) } }, move: 2.0 },
+      { pose: { torso: 0, armN: hands(182, 32, 'back'), armF: hands(182, 32, 'back'), legN: [178, 200, 170], legF: [182, 206, 174], root: { by: 'hip', at: hang(182, 120, 0) } }, hold: 0.4, move: 0.8 },
+    ],
+  },
+  // Klimmzugmaschine: die Knie liegen auf einem Polster, das am Gegengewicht-Seil hängt
+  pullup_assisted: {
+    label: 'Klimmzüge assistiert (Maschine)',
+    floor: false,
+    scale: SC,
+    props: [{ type: 'bar', x: 182, y: 30 }, { type: 'block', x: 262, y: 200, w: 14, h: 340 }, { type: 'cable', at: [262, 20], to: 'kneeN' }, { type: 'kneepad' }],
+    phases: [
+      { pose: { torso: 0, armN: hands(182, 32, 'back'), armF: hands(182, 32, 'back'), legN: [182, 268, 270], legF: [184, 270, 270], root: { by: 'hip', at: hang(182, 120, 0) } }, hold: 0.25, move: 1.1 },
+      { pose: { torso: 350, armN: hands(182, 32, 'back'), armF: hands(182, 32, 'back'), legN: [180, 266, 270], legF: [182, 268, 270], root: { by: 'hip', at: hang(162, 36, 350) } }, hold: 0.2, move: 1.1 },
+    ],
+  },
+  // Band hoch am Anker befestigt, im Sitzen zur Brust ziehen
+  lat_pulldown_band: {
+    label: 'Latzug mit Band',
+    props: [{ type: 'block', x: 176, y: 14, w: 90, h: 14 }, { type: 'band', at: [172, 20], to: 'handN' }, { type: 'block', x: 160, y: 274, w: 60, h: 14 }, { type: 'handle' }],
+    phases: [
+      { pose: { torso: 354, armN: hands(170, 62, 'back'), armF: hands(166, 64, 'back'), ...seatedLegs(160), root: { by: 'hip', at: [160, 258] } }, hold: 0.15, move: 1.0 },
+      { pose: { torso: 346, armN: hands(176, 166, 'back'), armF: hands(172, 168, 'back'), ...seatedLegs(160), root: { by: 'hip', at: [160, 258] } }, hold: 0.3, move: 1.1 },
+    ],
+  },
+  // Einarmiges Rudern: ein Knie und die Hand der Stützseite auf der Bank, der Rücken fast waagerecht, die Hantel hängt unter der Schulter
+  row_one_arm_db: {
+    label: 'Einarmiges Kurzhantelrudern (Knie und Hand auf der Bank)',
+    props: [{ type: 'bench', x: 170, y: 267, w: 190, legs: false }, { type: 'block', x: 92, y: 297, w: 8, h: 50 }, { type: 'block', x: 248, y: 297, w: 8, h: 50 }, { type: 'plate', d: 26 }],
+    phases: [
+      { pose: { torso: 77, armN: hands(242, 254, 'back'), armF: hands(228, 258, 'back'), legN: [171, 270, 270], legF: { ik: [128, ANKLE_Y], bend: 'fwd', foot: 90 }, root: { by: 'hip', at: [150, 174] } }, hold: 0.2, move: 0.9 },
+      { pose: { torso: 77, armN: hands(198, 196, 'back'), armF: hands(228, 258, 'back'), legN: [171, 270, 270], legF: { ik: [128, ANKLE_Y], bend: 'fwd', foot: 90 }, root: { by: 'hip', at: [150, 174] } }, hold: 0.3, move: 1.0 },
+    ],
+  },
+  // Brust liegt auf der Schrägbank (Polster als Linie vor dem Körper), die Arme hängen nach unten
+  row_chest_supported_db: {
+    label: 'Brustgestütztes Kurzhantelrudern (Schrägbank)',
+    props: [{ type: 'cable', at: [187, 176], to: [242, 121] }, { type: 'cable', at: [190, 179], to: [245, 124] }, { type: 'cable', at: [193, 182], to: [248, 127] }, { type: 'cable', at: [190, 182], to: [200, 322] }, { type: 'dumbbells' }],
+    phases: [
+      { pose: { torso: 45, armN: hands(217, 216, 'back'), armF: hands(213, 218, 'back'), legN: { ik: [140, ANKLE_Y], bend: 'fwd', foot: 90 }, legF: { ik: [128, ANKLE_Y], bend: 'fwd', foot: 90 }, root: { by: 'hip', at: [150, 178] } }, hold: 0.2, move: 0.9 },
+      { pose: { torso: 45, armN: hands(190, 166, 'back'), armF: hands(186, 168, 'back'), legN: { ik: [140, ANKLE_Y], bend: 'fwd', foot: 90 }, legF: { ik: [128, ANKLE_Y], bend: 'fwd', foot: 90 }, root: { by: 'hip', at: [150, 178] } }, hold: 0.35, move: 1.0 },
+    ],
+  },
+  // Maschine: Brust am Polster, die Griffe sitzen an einem Hebel vor der Maschine
+  row_machine_chest: {
+    label: 'Rudern brustgestützt (Maschine)',
+    props: [{ type: 'block', x: 150, y: 276, w: 64, h: 14 }, { type: 'block', x: 178, y: 188, w: 14, h: 96 }, { type: 'block', x: 336, y: 250, w: 14, h: 140 }, { type: 'cable', at: [330, 212], to: 'handN' }, { type: 'handle' }],
+    phases: [
+      { pose: { torso: 4, armN: hands(262, 176, 'back'), armF: hands(258, 178, 'back'), ...seatedLegs(150), root: { by: 'hip', at: [150, 262] } }, hold: 0.15, move: 1.0 },
+      { pose: { torso: 4, armN: hands(190, 190, 'back'), armF: hands(186, 192, 'back'), ...seatedLegs(150), root: { by: 'hip', at: [150, 262] } }, hold: 0.3, move: 1.0 },
+    ],
+  },
+  // Stehend mit der Langhantel: Stange auf den Schlüsselbeinen, am Gesicht vorbei nach oben
+  press_standing_barbell: {
+    label: 'Schulterdrücken stehend (Langhantel)',
+    scale: SC,
+    props: [{ type: 'plate', d: 30 }],
+    phases: [
+      { pose: ohp(hands(OHP_X + 24, OHP_SH_Y - 4, 'back'), hands(OHP_X + 22, OHP_SH_Y - 2, 'back')), hold: 0.25, move: 1.1 },
+      { pose: ohp(hands(OHP_X + 10, OHP_SH_Y - 84, 'back'), hands(OHP_X + 8, OHP_SH_Y - 84, 'back')), hold: 0.3, move: 1.2 },
+    ],
+  },
+  // Einarmig: die Kettlebell liegt in der Rack-Position am Schlüsselbein, der andere Arm hängt
+  press_kettlebell: {
+    label: 'Schulterdrücken (Kettlebell)',
+    scale: SC,
+    props: [{ type: 'kettlebell', d: 26 }],
+    phases: [
+      { pose: ohp(hands(OHP_X + 26, OHP_SH_Y - 8, 'back'), [178, 178]), hold: 0.25, move: 1.1 },
+      { pose: ohp(hands(OHP_X + 10, OHP_SH_Y - 78, 'back'), [178, 178]), hold: 0.3, move: 1.2 },
+    ],
+  },
+  // Auf dem Band stehen: die Bänder laufen vom Boden unter den Füßen zu den Griffen
+  press_band: {
+    label: 'Schulterdrücken mit Band',
+    scale: SC,
+    props: [{ type: 'band', at: [178, 320], to: 'handF' }, { type: 'band', at: [178, 320], to: 'handN' }, { type: 'handle' }],
+    phases: [
+      { pose: ohp(hands(OHP_X + 24, OHP_SH_Y - 4, 'back'), hands(OHP_X + 22, OHP_SH_Y - 2, 'back')), hold: 0.25, move: 1.0 },
+      { pose: ohp(hands(OHP_X + 10, OHP_SH_Y - 82, 'back'), hands(OHP_X + 8, OHP_SH_Y - 82, 'back')), hold: 0.3, move: 1.1 },
+    ],
+  },
+  // Einarmig am unteren Kabel: das Seil kommt von der Gegenseite quer vor dem Körper hoch
+  lateral_raise_cable: {
+    label: 'Seitheben am Kabel (Frontansicht)',
+    props: [{ type: 'block', x: 70, y: 250, w: 14, h: 150 }, { type: 'cable', at: [76, 298], to: 'handN', front: true }, { type: 'handle' }],
+    phases: [
+      { pose: stand({ armN: [170, 172], armF: [190, 188], legN: feet(196), legF: feet(164) }), hold: 0.2, move: 1.0 },
+      { pose: stand({ armN: [96, 100], armF: [190, 188], legN: feet(196), legF: feet(164) }), hold: 0.25, move: 1.1 },
+    ],
+  },
+  // Sitzmaschine: die Polster der Hebel liegen an den Ellbogen, die Arme heben sich bis Schulterhöhe
+  lateral_raise_machine: {
+    label: 'Seitheben (Maschine, Frontansicht)',
+    len: { thigh: 24 },
+    props: [{ type: 'block', x: 180, y: 242, w: 80, h: 14 }, { type: 'block', x: 180, y: 285, w: 14, h: 74 }, { type: 'block', x: 180, y: 168, w: 64, h: 130 }, { type: 'cable', at: [300, 128], to: 'elbowN' }, { type: 'cable', at: [60, 128], to: 'elbowF' }],
+    phases: [
+      { pose: { torso: 0, armN: [172, 176], armF: [188, 184], ...seatedFront(16), root: { by: 'hip', at: [180, 222] } }, hold: 0.2, move: 1.0 },
+      { pose: { torso: 0, armN: [98, 102], armF: [262, 258], ...seatedFront(16), root: { by: 'hip', at: [180, 222] } }, hold: 0.25, move: 1.1 },
+    ],
+  },
+  // Auf dem Band stehen: das Band läuft von den Füßen zu den Griffen
+  lateral_raise_band: {
+    label: 'Seitheben mit Band (Frontansicht)',
+    props: [{ type: 'band', at: 'ankleN', to: 'handN' }, { type: 'band', at: 'ankleF', to: 'handF' }, { type: 'handle' }],
+    phases: [
+      { pose: stand({ armN: [170, 172], armF: [190, 188], legN: feet(196), legF: feet(164) }), hold: 0.2, move: 1.0 },
+      { pose: stand({ armN: [96, 100], armF: [264, 260], legN: feet(196), legF: feet(164) }), hold: 0.25, move: 1.1 },
+    ],
+  },
+  // Schrägbank (Rückenlehne als Linien, Sitz als Bank): die Arme hängen hinter dem Körper und beugen sich aus der Dehnung
+  curl_incline: {
+    label: 'Schrägbank-Curls (Kurzhantel)',
+    props: [{ type: 'cable', at: [187, 261], to: [73, 195] }, { type: 'cable', at: [191, 255], to: [77, 189] }, { type: 'bench', x: 196, y: 262, w: 70 }, { type: 'dumbbells' }],
+    phases: [
+      { pose: { torso: 300, armN: [186, 186], armF: [184, 184], legN: feet(262), legF: feet(256), root: { by: 'hip', at: [196, 244] } }, hold: 0.25, move: 1.0 },
+      { pose: { torso: 300, armN: [184, 34], armF: [182, 30], legN: feet(262), legF: feet(256), root: { by: 'hip', at: [196, 244] } }, hold: 0.2, move: 1.1 },
+    ],
+  },
+  // Preacher-Maschine: die Oberarme liegen auf dem schrägen Polster, nur die Unterarme bewegen sich
+  curl_machine: {
+    label: 'Bizepsmaschine (Preacher-Polster)',
+    props: [{ type: 'block', x: 150, y: 280, w: 64, h: 14 }, { type: 'cable', at: [142, 179], to: [204, 230] }, { type: 'cable', at: [145, 183], to: [207, 234] }, { type: 'cable', at: [148, 187], to: [210, 238] }, { type: 'cable', at: [206, 232], to: [212, 322] }, { type: 'handle' }],
+    phases: [
+      { pose: { torso: 0, armN: [130, 136], armF: [128, 134], ...seatedLegs(150), root: { by: 'hip', at: [150, 262] } }, hold: 0.2, move: 1.0 },
+      { pose: { torso: 0, armN: [130, 348], armF: [128, 346], ...seatedLegs(150), root: { by: 'hip', at: [150, 262] } }, hold: 0.25, move: 1.1 },
+    ],
+  },
+  // Kabel von einem tiefen Anker hinter dem Körper, Hände mit dem Seil hinter dem Kopf, Ellbogen zeigen nach oben
+  triceps_overhead_cable: {
+    label: 'Überkopf-Trizepsstrecken (Kabel)',
+    scale: SC,
+    props: [{ type: 'block', x: 46, y: 210, w: 14, h: 240 }, { type: 'cable', at: [52, 304], to: 'handN' }, { type: 'handle' }],
+    phases: [
+      { pose: ohp([2, 216], [0, 214], { torso: 8 }), hold: 0.15, move: 1.0 },
+      { pose: ohp([2, 358], [0, 356], { torso: 8 }), hold: 0.3, move: 1.0 },
+    ],
+  },
+  // Hackenschmidt: Rücken am Polster, das auf der Schiene nach unten rutscht, die Füße stehen vorn auf der Plattform
+  hack_squat: {
+    label: 'Hackenschmidt-Kniebeuge',
+    props: [{ type: 'cable', at: [122, 83], to: [215, 282] }, { type: 'cable', at: [126, 81], to: [219, 280] }, { type: 'cable', at: [130, 79], to: [223, 278] }, { type: 'block', x: 252, y: 316, w: 100, h: 14 }],
+    phases: [
+      { pose: HACK(0), hold: 0.25, move: 1.3 },
+      { pose: HACK(80), hold: 0.2, move: 1.1 },
+    ],
+  },
+  // Kettlebell an den Hörnern vor der Brust
+  squat_goblet_kb: {
+    label: 'Goblet Squat (Kettlebell)',
+    // bell held by the horns in front of the chest, elbows down (same arms as the dumbbell goblet)
+    props: [{ type: 'kettlebell', d: 30, offset: 2 }],
+    phases: [
+      { pose: stand({ torso: 4, armN: [150, 20], armF: [148, 18] }), hold: 0.3, move: 1.1 },
+      { pose: stand({ torso: 22, armN: [168, 40], armF: [166, 38], root: { by: 'hip', at: [X - 40, ANKLE_Y - 72] } }), hold: 0.15, move: 1.1 },
+    ],
+  },
+  // Kurzhanteln hängen an den Oberschenkeln entlang
+  hinge_db: {
+    label: 'Hüftbeugen (Rumänisches Kreuzheben, Kurzhantel)',
+    props: [{ type: 'dumbbells' }],
+    phases: [
+      { pose: stand({ torso: 2, armN: [182, 182], armF: [182, 182] }), hold: 0.3, move: 1.2 },
+      { pose: stand({ torso: 78, armN: [178, 180], armF: [178, 180], root: { by: 'hip', at: [X - 46, ANKLE_Y - 138] } }), hold: 0.15, move: 1.0 },
+    ],
+  },
+  // ohne Gewicht: die Arme halten das Gleichgewicht
+  bulgarian_bw: {
+    label: 'Bulgarische Split Squats (Körpergewicht)',
+    props: [{ type: 'bench', x: 70, y: 262, w: 70, legs: false }, { type: 'block', x: 44, y: 293, w: 8, h: 58 }, { type: 'block', x: 96, y: 293, w: 8, h: 58 }],
+    phases: [
+      { pose: { torso: 4, armN: [150, 140], armF: [148, 138], legN: feet(222), legF: { ik: [88, 248], bend: 'fwd', foot: 250 }, root: { by: 'hip', at: [174, ANKLE_Y - 144] } }, hold: 0.25, move: 1.1 },
+      { pose: { torso: 10, armN: [95, 92], armF: [93, 90], legN: feet(222), legF: { ik: [88, 248], bend: 'fwd', foot: 250 }, root: { by: 'hip', at: [158, ANKLE_Y - 86] } }, hold: 0.1, move: 1.0 },
+    ],
+  },
+  // Echter Schritt nach vorn: Fuß hebt ab, setzt vorn auf, das hintere Knie sinkt, dann zurückdrücken in den Stand
+  lunge_forward: {
+    label: 'Ausfallschritte (Kurzhantel)',
+    props: [{ type: 'dumbbells' }],
+    phases: [
+      { pose: { torso: 2, armN: hangArms, armF: hangArms, legN: feet(124), legF: feet(120), root: { by: 'hip', at: [122, ANKLE_Y - 148] } }, hold: 0.25, move: 0.6 },
+      { pose: { torso: 3, armN: hangArms, armF: hangArms, legN: { ik: [190, ANKLE_Y - 30], bend: 'fwd', foot: 100 }, legF: feet(120), root: { by: 'hip', at: [138, ANKLE_Y - 140] } }, move: 0.5 },
+      { pose: { torso: 3, armN: hangArms, armF: hangArms, legN: feet(222), legF: { ik: [118, ANKLE_Y - 24], bend: 'fwd', foot: 150 }, root: { by: 'hip', at: [164, ANKLE_Y - 84] } }, hold: 0.25, move: 0.6 },
+      { pose: { torso: 3, armN: hangArms, armF: hangArms, legN: { ik: [190, ANKLE_Y - 30], bend: 'fwd', foot: 100 }, legF: { ik: [118, ANKLE_Y - 18], bend: 'fwd', foot: 150 }, root: { by: 'hip', at: [138, ANKLE_Y - 136] } }, move: 0.6 },
+    ],
+  },
+  // Schritt zurück: das hintere Bein hebt ab und setzt hinten mit der Fußspitze auf, das vordere Standbein bleibt
+  lunge_reverse: {
+    label: 'Ausfallschritte rückwärts',
+    phases: [
+      { pose: { torso: 2, armN: [130, 108], armF: [128, 106], legN: feet(222), legF: feet(218), root: { by: 'hip', at: [216, ANKLE_Y - 148] } }, hold: 0.25, move: 0.6 },
+      { pose: { torso: 3, armN: [120, 100], armF: [118, 98], legN: feet(222), legF: { ik: [164, ANKLE_Y - 34], bend: 'fwd', foot: 110 }, root: { by: 'hip', at: [206, ANKLE_Y - 138] } }, move: 0.5 },
+      { pose: { torso: 4, armN: [100, 94], armF: [98, 92], legN: feet(222), legF: { ik: [118, ANKLE_Y - 24], bend: 'fwd', foot: 150 }, root: { by: 'hip', at: [164, ANKLE_Y - 84] } }, hold: 0.25, move: 0.6 },
+      { pose: { torso: 3, armN: [120, 100], armF: [118, 98], legN: feet(222), legF: { ik: [150, ANKLE_Y - 30], bend: 'fwd', foot: 110 }, root: { by: 'hip', at: [200, ANKLE_Y - 136] } }, move: 0.6 },
+    ],
+  },
+  // Box vor dem Körper: ganzer Fuß auf der Box, über das vordere Bein hochdrücken, das hintere Knie kommt hoch
+  step_up: {
+    label: 'Step-ups (Kurzhantel)',
+    scale: 0.85,
+    props: [{ type: 'block', x: 250, y: 302, w: 90, h: 40 }, { type: 'dumbbells' }],
+    phases: [
+      { pose: { torso: 10, armN: hangArms, armF: hangArms, legN: { ik: [236, 276], bend: 'fwd', foot: 90 }, legF: feet(168), root: { by: 'hip', at: [184, 198] } }, hold: 0.2, move: 0.8 },
+      { pose: { torso: 5, armN: hangArms, armF: hangArms, legN: { ik: [236, 276], bend: 'fwd', foot: 90 }, legF: { ik: [198, 252], bend: 'fwd', foot: 100 }, root: { by: 'hip', at: [212, 176] } }, move: 0.5 },
+      { pose: { torso: 0, armN: hangArms, armF: hangArms, legN: { ik: [236, 276], bend: 'fwd', foot: 90 }, legF: { ik: [258, 240], bend: 'fwd', foot: 100 }, root: { by: 'hip', at: [236, 150] } }, hold: 0.3, move: 0.5 },
+      { pose: { torso: 5, armN: hangArms, armF: hangArms, legN: { ik: [236, 276], bend: 'fwd', foot: 90 }, legF: { ik: [198, 252], bend: 'fwd', foot: 100 }, root: { by: 'hip', at: [212, 176] } }, move: 0.8 },
+    ],
+  },
+  // Bauchlage auf der Matte, das Band läuft vom Pfosten hinter den Füßen zu den Knöcheln
+  leg_curl_band: {
+    label: 'Beinbeuger mit Band',
+    props: [{ type: 'block', x: 350, y: 262, w: 12, h: 120 }, { type: 'band', at: [344, 296], to: 'ankleF' }, { type: 'band', at: [344, 296], to: 'ankleN' }],
+    phases: [
+      { pose: { torso: 270, armN: [92, 90], armF: [93, 91], legN: [90, 92, 100], legF: [90, 94, 102], root: { by: 'hip', at: [160, 304] } }, hold: 0.15, move: 1.0 },
+      { pose: { torso: 270, armN: [92, 90], armF: [93, 91], legN: [90, 345, 70], legF: [90, 347, 72], root: { by: 'hip', at: [160, 304] } }, hold: 0.3, move: 1.0 },
+    ],
+  },
+  // Maschine: Polster auf den Schultern, Füße auf der Plattform, die Ferse sinkt unter die Kante
+  calf_raise_machine: {
+    label: 'Wadenheben stehend (Maschine)',
+    props: [CALF_STEP, { type: 'block', x: 262, y: 190, w: 14, h: 290 }, { type: 'cable', at: [262, 36], to: 'shoulder' }, { type: 'backbar' }],
+    phases: [
+      { pose: calfPose(CALF_DOWN, { armN: [128, 30], armF: [126, 28] }), hold: 0.3, move: 0.8 },
+      { pose: calfPose(CALF_UP, { armN: [128, 30], armF: [126, 28] }), hold: 0.5, move: 0.8 },
+    ],
+  },
+  // Einbeinig auf der Stufe mit Hantel in der Hand, das andere Bein ist abgewinkelt
+  calf_raise_db: {
+    label: 'Wadenheben einbeinig (Kurzhantel)',
+    props: [CALF_STEP, { type: 'plate', d: 24 }],
+    phases: [
+      { pose: calfPose(CALF_DOWN, { armN: [178, 178], armF: [178, 178], legF: [177, 252, 270] }), hold: 0.3, move: 1.0 },
+      { pose: calfPose(CALF_UP, { armN: [178, 178], armF: [178, 178], legF: [177, 252, 270] }), hold: 0.4, move: 1.0 },
+    ],
+  },
+  // Einbeinig auf der Treppenstufe, eine Hand an der Wand zum Balancieren, Ferse tief unter die Kante
+  calf_raise_step: {
+    label: 'Wadenheben einbeinig (Stufe)',
+    props: [CALF_STEP, { type: 'block', x: 262, y: 190, w: 10, h: 260 }],
+    phases: [
+      { pose: calfPose(CALF_DOWN, { armN: hands(250, 112, 'back'), armF: hands(248, 114, 'back'), legF: [177, 252, 270] }), hold: 0.3, move: 1.0 },
+      { pose: calfPose(CALF_UP, { armN: hands(250, 112, 'back'), armF: hands(248, 114, 'back'), legF: [177, 252, 270] }), hold: 0.5, move: 1.0 },
+    ],
+  },
+  // Rückenlage auf der Bank: die Arme öffnen sich in einem Bogen (von der Seite kurz gesehen) und schließen sich über der Brust
+  fly_bench_db: {
+    label: 'Fliegende (Kurzhantel, Bank)',
+    props: [{ type: 'bench', x: 168, y: 240, w: 190, legs: false }, { type: 'block', x: 92, y: 283, w: 8, h: 84 }, { type: 'block', x: 244, y: 283, w: 8, h: 84 }, { type: 'dumbbells' }],
+    phases: [
+      { pose: { torso: 270, armN: hands(120, 114, 'back'), armF: hands(118, 114, 'back'), legN: feet(258), legF: feet(250), root: { by: 'hip', at: [208, 220] } }, hold: 0.2, move: 1.1 },
+      { pose: { torso: 270, armN: hands(192, 262, 'back'), armF: hands(188, 264, 'back'), legN: feet(258), legF: feet(250), root: { by: 'hip', at: [208, 220] } }, hold: 0.3, move: 1.1 },
+    ],
+  },
+  // Pec Deck von vorn: die Arme sind von der Kamera weg geneigt (verkürzt), die Unterarme liegen senkrecht an den Polstern
+  pec_deck: {
+    label: 'Butterfly-Maschine (Frontansicht, sitzend)',
+    len: { thigh: 24, upperArm: 40, forearm: 46 },
+    props: [{ type: 'block', x: 180, y: 242, w: 80, h: 14 }, { type: 'block', x: 180, y: 285, w: 14, h: 74 }, { type: 'block', x: 180, y: 170, w: 60, h: 120 }, { type: 'handle' }],
+    phases: [
+      { pose: { torso: 0, armN: [98, 6], armF: [262, 354], ...seatedFront(16), root: { by: 'hip', at: [180, 222] } }, hold: 0.2, move: 1.0 },
+      { pose: { torso: 0, armN: [170, 26], armF: [190, 334], ...seatedFront(16), root: { by: 'hip', at: [180, 222] } }, hold: 0.4, move: 1.0 },
+    ],
+  },
+  // @@VARIANTS@@
 }

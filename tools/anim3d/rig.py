@@ -61,8 +61,20 @@ MUSCLES = {
     "delts": [("shoulder", "all")],
     "calves": [("shin", "back")],
     "forearms": [("forearm", "all")],
+    "abductors": [("thigh", "outer")],
+    "adductors": [("thigh", "inner")],
+    "upper_back": [("chest_shape", "back")],
+    "core": [("spine", "all")],
 }
 BODY_DIR = {"front": Vector((0, -1, 0)), "back": Vector((0, 1, 0))}
+
+
+def body_dir(side, bone):
+    """Direction of a muscle half in the rest body frame; outer/inner mirror with the body side."""
+    if side in ("outer", "inner"):
+        x = 1 if bone.endswith(".L") else -1
+        return Vector((x if side == "outer" else -x, 0, 0))
+    return BODY_DIR[side]
 
 
 def hexcol(h, a=1.0):
@@ -207,7 +219,7 @@ class Figure:
             o = obj(bone, capsule_mesh(bone, L, *r), mat, self.coll)
             attach(o, arm, bone, self.rest(bone))
             for side in patch.get(kind, ()):
-                half = None if side == "all" else self.to_local(bone, BODY_DIR[side])
+                half = None if side == "all" else self.to_local(bone, body_dir(side, bone))
                 po = obj(f"{bone}-{side}", capsule_mesh(f"{bone}-{side}", L, r[0] * 1.04, r[1] * 1.04, half=half), self.mat["muscle"], self.coll)
                 attach(po, arm, bone, self.rest(bone))
 
@@ -224,7 +236,7 @@ class Figure:
             o = obj(name, ellipsoid_mesh(name, *self._local_radii(bone, radii)), self.mat["body"], self.coll)
             attach(o, arm, bone, world)
             for side in patch.get(kinds, ()):
-                half = None if side == "all" else self.to_local(bone, BODY_DIR[side])
+                half = None if side == "all" else self.to_local(bone, body_dir(side, bone))
                 lr = self._local_radii(bone, [x * 1.03 for x in radii])
                 po = obj(f"{name}-{side}", ellipsoid_mesh(f"{name}-{side}", *lr, half=half), self.mat["muscle"], self.coll)
                 attach(po, arm, bone, world)
