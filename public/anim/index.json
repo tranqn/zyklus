@@ -180,7 +180,7 @@
   "label": "Pallof Press"
  },
  "dead_bug": {
-  "duration": 2.75,
+  "duration": 3.7,
   "label": "Dead Bug"
  },
  "farmer_hold": {
@@ -236,7 +236,7 @@
   "label": "Dragon Flag mit angewinkelten Beinen"
  },
  "cat_cow": {
-  "duration": 3.6,
+  "duration": 3.8,
   "label": "Katze-Kuh"
  },
  "child_pose": {
@@ -244,7 +244,7 @@
   "label": "Kindhaltung"
  },
  "worlds_greatest": {
-  "duration": 3.5,
+  "duration": 4.3,
   "label": "Weltbeste Dehnung"
  },
  "down_dog": {
@@ -256,7 +256,7 @@
   "label": "Tiefe Hocke"
  },
  "arm_circles": {
-  "duration": 2.4,
+  "duration": 4.48,
   "label": "Armkreisen"
  },
  "hip_flexor_kneel": {
@@ -334,5 +334,21 @@
  "tibialis_raise": {
   "duration": 2.1,
   "label": "Tibialis heben (Rücken an der Wand)"
+ },
+ "glute_bridge_hold": {
+  "duration": 7,
+  "label": "Glute Bridge halten"
+ },
+ "spanish_squat_hold": {
+  "duration": 6.5,
+  "label": "Spanish Squat halten"
+ },
+ "calf_raise_slow": {
+  "duration": 7.2,
+  "label": "Wadenheben langsam"
+ },
+ "deep_squat_shift": {
+  "duration": 4.8,
+  "label": "Tiefe Hocke mit Gewichtsverlagerung (Frontansicht)"
  }
 }

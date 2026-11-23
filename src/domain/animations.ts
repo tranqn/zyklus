@@ -1,7 +1,7 @@
 /**
  * Exercise -> animation pattern (Lottie files in public/anim, built with EffectCraft via
- * tools/anim/build.mjs). Exercises without a fitting movement pattern have no entry and
- * show their written cues only, rather than a misleading animation.
+ * tools/anim/build.mjs). Every built-in exercise has an entry (animations.test.ts); every
+ * pattern passes the pose checks in tools/anim/check.mjs (anim-check.test.ts).
  */
 export const ANIMATION: Record<string, string> = {
   'bankdruecken-lh': 'bench_press',
@@ -132,7 +132,7 @@ export const MOBILITY_ANIMATION: Record<string, string> = {
   'Brustdehnung im Türrahmen': 'doorway_chest',
   'Schulter-Dislocates mit Band': 'band_dislocates',
   'Knie zur Brust': 'knees_chest',
-  'Glute Bridge halten': 'glute_bridge',
+  'Glute Bridge halten': 'glute_bridge_hold',
   'Bird Dog': 'bird_dog',
   Kindhaltung: 'child_pose',
   'Beinbeuger-Dehnung': 'hamstring_stretch',
@@ -143,8 +143,8 @@ export const MOBILITY_ANIMATION: Record<string, string> = {
   'Vorbeuge hängen lassen': 'forward_fold',
   Brustöffner: 'chest_opener',
   'Knie-zur-Wand': 'knee_to_wall',
-  'Wadenheben langsam': 'calf_raise',
-  'Spanish Squat halten': 'spanish_squat',
+  'Wadenheben langsam': 'calf_raise_slow',
+  'Spanish Squat halten': 'spanish_squat_hold',
   'Tibialis heben': 'tibialis_raise',
-  'Tiefe Hocke mit Gewichtsverlagerung': 'deep_squat_hold',
+  'Tiefe Hocke mit Gewichtsverlagerung': 'deep_squat_shift',
 }

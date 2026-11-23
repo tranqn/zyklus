@@ -15,8 +15,24 @@ export const COLOR = {
   far: [0.72, 0.27, 0.12],
   gear: [0.545, 0.576, 0.631],
   bench: [0.42, 0.45, 0.5],
+  band: [0.36, 0.78, 0.62],
   /** outline on near limbs so they stay visible in front of the torso */
   outline: [0.55, 0.17, 0.04],
+}
+
+/**
+ * Run fn with the pattern's segment lengths: spec.scale shrinks the whole figure (hanging moves
+ * that would leave the canvas), spec.len shortens single segments (foreshortened views).
+ */
+export function scaleLen(spec, fn) {
+  const saved = { ...LEN }
+  if (spec.scale) for (const k of Object.keys(LEN)) LEN[k] = saved[k] * spec.scale
+  Object.assign(LEN, spec.len ?? {})
+  try {
+    return fn()
+  } finally {
+    Object.assign(LEN, saved)
+  }
 }
 
 const rad = (a) => (a * Math.PI) / 180
@@ -40,13 +56,21 @@ export function ik(start, target, l1, l2, bend) {
   return [a1, angleOf([target[0] - mid[0], target[1] - mid[1]])]
 }
 
+/**
+ * The torso is two segments: lower back (`torso`) and chest (`chest`, defaults to `torso`), each
+ * half of LEN.torso, so a pose can round or arch the spine (crunch, cat-cow).
+ */
+export const chestOf = (pose) => pose.chest ?? pose.torso
+export const shoulderFrom = (hip, pose) => add(add(hip, dir(pose.torso), LEN.torso / 2), dir(chestOf(pose)), LEN.torso / 2)
+const hipFromShoulderPose = (shoulder, pose) => add(add(shoulder, dir(chestOf(pose)), -LEN.torso / 2), dir(pose.torso), -LEN.torso / 2)
+
 /** Resolve IK limbs ({ ik:[x,y], bend }) into angle arrays. Leaves angle arrays untouched. */
 export function resolve(pose) {
   const hip = pose.root.at
-  const shoulder = add(hip, dir(pose.torso), LEN.torso)
+  const shoulder = shoulderFrom(hip, pose)
   const leg = (l) => (Array.isArray(l) ? l : [...ik(hip, l.ik, LEN.thigh, LEN.shin, l.bend ?? 'fwd'), l.foot ?? 90])
   const arm = (a) => (Array.isArray(a) ? a : ik(shoulder, a.ik, LEN.upperArm, LEN.forearm, a.bend ?? 'back'))
-  return { ...pose, root: { by: 'hip', at: hip }, legN: leg(pose.legN), legF: leg(pose.legF), armN: arm(pose.armN), armF: arm(pose.armF) }
+  return { ...pose, chest: chestOf(pose), root: { by: 'hip', at: hip }, legN: leg(pose.legN), legF: leg(pose.legF), armN: arm(pose.armN), armF: arm(pose.armF) }
 }
 
 /** AE rotation of a rectangle that hangs straight down from its anchor. */
@@ -54,7 +78,7 @@ export const aeRot = (a) => a - 180
 
 /**
  * Joint positions in comp space for a pose.
- * pose: { torso, armN:[up,fore], armF, legN:[thigh,shin,foot], legF, root }
+ * pose: { torso, chest?, armN:[up,fore], armF, legN:[thigh,shin,foot], legF, root }
  * root: { at:[x,y], by:'hip'|'ankleN'|'ankleF'|'handN'|'shoulder' }
  */
 export function joints(pose) {
@@ -68,11 +92,12 @@ export function joints(pose) {
   } else if (root.by === 'handN') {
     const elbow = add(root.at, dir(armN[1]), -LEN.forearm)
     const shoulder = add(elbow, dir(armN[0]), -LEN.upperArm)
-    hip = add(shoulder, dir(torso), -LEN.torso)
+    hip = hipFromShoulderPose(shoulder, pose)
   } else if (root.by === 'shoulder') {
-    hip = add(root.at, dir(torso), -LEN.torso)
+    hip = hipFromShoulderPose(root.at, pose)
   } else throw new Error(`unknown root ${root.by}`)
-  const shoulder = add(hip, dir(torso), LEN.torso)
+  const mid = add(hip, dir(torso), LEN.torso / 2)
+  const shoulder = shoulderFrom(hip, pose)
   const limb = (start, a1, l1, a2, l2) => {
     const mid = add(start, dir(a1), l1)
     return [mid, add(mid, dir(a2), l2)]
@@ -81,7 +106,7 @@ export function joints(pose) {
   const [elbowF, handF] = limb(shoulder, armF[0], LEN.upperArm, armF[1], LEN.forearm)
   const [kneeN, ankleN] = limb(hip, legN[0], LEN.thigh, legN[1], LEN.shin)
   const [kneeF, ankleF] = limb(hip, legF[0], LEN.thigh, legF[1], LEN.shin)
-  return { hip, shoulder, elbowN, handN, elbowF, handF, kneeN, ankleN, kneeF, ankleF }
+  return { hip, mid, shoulder, elbowN, handN, elbowF, handF, kneeN, ankleN, kneeF, ankleF }
 }
 
 const ease = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t)
@@ -99,6 +124,7 @@ function mixPose(p, q, t) {
   }
   return {
     torso: lerpAngle(p.torso, q.torso, t),
+    chest: lerpAngle(chestOf(p), chestOf(q), t),
     armN: arr(p.armN, q.armN),
     armF: arr(p.armF, q.armF),
     legN: arr(p.legN, q.legN),
@@ -111,22 +137,24 @@ function mixPose(p, q, t) {
 
 /**
  * Sample a looping motion. phases: [{ pose, hold?: seconds }, ...] plus durations between them.
- * Returns [{ t, pose }] including the final frame equal to the first.
+ * Returns [{ t, pose, raw, phase }] including the final frame equal to the first; `raw` is the
+ * pose before IK resolution (tools/anim/check.mjs uses it to find unreachable targets).
  */
 export function sample(phases, step = 0.1) {
   const out = []
+  const push = (t, raw, phase) => out.push({ t, pose: resolve(raw), raw, phase })
   let t = 0
   for (let i = 0; i < phases.length; i++) {
     const cur = phases[i]
     const next = phases[(i + 1) % phases.length]
     if (cur.hold) {
-      out.push({ t, pose: resolve(cur.pose) })
+      push(t, cur.pose, i)
       t += cur.hold
     }
     const n = Math.max(2, Math.round(cur.move / step))
-    for (let k = 0; k < n; k++) out.push({ t: t + (cur.move * k) / n, pose: resolve(mixPose(cur.pose, next.pose, ease(k / n))) })
+    for (let k = 0; k < n; k++) push(t + (cur.move * k) / n, mixPose(cur.pose, next.pose, ease(k / n)), i)
     t += cur.move
   }
-  out.push({ t, pose: resolve(phases[0].pose) })
+  push(t, phases[0].pose, 0)
   return { frames: out, duration: t }
 }
