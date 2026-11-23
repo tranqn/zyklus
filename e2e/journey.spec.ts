@@ -22,8 +22,13 @@ async function login(page: Page, email: string, password = PASSWORD) {
   await page.locator('form').getByRole('button', { name: 'Anmelden' }).click()
 }
 
+/**
+ * The toast is a role=status element. A CSS locator on purpose: while a sheet is open the app hides
+ * everything outside it from assistive technology, the toast included, so a role query cannot see it
+ * (that is a finding in itself, see docs/ux-audit).
+ */
 async function toast(page: Page, text: string | RegExp) {
-  await expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+  await expect(page.locator('div[role="status"]').filter({ hasText: text })).toBeVisible()
 }
 
 /** Click something that opens a window.confirm and accept it. */
@@ -234,6 +239,25 @@ test('data: local backup, restoring a broken and a valid file', async ({ page },
   await page.goto('/#/fortschritt')
   await page.getByRole('radio', { name: 'Körper' }).click()
   await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(1)
+
+  // "delete all data" empties the logs on the device ...
+  await page.goto('/#/einstellungen')
+  await accepting(page, () => page.getByRole('button', { name: 'Alle Daten löschen' }).click())
+  await page.goto('/#/fortschritt')
+  await page.getByRole('radio', { name: 'Körper' }).click()
+  await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(0)
+  // ... but it leaves the profile, the plan and a running workout in place: BUG, reset() in
+  // src/store.ts merges `initial`, which has no profile/meso/active keys. The audit lists it.
+  test.info().annotations.push({ type: 'bug', description: 'Alle Daten löschen: profile and plan survive (store reset() merges instead of replacing)' })
+  expect((await storedProfile(page))?.name).toBe('Testi')
+
+  // the backup restores what was wiped
+  await page.goto('/#/einstellungen')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(backup) })
+  await toast(page, 'Sicherung wiederhergestellt')
+  await page.goto('/#/fortschritt')
+  await page.getByRole('radio', { name: 'Körper' }).click()
+  await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(1)
 })
 
 // ---------------------------------------------------------------------------------------------
@@ -427,6 +451,246 @@ test('progress: weight, measurements, strength, calendar, history, body map, mes
   await page.goto('/#/zyklus')
   await page.getByRole('button', { name: 'Nächsten Zyklus starten' }).click()
   await toast(page, 'Mesozyklus 2 gestartet')
+})
+
+// ---------------------------------------------------------------------------------------------
+// plan and workout
+// ---------------------------------------------------------------------------------------------
+
+test('plan: slot editor, add from the library, own exercise, exclude, regenerate', async ({ page }, info) => {
+  test.setTimeout(60_000)
+  await onboard(page)
+  await page.getByRole('link', { name: 'Plan' }).click()
+  await audit(page, 'plan', ux(info.project.name))
+
+  // (CSS locators: with a sheet open the page behind it is hidden from role queries)
+  const day = page.locator('[data-slot="card"]').filter({ has: page.locator('h2', { hasText: 'Ganzkörper A' }) })
+  const slots = day.locator('.list-row')
+  const names = () => day.locator('.list-row button > div:first-child').allInnerTexts()
+  const before = await names()
+
+  // the slot editor: sets, order, replacement
+  await slots.first().locator('button').first().click()
+  const sheet = page.getByRole('dialog')
+  const setsOf = async () => Number(/(\d+) ×/.exec(await slots.first().innerText())?.[1])
+  const sets = await setsOf()
+  await sheet.getByRole('button', { name: 'Sätze erhöhen' }).click()
+  await sheet.getByRole('button', { name: 'Satzpause erhöhen' }).click()
+  await auditSheet(page, 'slot-editor', { ...ux(info.project.name), keepOpen: true })
+  await sheet.getByLabel('Übung ersetzen').selectOption({ index: 1 })
+  await toast(page, 'Übung ersetzt')
+  await sheet.getByRole('button', { name: 'Nach unten' }).click()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  const after = await names()
+  expect(after[0]).toBe(before[1])
+  expect(Number(/(\d+) ×/.exec(await slots.nth(1).innerText())?.[1])).toBe(sets + 1)
+
+  // exclude it from future plans and take it out of this day
+  await slots.nth(1).locator('button').first().click()
+  await sheet.getByRole('button', { name: 'Übung künftig ausschließen' }).click()
+  await toast(page, 'Wird bei neuen Plänen nicht mehr verwendet')
+  await sheet.getByRole('button', { name: 'Aus dieser Einheit entfernen' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(slots).toHaveCount(before.length - 1)
+
+  // the library: search and add
+  await day.getByRole('button', { name: 'Übung hinzufügen' }).click()
+  await sheet.getByLabel('Übung suchen').fill('Bizeps')
+  await auditSheet(page, 'uebung-hinzufuegen', { ...ux(info.project.name), keepOpen: true })
+  await sheet.locator('.list-row').first().click()
+  await toast(page, /hinzugefügt$/)
+  await expect(slots).toHaveCount(before.length)
+
+  // an own exercise
+  await day.getByRole('button', { name: 'Übung hinzufügen' }).click()
+  await sheet.getByRole('button', { name: 'Eigene Übung anlegen' }).click()
+  await expect(sheet.getByRole('button', { name: 'Anlegen' })).toBeDisabled()
+  await sheet.getByLabel('Name').fill('Kabel-Crossover tief')
+  await auditSheet(page, 'eigene-uebung', { ...ux(info.project.name), keepOpen: true })
+  await sheet.getByRole('button', { name: 'Anlegen' }).click()
+  await toast(page, 'Kabel-Crossover tief hinzugefügt')
+  await expect(day.getByText('Kabel-Crossover tief')).toBeVisible()
+
+  // the excluded exercise is listed in the settings and can be allowed again
+  await page.goto('/#/einstellungen')
+  await expect(page.getByText('Ausgeschlossene Übungen')).toBeVisible()
+  // the exercise that was excluded is the one that replaced the first, now second
+  const chip = page.getByRole('button', { name: after[1].trim() })
+  await expect(chip).toBeVisible()
+  await chip.click()
+  await expect(page.getByText('Ausgeschlossene Übungen')).toHaveCount(0)
+
+  // regenerate the plan from the profile
+  await page.goto('/#/plan')
+  await accepting(page, () => page.getByRole('button', { name: 'Neu erstellen' }).click())
+  await toast(page, 'Plan neu erstellt')
+})
+
+test('workout: swap an exercise, remove a set, rest timer, discard', async ({ page }, info) => {
+  test.setTimeout(60_000)
+  const errors = watchConsole(page)
+  await onboard(page)
+  await page.getByRole('button', { name: 'Training starten' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Training starten' }).click()
+  await expect(page).toHaveURL(/#\/training/)
+
+  // swap the first exercise for an alternative of the same movement pattern
+  const card = () => page.locator('[data-slot="card"]').first()
+  const name = (await card().getByRole('heading', { level: 3 }).innerText()).trim()
+  await card().getByRole('button', { name: `${name} tauschen` }).click()
+  await expect(page.getByRole('dialog', { name: 'Übung tauschen' })).toBeVisible()
+  await auditSheet(page, 'uebung-tauschen', { ...ux(info.project.name), keepOpen: true })
+  await page.getByRole('dialog').locator('.list-row').first().click()
+  await toast(page, /^Getauscht:/)
+  expect((await card().getByRole('heading', { level: 3 }).innerText()).trim()).not.toBe(name)
+
+  // a set can be taken out of the exercise
+  const checks = card().getByRole('button', { name: /abhaken$/ })
+  const sets = await checks.count()
+  await accepting(page, () => card().getByRole('button', { name: /^Satz \d entfernen$/ }).last().click())
+  await expect(checks).toHaveCount(sets - 1)
+
+  // the exercise info opens from the card
+  await card().locator('button', { has: page.getByRole('heading', { level: 3 }) }).click()
+  await auditSheet(page, 'uebung-info', { ...ux(info.project.name) })
+
+  // rest timer: ticks, plus and minus 15 s, skip
+  await card().getByLabel('Gewicht Satz T').fill('60')
+  await card().getByLabel('Wiederholungen Satz T').fill('10')
+  await card().getByRole('button', { name: 'Satz T abhaken' }).click()
+  const timer = page.getByRole('timer')
+  await expect(timer).toBeVisible()
+  const seconds = async () => {
+    const [m, s] = (await timer.locator('.t').innerText()).split(':').map(Number)
+    return m * 60 + s
+  }
+  const start = await seconds()
+  await page.getByRole('button', { name: '15 Sekunden mehr' }).click()
+  await expect.poll(seconds).toBeGreaterThan(start + 8)
+  const plus = await seconds()
+  await page.getByRole('button', { name: '15 Sekunden weniger' }).click()
+  await expect.poll(seconds).toBeLessThan(plus - 8)
+  await audit(page, 'training', { ...ux(info.project.name), console: errors })
+  await page.getByRole('button', { name: 'Pause überspringen' }).click()
+  await expect(timer).toBeHidden()
+
+  // discarding throws the workout away and returns to "Heute"
+  await accepting(page, () => page.getByRole('button', { name: 'Training verwerfen' }).click())
+  await expect(page.getByRole('button', { name: 'Training starten' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/$/)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Training starten' })).toBeVisible()
+})
+
+// ---------------------------------------------------------------------------------------------
+// more: mode, knowledge, settings
+// ---------------------------------------------------------------------------------------------
+
+test('more: vacation and sick mode, knowledge page, every setting', async ({ page }, info) => {
+  test.setTimeout(90_000)
+  await onboard(page)
+  const settings = () => page.evaluate(() => JSON.parse(localStorage.getItem('zyklus-v1') ?? '{}').state)
+
+  await page.getByRole('link', { name: 'Mehr' }).click()
+  await audit(page, 'mehr', ux(info.project.name))
+
+  // mode
+  await page.getByRole('link', { name: /Urlaubs- und Krankheitsmodus/ }).click()
+  await audit(page, 'modus', ux(info.project.name))
+  await page.getByRole('button', { name: /Urlaubsmodus/ }).click()
+  await toast(page, 'Pause-Modus aktiv')
+  await expect(page.getByRole('button', { name: /Urlaubsmodus/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText(/^Aktiv seit/)).toBeVisible()
+  expect((await settings()).settings.mode).toBe('urlaub')
+  await page.getByRole('button', { name: /Krankheitsmodus/ }).click()
+  await expect(page.getByRole('button', { name: /Krankheitsmodus/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/#/')
+  await expect(page.getByText('Krankheitsmodus aktiv')).toBeVisible()
+  await expect(page.getByText('Dein Plan und deine Serie sind pausiert.')).toBeVisible()
+  await audit(page, 'heute-pause', ux(info.project.name))
+  await page.getByRole('button', { name: 'Beenden' }).click()
+  await expect(page.getByText('Krankheitsmodus aktiv')).toHaveCount(0)
+  expect((await settings()).settings.mode).toBe('normal')
+  await page.goto('/#/modus')
+  await page.getByRole('button', { name: /Urlaubsmodus/ }).click()
+  await page.getByRole('button', { name: /Normales Training/ }).click()
+  await toast(page, 'Willkommen zurück!')
+  expect((await settings()).settings.mode).toBe('normal')
+
+  // knowledge
+  await page.goto('/#/wissen')
+  await expect(page.getByRole('heading', { name: 'So funktioniert Zyklus' })).toBeVisible()
+  await expect(page.locator('main h3')).toHaveCount(8)
+  await expect(page.getByText(/ersetzt keine medizinische Beratung/).last()).toBeVisible()
+  await audit(page, 'wissen', ux(info.project.name))
+
+  // settings: training
+  await page.goto('/#/einstellungen')
+  await page.locator('#goal').selectOption('fettabbau')
+  await expect(page.getByText('Plan jetzt neu erstellen?')).toBeVisible()
+  await page.getByRole('button', { name: 'Später' }).click()
+  await page.locator('#level').selectOption('fortgeschritten')
+  const days = page.locator('.week-strip button')
+  const pressedDays = () => days.evaluateAll((els) => els.filter((e) => e.getAttribute('aria-pressed') === 'true').length)
+  const n = await pressedDays()
+  await days.evaluateAll((els) => (els.find((e) => e.getAttribute('aria-pressed') === 'false') as HTMLElement).click())
+  await expect.poll(pressedDays).toBe(n + 1)
+  await expect(page.getByText(`Trainingstage (${n + 1} pro Woche)`)).toBeVisible()
+  await page.getByRole('button', { name: 'Trainingsdauer erhöhen' }).click()
+  await page.getByRole('radio', { name: 'Zuhause' }).click()
+  await expect(page.getByRole('button', { name: 'Kurzhantel' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Kurzhantel' }).click()
+  await expect(page.getByRole('button', { name: 'Kurzhantel' })).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('radio', { name: 'Studio' }).click()
+  // body and nutrition
+  await page.getByRole('button', { name: 'Alter erhöhen' }).click()
+  await page.getByRole('button', { name: 'Größe erhöhen' }).click()
+  await page.locator('#act').selectOption({ index: 2 })
+  await page.locator('#kcal').fill('2400')
+  await expect(page.getByText(/Dein Ziel: 2\.400 kcal/)).toBeVisible()
+  const state = (await settings()).profile
+  expect(state.goal).toBe('fettabbau')
+  expect(state.level).toBe('fortgeschritten')
+  expect(state.sessionMinutes).toBeGreaterThan(60)
+
+  // app: the toggles, theme, language
+  const toggles: [string, string][] = [
+    ['Aufwärmsätze vorschlagen', 'warmupSets'],
+    ['Ton am Ende der Satzpause', 'restTimerSound'],
+    ['Vibration am Ende der Satzpause', 'restTimerVibrate'],
+  ]
+  for (const [label, key] of toggles) {
+    const sw = page.getByRole('switch', { name: label })
+    const was = (await settings()).settings[key]
+    await sw.click()
+    expect((await settings()).settings[key]).toBe(!was)
+    await expect(sw).toBeChecked({ checked: !was })
+  }
+  const clips = page.getByRole('switch', { name: /^3D-Übungsclips/ })
+  await clips.click()
+  expect(await page.evaluate(() => localStorage.getItem('zyklus-3d'))).toBe('1')
+  await clips.click()
+  expect(await page.evaluate(() => localStorage.getItem('zyklus-3d'))).toBeNull()
+
+  for (const [label, theme] of [['Dunkel', 'dark'], ['Hell', 'light']] as const) {
+    await page.getByRole('radio', { name: label }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    expect(await page.evaluate(() => localStorage.getItem('zyklus-theme'))).toBe(theme)
+    await audit(page, 'einstellungen', ux(info.project.name))
+  }
+  await page.getByRole('radio', { name: 'System' }).click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/)
+
+  await page.getByRole('radio', { name: 'English' }).click()
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await page.getByRole('radio', { name: 'Deutsch' }).click()
+  await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible()
+
+  // the kcal goal reaches the diary
+  await page.getByRole('link', { name: 'Ernährung' }).click().catch(() => undefined)
+  await page.goto('/#/ernaehrung')
+  await expect(page.getByText('2.400 kcal', { exact: true })).toBeVisible()
 })
 
 // ---------------------------------------------------------------------------------------------
