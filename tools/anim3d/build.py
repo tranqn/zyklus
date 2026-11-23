@@ -41,67 +41,11 @@ def rot(deg):
     return Euler([math.radians(a) for a in deg], "XYZ").to_matrix()
 
 
-# ---- props ----
-props = {}
+# ---- props (see props.py) ----
+import props as props_lib  # noqa: E402
 
-
-def cylinder(pname, radius, depth, mat, axis="X"):
-    bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=depth, vertices=32)
-    o = bpy.context.active_object
-    o.name = pname
-    if axis == "X":
-        o.rotation_euler = (0, math.radians(90), 0)
-    bpy.ops.object.transform_apply(rotation=True)
-    o.data.materials.append(fig.mat[mat])
-    bpy.ops.object.shade_smooth()
-    return o
-
-
-def barbell(spec):
-    bar = cylinder("bar", 0.015, spec.get("length", 1.7), "gear")
-    for x in (-1, 1):
-        for i, (r, d) in enumerate(((0.225, 0.05), (0.18, 0.035))):
-            p = cylinder(f"plate{x}{i}", r, d, "plate")
-            p.location = (x * (0.62 + i * 0.045), 0, 0)
-            p.parent = bar
-        c = cylinder(f"collar{x}", 0.03, 0.03, "gear")
-        c.location = (x * 0.57, 0, 0)
-        c.parent = bar
-    return bar
-
-
-def box(pname, center, dims, mat):
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    o = bpy.context.active_object
-    o.name = pname
-    o.scale = dims
-    o.location = center
-    bpy.ops.object.transform_apply(scale=True)
-    bev = o.modifiers.new("bevel", "BEVEL")
-    bev.width = 0.025
-    bev.segments = 4
-    o.data.materials.append(fig.mat[mat])
-    return o
-
-
-for p in ex.get("props", []):
-    kind = p["type"]
-    if kind == "barbell":
-        b = barbell(p)
-        if "bone" in p:
-            rig.attach(b, arm, p["bone"], Matrix.Translation(Vector(p["at"])))
-        props["bar"] = b
-    elif kind == "bench":
-        props["bench"] = box("bench", p["center"], p["dims"], "bench")
-        for dx in (-1, 1):  # two legs under the pad
-            box(f"bench_leg{dx}", (p["center"][0], p["center"][1] + dx * (p["dims"][1] / 2 - 0.12), p["center"][2] / 2), (0.08, 0.08, p["center"][2]), "gear")
-    elif kind == "pullup_bar":
-        b = cylinder("bar", 0.017, p.get("length", 1.5), "gear")
-        b.location = p["at"]
-        for dx in (-1, 1):
-            post = cylinder(f"post{dx}", 0.03, p["at"][2], "gear", axis="Z")
-            post.location = (dx * p.get("length", 1.5) / 2, p["at"][1], p["at"][2] / 2)
-        props["bar"] = b
+PROPS = props_lib.Props(fig, ex.get("props", []))
+props = PROPS.objs
 
 # ---- baked animation: the pose is solved for every frame (own two-bone IK, see rig.py) ----
 pb = arm.pose.bones
@@ -247,8 +191,7 @@ for f in range(0, END + 1):
     for b in pb:
         b.keyframe_insert("location", frame=f)
         b.keyframe_insert("rotation_quaternion", frame=f)
-    if "bar" in props and props["bar"].parent is None:
-        props["bar"].keyframe_insert("location", frame=f)  # also when it follows hanging hands
+    PROPS.update(f)  # lines re-aimed, pose-moved props keyed
 
 # floor: exact vertex test every other frame
 body = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm]

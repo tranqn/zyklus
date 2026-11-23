@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { animationUrl, useDarkTheme, useReducedMotion } from './media'
 import { ANIMATION } from '../domain/animations'
-import { CLIPS, clipsEnabled } from '../domain/clips'
+import { clipBase, clipVersion, hasClip } from '../domain/clips'
 import { Icon } from './kit'
 import { useT } from '../i18n'
 import { Button } from '@/components/ui/button'
@@ -11,13 +11,14 @@ type Player = { play(): void; pause(): void; destroy(): void }
 /** Looping Lottie animation of an exercise (by id) or of a pattern directly (mobility moves),
  * loaded only when it is shown. */
 export function ExerciseAnimation(props: { exerciseId?: string; pattern?: string; label: string; size?: number }) {
-  const clip = props.exerciseId ? CLIPS[props.exerciseId] : undefined
+  const pattern = props.pattern ?? (props.exerciseId ? ANIMATION[props.exerciseId] : undefined)
+  // a clip that fails to load falls back to the 2D animation of the same pattern
   const [clipFailed, setClipFailed] = useState<string | null>(null)
-  if (clip && clipFailed !== clip && clipsEnabled()) return <ExerciseClip clip={clip} label={props.label} size={props.size} onError={() => setClipFailed(clip)} />
+  if (hasClip(pattern) && clipFailed !== pattern) return <ExerciseClip clip={pattern} label={props.label} size={props.size} onError={() => setClipFailed(pattern)} />
   return <LottieAnimation {...props} />
 }
 
-/** Looping 3D clip (H.264, HEVC where supported) with a poster for reduced motion. */
+/** Looping 3D clip (HEVC where supported, else H.264) with a poster for reduced motion. */
 function ExerciseClip({ clip, label, size = 320, onError }: { clip: string; label: string; size?: number; onError: () => void }) {
   const { t } = useT()
   const dark = useDarkTheme()
@@ -31,7 +32,8 @@ function ExerciseClip({ clip, label, size = 320, onError }: { clip: string; labe
     if (playing) v.play().catch(() => undefined)
     else v.pause()
   }, [playing, dark])
-  const base = `./anim3d/${clip}-${dark ? 'dark' : 'light'}`
+  const base = clipBase(clip, dark)
+  const v = `?v=${clipVersion(clip)}`
   return (
     <figure style={{ margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
       <video
@@ -45,12 +47,12 @@ function ExerciseClip({ clip, label, size = 320, onError }: { clip: string; labe
         playsInline
         autoPlay={playing}
         preload="auto"
-        poster={`${base}.jpg`}
+        poster={`${base}.jpg${v}`}
         onError={onError}
         style={{ width: '100%', aspectRatio: '1', borderRadius: 16, display: 'block', objectFit: 'cover' }}
       >
-        <source src={`${base}.hevc.mp4`} type='video/mp4; codecs="hvc1"' />
-        <source src={`${base}.mp4`} type="video/mp4" onError={onError} />
+        <source src={`${base}.hevc.mp4${v}`} type='video/mp4; codecs="hvc1"' />
+        <source src={`${base}.mp4${v}`} type="video/mp4" onError={onError} />
       </video>
       <Button
         variant="secondary"
