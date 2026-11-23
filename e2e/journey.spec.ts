@@ -237,7 +237,200 @@ test('data: local backup, restoring a broken and a valid file', async ({ page },
 })
 
 // ---------------------------------------------------------------------------------------------
+// nutrition
+// ---------------------------------------------------------------------------------------------
+
+test('nutrition: Open Food Facts search, barcode, own food, edit, delete, like yesterday, micronutrients', async ({ page }, info) => {
+  test.setTimeout(60_000)
+  await onboard(page)
+  await page.getByRole('link', { name: 'Ernährung' }).click()
+  await audit(page, 'ernaehrung', ux(info.project.name))
+
+  // the online search is a network call: first the failure, then the fixture
+  await page.route('**/off/**', (route) => route.abort())
+  await page.getByRole('button', { name: 'Zu Frühstück hinzufügen' }).click()
+  const search = page.getByLabel('Lebensmittel suchen')
+  await search.fill('Testmüsli')
+  await search.press('Enter')
+  await expect(page.getByText('Online-Suche gerade nicht erreichbar.')).toBeVisible()
+  await mockOff(page)
+  await search.press('Enter')
+  await auditSheet(page, 'essen-eintragen', { ...ux(info.project.name), keepOpen: true })
+  const row = page.getByRole('dialog').getByRole('button', { name: /Testmüsli/ })
+  await expect(row).toContainText('Testmarke')
+  await row.click()
+  await page.getByRole('button', { name: '1 Portion (40 g)' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Eintragen', exact: true }).click()
+  await expect(page.getByText('Testmüsli (Testmarke)')).toBeVisible()
+
+  // manual EAN lookup: a known product is found, an unknown code says so
+  await page.getByRole('button', { name: 'Zu Mittagessen hinzufügen' }).click()
+  await page.getByRole('radio', { name: 'Scan' }).click()
+  await page.getByLabel('Barcode').fill('1234567890123')
+  await page.getByRole('button', { name: 'Suchen', exact: true }).click()
+  await expect(page.getByText(/Produkt 1234567890123 nicht gefunden/)).toBeVisible()
+  await page.getByLabel('Barcode').fill(OFF_PRODUCT.code)
+  await page.getByRole('button', { name: 'Suchen', exact: true }).click()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Testmüsli' })).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Eintragen', exact: true }).click()
+
+  // own food, per 100 g
+  await page.getByRole('button', { name: 'Zu Abendessen hinzufügen' }).click()
+  await page.getByRole('radio', { name: 'Eigenes' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Name', { exact: true }).fill('Omas Linsensuppe')
+  await dialog.getByLabel('Kilokalorien pro 100 g').fill('90')
+  await dialog.getByLabel('Protein pro 100 g').fill('5,5')
+  await dialog.getByLabel('Kohlenhydrate pro 100 g').fill('12')
+  await dialog.getByLabel('Fett pro 100 g').fill('1,5')
+  await dialog.getByLabel('Portionsgröße').fill('300')
+  await dialog.getByRole('button', { name: 'Speichern und eintragen' }).click()
+  await dialog.getByRole('button', { name: '1 Portion (300 g)' }).click()
+  await dialog.getByRole('button', { name: 'Eintragen', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Omas Linsensuppe/ })).toBeVisible()
+
+  // micronutrients: two of the three entries come from Open Food Facts with iron and potassium
+  const micro = page.getByRole('heading', { name: 'Mikronährstoffe' }).locator('..').locator('..')
+  await expect(micro.getByText(/Aus 2 von 3 Einträgen/)).toBeVisible()
+  await micro.getByRole('button', { name: 'Anzeigen' }).click()
+  // 2 x 40 g at 4 mg iron and 400 mg potassium per 100 g
+  await expect(page.getByText('Eisen', { exact: true }).locator('..')).toContainText('3,2 mg')
+  await expect(page.getByText('Kalium', { exact: true }).locator('..')).toContainText('320 mg')
+  await audit(page, 'ernaehrung-mikro', ux(info.project.name))
+
+  // edit an entry: the amount, then delete it
+  await page.getByRole('button', { name: /Omas Linsensuppe/ }).click()
+  await page.getByLabel('Menge in Gramm').fill('150')
+  await expect(page.getByRole('dialog').getByText(/135 kcal/)).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.getByRole('button', { name: /Omas Linsensuppe/ })).toContainText('150 g')
+  await page.getByRole('button', { name: /Omas Linsensuppe/ }).click()
+  await auditSheet(page, 'eintrag-bearbeiten', { ...ux(info.project.name), keepOpen: true })
+  await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click()
+  await expect(page.getByRole('button', { name: /Omas Linsensuppe/ })).toHaveCount(0)
+
+  // "like yesterday": a meal of the day before is copied into today
+  await page.getByRole('button', { name: 'Vorheriger Tag' }).click()
+  await page.getByRole('button', { name: 'Zu Snacks hinzufügen' }).click()
+  await page.getByRole('radio', { name: 'Text', exact: true }).click()
+  await page.getByLabel('Mahlzeit als Text').fill('250g Skyr')
+  await page.getByRole('button', { name: '1 Lebensmittel eintragen' }).click()
+  await expect(page.getByRole('button', { name: /^Skyr natur/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Nächster Tag' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Heute' })).toBeVisible()
+  await page.getByRole('button', { name: /^Wie gestern/ }).click()
+  await toast(page, '1 Eintrag von gestern übernommen')
+  await expect(page.getByRole('button', { name: /^Skyr natur/ })).toBeVisible()
+})
+
+// ---------------------------------------------------------------------------------------------
+// progress
+// ---------------------------------------------------------------------------------------------
+
+test('progress: weight, measurements, strength, calendar, history, body map, meso review', async ({ page }, info) => {
+  test.setTimeout(60_000)
+  await onboard(page)
+
+  // one finished workout with a test set gives the strength, history and review screens something to show
+  await page.getByRole('button', { name: 'Training starten' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Training starten' }).click()
+  const first = page.locator('[data-slot="card"]').first()
+  await first.getByLabel('Gewicht Satz T').fill('60')
+  await first.getByLabel('Wiederholungen Satz T').fill('10')
+  await first.getByRole('button', { name: 'Satz T abhaken' }).click()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click()
+  await page.getByRole('dialog').filter({ hasText: 'Deine Flamme brennt' }).getByRole('button', { name: 'Weiter' }).click()
+
+  await page.getByRole('link', { name: 'Fortschritt' }).click()
+  await expect(page.getByText('Trainings gesamt')).toBeVisible()
+  await audit(page, 'fortschritt', ux(info.project.name))
+
+  // calendar: back one month and forward again, the forward button stops at the current month
+  const next = page.getByRole('button', { name: 'Nächster Monat' })
+  await expect(next).toBeDisabled()
+  await page.getByRole('button', { name: 'Vorheriger Monat' }).click()
+  await expect(next).toBeEnabled()
+  await next.click()
+  await expect(next).toBeDisabled()
+
+  // body map: one muscle is selected at a time
+  const figure = page.getByRole('group', { name: 'Körpergrafik der trainierten Muskeln' })
+  // (CSS locators: a role locator finds nothing while the sheet hides the page from assistive technology)
+  const pressed = page.locator('svg.bodymap [aria-pressed="true"]')
+  await expect(pressed).toHaveCount(0)
+  // by keyboard: the centre of a muscle's box can lie on a neighbouring shape, which a pointer would hit
+  const pick = async (name: RegExp) => {
+    await figure.getByRole('button', { name }).first().focus()
+    await page.keyboard.press('Enter')
+  }
+  await pick(/^Brust:/)
+  await expect(page.getByRole('dialog', { name: 'Brust' })).toBeVisible()
+  // exactly one muscle is marked while its sheet is open ...
+  await expect(pressed).toHaveCount(1)
+  await expect(page.locator('svg.bodymap [aria-label^="Brust:"]')).toHaveAttribute('aria-pressed', 'true')
+  await auditSheet(page, 'muskel', { ...ux(info.project.name), keepOpen: true })
+  await page.getByRole('button', { name: 'Schließen' }).click()
+  // ... and the mark goes with the sheet
+  await expect(pressed).toHaveCount(0)
+  await pick(/^Rücken:/)
+  await expect(page.getByRole('dialog', { name: 'Rücken' })).toBeVisible()
+  await expect(pressed).toHaveCount(1)
+  await expect(page.locator('svg.bodymap [aria-label^="Brust:"]')).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Schließen' }).click()
+  // the week can be paged and the list below the figure opens the same sheet
+  await page.getByRole('button', { name: 'Vorherige Woche' }).click()
+  await expect(page.getByRole('button', { name: 'Nächste Woche' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Nächste Woche' }).click()
+
+  // strength tab: the exercise of the test set with its estimated maximum
+  await page.getByRole('radio', { name: 'Kraft' }).click()
+  await expect(page.getByText('Geschätztes Maximum (1RM)')).toBeVisible()
+  await expect(page.getByLabel('Übung wählen')).toBeVisible()
+  await audit(page, 'fortschritt-kraft', ux(info.project.name))
+
+  // body tab: weight sheet, measurements
+  await page.getByRole('radio', { name: 'Körper' }).click()
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click()
+  await page.getByRole('button', { name: 'Gewicht erhöhen' }).click()
+  await auditSheet(page, 'gewicht', { ...ux(info.project.name), keepOpen: true })
+  await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Messen' }).click()
+  await page.getByLabel('Taille (cm)').fill('82,5')
+  await page.getByLabel('Körperfett (%)').fill('18')
+  await auditSheet(page, 'koerpermasse', { ...ux(info.project.name), keepOpen: true })
+  await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click()
+  await toast(page, 'Maße gespeichert')
+  // one reading is a number, not yet a chart (that needs two)
+  await expect(page.getByRole('button', { name: /Taille.*82,5/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /Körperfett.*18/ }).click()
+  await expect(page.getByRole('button', { name: /Körperfett.*18/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Noch zu wenige Daten für ein Diagramm.').first()).toBeVisible()
+  await audit(page, 'fortschritt-koerper', ux(info.project.name))
+  await accepting(page, () => page.getByRole('button', { name: 'Eintrag löschen' }).click())
+  await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(0)
+
+  // meso review (/zyklus): the numbers of the cycle, then the next one starts
+  await page.goto('/#/zyklus')
+  await expect(page.getByRole('heading', { name: 'Mesozyklus 1' })).toBeVisible()
+  await audit(page, 'zyklus', ux(info.project.name))
+
+  // history: open the workout, delete it
+  await page.goto('/#/fortschritt')
+  await page.getByRole('radio', { name: 'Verlauf' }).click()
+  await page.getByRole('button', { name: /Ganzkörper A/ }).click()
+  await auditSheet(page, 'training-detail', { ...ux(info.project.name), keepOpen: true })
+  await accepting(page, () => page.getByRole('dialog').getByRole('button', { name: 'Training löschen' }).click())
+  await expect(page.getByText('Noch keine Trainings gespeichert.')).toBeVisible()
+
+  await page.goto('/#/zyklus')
+  await page.getByRole('button', { name: 'Nächsten Zyklus starten' }).click()
+  await toast(page, 'Mesozyklus 2 gestartet')
+})
+
+// ---------------------------------------------------------------------------------------------
 // the rest of the journey is added below
 // ---------------------------------------------------------------------------------------------
 export type { Locator }
-export { mockOff, OFF_PRODUCT, signUp, accepting }
+export { signUp }
