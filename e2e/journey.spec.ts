@@ -70,7 +70,8 @@ test.describe('auth', () => {
     await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
     expect(await storedProfile(page)).toBeNull()
     await login(page, email, password)
-    await page.goto('/')
+    await expect(page.getByRole('heading', { name: email })).toBeVisible()
+    await page.goto('/#/')
     await expect(page.getByRole('heading', { name: /Testi/ })).toBeVisible()
   })
 
@@ -271,7 +272,7 @@ test('nutrition: Open Food Facts search, barcode, own food, edit, delete, like y
   await audit(page, 'ernaehrung', ux(info.project.name))
 
   // the online search is a network call: first the failure, then the fixture
-  await page.route('**/off/**', (route) => route.abort())
+  await page.route('**/off/**', (route) => route.fulfill({ status: 503, body: 'down' }))
   await page.getByRole('button', { name: 'Zu Frühstück hinzufügen' }).click()
   const search = page.getByLabel('Lebensmittel suchen')
   await search.fill('Testmüsli')

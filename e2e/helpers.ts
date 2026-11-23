@@ -1,4 +1,4 @@
-import { expect, test as base, type BrowserContext, type Page, type Route } from '@playwright/test'
+import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
 import { confirm } from './mailbox.ts'
 
 /**
@@ -46,9 +46,8 @@ let ipCounter = 0
  */
 export async function ownAddress(context: BrowserContext) {
   const ip = `10.${(process.pid % 250) + 1}.${Math.floor(ipCounter / 250) % 250}.${(ipCounter++ % 250) + 1}`
-  await context.route('**/api/**', async (route: Route) => {
-    await route.continue({ headers: { ...(await route.request().allHeaders()), 'x-forwarded-for': ip } })
-  })
+  // extra headers rather than a route: WebKit ignores a header override in route.continue()
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': ip })
 }
 
 /** `test` whose contexts each count as a separate client for the API's rate limits. */
