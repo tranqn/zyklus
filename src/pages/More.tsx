@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { CARDIO, cardioKcal, MOBILITY, routineSeconds, type MobilityRoutine } from '../domain/activities'
 import { MOBILITY_ANIMATION } from '../domain/animations'
 import { ExerciseAnimation } from '../ui/ExerciseAnimation'
+import { clipsEnabled, setClipsEnabled } from '../domain/clips'
 import { allExercises, useStore } from '../store'
 import { useSync } from '../sync/engine'
 import { t as tr, tk as tkr, tx, useT, weekdaysShort } from '../i18n'
@@ -301,6 +302,7 @@ export function SettingsPage() {
     s.updateProfile(patch)
     if (planRelevant) setRegen(true)
   }
+  const [clips3d, setClips3d] = useState(clipsEnabled)
   const exportData = () => {
     const state = useStore.getState()
     const data = Object.fromEntries(Object.entries(state).filter(([, v]) => typeof v !== 'function'))
@@ -488,6 +490,7 @@ export function SettingsPage() {
         <Toggle label={tr('more.settings.warmups')} on={s.settings.warmupSets} onChange={(v) => s.updateSettings({ warmupSets: v })} />
         <Toggle label={tr('more.settings.sound')} on={s.settings.restTimerSound} onChange={(v) => s.updateSettings({ restTimerSound: v })} />
         <Toggle label={tr('more.settings.vibrate')} on={s.settings.restTimerVibrate} onChange={(v) => s.updateSettings({ restTimerVibrate: v })} />
+        <Toggle label={tr('more.settings.clips3d')} on={clips3d} onChange={(v) => { setClipsEnabled(v); setClips3d(v) }} />
         <div className="flex flex-col gap-2">
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.theme')}</span>
           <Segmented

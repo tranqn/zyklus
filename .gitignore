@@ -39,3 +39,4 @@ tools/anim/.work
 *.sqlite
 *.sqlite3
 /data/
+tools/anim3d/.work
