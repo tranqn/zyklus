@@ -6,6 +6,9 @@ const WEB_PORT = process.env.E2E_WEB_PORT ?? '4173'
 
 export default defineConfig({
   testDir: 'e2e',
+  // UX findings of the run are folded into docs/ux-audit/findings.json (see e2e/ux.ts)
+  globalSetup: './e2e/global-setup.ts',
+  globalTeardown: './e2e/global-teardown.ts',
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
@@ -34,7 +37,7 @@ export default defineConfig({
     {
       // fresh database per run; mails are printed to the log instead of sent
       command: 'rm -rf .e2e-data && node server/src/index.ts',
-      env: { PORT: API_PORT, APP_ORIGIN: `http://localhost:${WEB_PORT}`, DATA_DIR: '.e2e-data', REGISTER_LIMIT_PER_HOUR: '100' },
+      env: { PORT: API_PORT, APP_ORIGIN: `http://localhost:${WEB_PORT}`, DATA_DIR: '.e2e-data', REGISTER_LIMIT_PER_HOUR: '1000' },
       url: `http://localhost:${API_PORT}/api/health`,
       reuseExistingServer: false,
       timeout: 30_000,

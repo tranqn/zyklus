@@ -1,32 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
-import { confirm } from './mailbox.ts'
-
-let counter = 0
-/** Create a fresh account; the app then shows onboarding. */
-async function signUp(page: Page, email = `e2e-${Date.now()}-${counter++}-${Math.random().toString(36).slice(2, 8)}@example.test`, password = 'ein-langes-test-passwort') {
-  await page.goto('/')
-  await page.getByRole('radio', { name: 'Registrieren' }).click()
-  await page.getByLabel('E-Mail').fill(email)
-  await page.getByLabel('Passwort').fill(password)
-  await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Konto erstellen' }).click()
-  // registration only sends a mail; the link in it confirms the address and signs in
-  await expect(page.getByRole('heading', { name: 'Schau in dein Postfach' })).toBeVisible()
-  await confirm(page, email, 'Zur App')
-  return { email, password }
-}
-
-async function onboard(page: Page, register = true) {
-  if (register) await signUp(page)
-  await page.getByLabel('Wie dürfen wir dich nennen? (optional)').fill('Testi')
-  await page.getByRole('button', { name: 'Plan erstellen' }).click()
-  await page.getByRole('button', { name: /Muskelaufbau/ }).click()
-  // goal, level, place, days, duration, body, activity
-  for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Weiter' }).click()
-  await expect(page.getByRole('heading', { name: 'Dein Plan, Testi' })).toBeVisible()
-  await page.getByRole('button', { name: "Los geht's" }).click()
-  await expect(page.getByRole('heading', { name: /Testi/ })).toBeVisible()
-}
+import { expect, onboard, signUp, test } from './helpers.ts'
 
 test('onboarding: the age can be typed, not only stepped', async ({ page }) => {
   await signUp(page)
