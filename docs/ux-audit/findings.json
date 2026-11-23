@@ -1,0 +1,1626 @@
+{
+ "generatedAt": "2026-11-23T19:30:25.574Z",
+ "note": "Measured, not asserted. Screenshots: docs/ux-audit/shots (not committed).",
+ "summary": {
+  "entries": 51,
+  "occurrences": 2068,
+  "screensWithFindings": 27,
+  "byType": {
+   "overflowX": {
+    "entries": 1,
+    "occurrences": 4
+   },
+   "smallTarget": {
+    "entries": 43,
+    "occurrences": 2046
+   },
+   "textOverflow": {
+    "entries": 7,
+    "occurrences": 18
+   }
+  }
+ },
+ "findings": [
+  {
+   "type": "overflowX",
+   "where": "sheet-checkin",
+   "selector": "dialog",
+   "examples": [],
+   "detail": "scrollWidth 356 > 320",
+   "details": [
+    "scrollWidth 356 > 320",
+    "scrollWidth 366 > 320"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-de-320",
+    "dark-de-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 4
+  },
+  {
+   "type": "smallTarget",
+   "where": "anmelden",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "DE",
+    "EN",
+    "VI"
+   ],
+   "detail": "91x40",
+   "details": [
+    "91x40",
+    "138x40",
+    "114x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 60
+  },
+  {
+   "type": "smallTarget",
+   "where": "cardio",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Easy",
+    "Moderate",
+    "Hard"
+   ],
+   "detail": "80x40",
+   "details": [
+    "80x40",
+    "103x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 36
+  },
+  {
+   "type": "smallTarget",
+   "where": "cardio",
+   "selector": "input.stepper-input",
+   "examples": [
+    "Duration",
+    "Thời gian",
+    "Dauer"
+   ],
+   "detail": "52x43",
+   "details": [
+    "52x43"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "einstellungen",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Mo",
+    "Tu",
+    "We"
+   ],
+   "detail": "31x40",
+   "details": [
+    "31x40",
+    "41x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 84
+  },
+  {
+   "type": "smallTarget",
+   "where": "einstellungen",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Gym",
+    "Home",
+    "Deutsch"
+   ],
+   "detail": "122x40",
+   "details": [
+    "122x40",
+    "80x40",
+    "157x40",
+    "103x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 96
+  },
+  {
+   "type": "smallTarget",
+   "where": "einstellungen",
+   "selector": "input.stepper-input",
+   "examples": [
+    "Session duration",
+    "Age",
+    "Height"
+   ],
+   "detail": "52x43",
+   "details": [
+    "52x43",
+    "14x43",
+    "35x43",
+    "49x43"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 36
+  },
+  {
+   "type": "smallTarget",
+   "where": "erfolge",
+   "selector": "input.stepper-input",
+   "examples": [
+    "Weekly goal in active days",
+    "Mục tiêu tuần (số ngày vận động)",
+    "Wochenziel in aktiven Tagen"
+   ],
+   "detail": "17x43",
+   "details": [
+    "17x43"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "ernaehrung",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Add",
+    "Thêm",
+    "Hinzufügen"
+   ],
+   "detail": "56x36",
+   "details": [
+    "56x36",
+    "67x36",
+    "108x36"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "ernaehrung",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Diary",
+    "Planner",
+    "Nhật ký"
+   ],
+   "detail": "138x40",
+   "details": [
+    "138x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "ernaehrung-planer",
+   "selector": "button.flex.items-center",
+   "examples": [
+    "Preferences",
+    "Sở thích",
+    "Vorlieben"
+   ],
+   "detail": "256x21",
+   "details": [
+    "256x21",
+    "326x21"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "ernaehrung-planer",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Diary",
+    "Planner",
+    "Nhật ký"
+   ],
+   "detail": "138x40",
+   "details": [
+    "138x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "fortschritt",
+   "selector": "button.list-row",
+   "examples": [
+    "Chest: 0 sets",
+    "Back: 0 sets",
+    "Shoulders: 0 sets"
+   ],
+   "detail": "256x40",
+   "details": [
+    "256x40",
+    "326x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 132
+  },
+  {
+   "type": "smallTarget",
+   "where": "fortschritt",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Overview",
+    "Strength",
+    "Body"
+   ],
+   "detail": "67x40",
+   "details": [
+    "67x40",
+    "122x40",
+    "85x40",
+    "157x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 72
+  },
+  {
+   "type": "smallTarget",
+   "where": "fortschritt",
+   "selector": "g[role=button]",
+   "examples": [
+    "Shoulders: 0 sets",
+    "Chest: 0 sets",
+    "Biceps: 0 sets"
+   ],
+   "detail": "63x22",
+   "details": [
+    "63x22",
+    "36x23",
+    "69x28",
+    "80x33"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 120
+  },
+  {
+   "type": "smallTarget",
+   "where": "fortschritt-koerper",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Log",
+    "Measure",
+    "Nhập"
+   ],
+   "detail": "75x36",
+   "details": [
+    "75x36",
+    "110x36",
+    "87x36",
+    "70x36"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "fortschritt-koerper",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Overview",
+    "Strength",
+    "Body"
+   ],
+   "detail": "67x40",
+   "details": [
+    "67x40",
+    "85x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 48
+  },
+  {
+   "type": "smallTarget",
+   "where": "fortschritt-kraft",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Overview",
+    "Strength",
+    "Body"
+   ],
+   "detail": "67x40",
+   "details": [
+    "67x40",
+    "85x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 48
+  },
+  {
+   "type": "smallTarget",
+   "where": "fortschritt-verlauf",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Overview",
+    "Strength",
+    "Body"
+   ],
+   "detail": "67x40",
+   "details": [
+    "67x40",
+    "85x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 48
+  },
+  {
+   "type": "smallTarget",
+   "where": "freunde",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Create a new link",
+    "Open",
+    "Tạo link mới"
+   ],
+   "detail": "138x36",
+   "details": [
+    "138x36",
+    "65x36",
+    "102x36",
+    "49x36"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "freunde",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Friends",
+    "Challenges",
+    "Bạn bè"
+   ],
+   "detail": "138x40",
+   "details": [
+    "138x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "freunde-challenges",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Friends",
+    "Challenges",
+    "Bạn bè"
+   ],
+   "detail": "138x40",
+   "details": [
+    "138x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "heute",
+   "selector": "a",
+   "examples": [
+    "Calendar",
+    "Lịch",
+    "Kalender"
+   ],
+   "detail": "56x20",
+   "details": [
+    "56x20",
+    "26x20"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "heute",
+   "selector": "a.flex.items-center",
+   "examples": [
+    "1 0"
+   ],
+   "detail": "104x33",
+   "details": [
+    "104x33"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "konto-pruefen",
+   "selector": "a",
+   "examples": [
+    "Datenschutzerklärung",
+    "chính sách quyền riêng tư",
+    "privacy policy"
+   ],
+   "detail": "139x16",
+   "details": [
+    "139x16",
+    "245x36",
+    "321x36",
+    "86x16"
+   ],
+   "combos": [
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "konto-pruefen",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "DE",
+    "EN",
+    "VI"
+   ],
+   "detail": "91x40",
+   "details": [
+    "91x40",
+    "138x40",
+    "114x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 60
+  },
+  {
+   "type": "smallTarget",
+   "where": "plan",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Add exercise",
+    "Thêm bài tập",
+    "Übung hinzufügen"
+   ],
+   "detail": "131x36",
+   "details": [
+    "131x36",
+    "132x36",
+    "169x36"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "plan",
+   "selector": "button.min-w-0.flex-1",
+   "examples": [
+    "Leg press3 × 6–10 · rest 150s",
+    "Bench press (barbell)3 × 6–10 · rest 150",
+    "Seated cable row3 × 6–10 · rest 150s"
+   ],
+   "detail": "200x43",
+   "details": [
+    "200x43",
+    "270x43"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 210
+  },
+  {
+   "type": "smallTarget",
+   "where": "registrieren",
+   "selector": "a",
+   "examples": [
+    "Datenschutzerklärung",
+    "chính sách quyền riêng tư",
+    "privacy policy"
+   ],
+   "detail": "139x16",
+   "details": [
+    "139x16",
+    "245x36",
+    "321x36",
+    "86x16"
+   ],
+   "combos": [
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "registrieren",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "DE",
+    "EN",
+    "VI"
+   ],
+   "detail": "91x40",
+   "details": [
+    "91x40",
+    "138x40",
+    "114x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 60
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-challenge-erstellen",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Shared goal",
+    "Streak challenge",
+    "Active days"
+   ],
+   "detail": "138x40",
+   "details": [
+    "138x40",
+    "91x40",
+    "173x40",
+    "114x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 84
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-challenge-erstellen",
+   "selector": "input.stepper-input",
+   "examples": [
+    "Group goal",
+    "Mục tiêu của nhóm",
+    "Ziel der Gruppe"
+   ],
+   "detail": "69x43",
+   "details": [
+    "69x43"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-checkin",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Sleep last night: Very bad",
+    "Sleep last night: Bad",
+    "Sleep last night: Okay"
+   ],
+   "detail": "51x40",
+   "details": [
+    "51x40",
+    "53x34",
+    "52x34",
+    "62x34"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 228
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-essen-eintragen",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Search",
+    "Text",
+    "Scan"
+   ],
+   "detail": "53x40",
+   "details": [
+    "53x40",
+    "67x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 60
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-gewicht",
+   "selector": "input.stepper-input",
+   "examples": [
+    "Weight",
+    "Cân nặng",
+    "Gewicht"
+   ],
+   "detail": "86x43",
+   "details": [
+    "86x43"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-plan-custom",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "With weight",
+    "Bodyweight",
+    "Có tạ"
+   ],
+   "detail": "138x40",
+   "details": [
+    "138x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-plan-program",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Automatic",
+    "Winter Arc",
+    "Tự động"
+   ],
+   "detail": "138x40",
+   "details": [
+    "138x40",
+    "173x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-plan-slot",
+   "selector": "input.stepper-input",
+   "examples": [
+    "sets",
+    "Minimum reps",
+    "Maximum reps"
+   ],
+   "detail": "17x43",
+   "details": [
+    "17x43",
+    "14x43",
+    "52x43",
+    "35x43"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 48
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-supplements",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Creatine",
+    "Vitamin D3",
+    "Omega-3"
+   ],
+   "detail": "110x40",
+   "details": [
+    "110x40",
+    "128x40",
+    "117x40",
+    "131x40"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 84
+  },
+  {
+   "type": "smallTarget",
+   "where": "sheet-uebung-tauschen",
+   "selector": "input",
+   "examples": [],
+   "detail": "288x23",
+   "details": [
+    "288x23",
+    "358x23"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "smallTarget",
+   "where": "training",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Finish",
+    "Add set",
+    "Xong"
+   ],
+   "detail": "69x36",
+   "details": [
+    "69x36",
+    "95x36",
+    "64x36",
+    "115x36"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "training",
+   "selector": "button.min-w-0.flex-1",
+   "examples": [
+    "Romanian deadlift (dumbbells)3 × 6–10 re",
+    "Lat pulldown (cable)3 × 6–10 reps · 3 RI",
+    "Incline bench press (barbell)3 × 6–10 re"
+   ],
+   "detail": "274x43",
+   "details": [
+    "274x43"
+   ],
+   "combos": [
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 36
+  },
+  {
+   "type": "smallTarget",
+   "where": "training",
+   "selector": "button.set-idx",
+   "examples": [
+    "Remove set 1",
+    "Remove set 2",
+    "Xóa hiệp 1"
+   ],
+   "detail": "34x34",
+   "details": [
+    "34x34"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 24
+  },
+  {
+   "type": "smallTarget",
+   "where": "training",
+   "selector": "button.set-idx.test",
+   "examples": [
+    "Remove set T",
+    "Xóa hiệp T",
+    "Satz T entfernen"
+   ],
+   "detail": "34x34",
+   "details": [
+    "34x34"
+   ],
+   "combos": [
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 12
+  },
+  {
+   "type": "textOverflow",
+   "where": "einstellungen",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Theo hệ thống"
+   ],
+   "detail": "scrollWidth 91 > clientWidth 80",
+   "details": [
+    "scrollWidth 91 > clientWidth 80"
+   ],
+   "combos": [
+    "light-vi-320",
+    "dark-vi-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 2
+  },
+  {
+   "type": "textOverflow",
+   "where": "fortschritt",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Tổng quan"
+   ],
+   "detail": "scrollWidth 70 > clientWidth 67",
+   "details": [
+    "scrollWidth 70 > clientWidth 67"
+   ],
+   "combos": [
+    "light-vi-320",
+    "dark-vi-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 2
+  },
+  {
+   "type": "textOverflow",
+   "where": "fortschritt-koerper",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Tổng quan"
+   ],
+   "detail": "scrollWidth 70 > clientWidth 67",
+   "details": [
+    "scrollWidth 70 > clientWidth 67"
+   ],
+   "combos": [
+    "light-vi-320",
+    "dark-vi-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 2
+  },
+  {
+   "type": "textOverflow",
+   "where": "fortschritt-kraft",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Tổng quan"
+   ],
+   "detail": "scrollWidth 70 > clientWidth 67",
+   "details": [
+    "scrollWidth 70 > clientWidth 67"
+   ],
+   "combos": [
+    "light-vi-320",
+    "dark-vi-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 2
+  },
+  {
+   "type": "textOverflow",
+   "where": "fortschritt-verlauf",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Tổng quan"
+   ],
+   "detail": "scrollWidth 70 > clientWidth 67",
+   "details": [
+    "scrollWidth 70 > clientWidth 67"
+   ],
+   "combos": [
+    "light-vi-320",
+    "dark-vi-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 2
+  },
+  {
+   "type": "textOverflow",
+   "where": "sheet-essen-eintragen",
+   "selector": "button[role=radio].glass-press.inline-flex",
+   "examples": [
+    "Công thức",
+    "Rezepte"
+   ],
+   "detail": "scrollWidth 63 > clientWidth 53",
+   "details": [
+    "scrollWidth 63 > clientWidth 53",
+    "scrollWidth 70 > clientWidth 67",
+    "scrollWidth 55 > clientWidth 53"
+   ],
+   "combos": [
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
+    "light-de-320",
+    "dark-de-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 6
+  },
+  {
+   "type": "textOverflow",
+   "where": "sheet-mobility-player",
+   "selector": "button.glass-press.inline-flex",
+   "examples": [
+    "Tạm dừng"
+   ],
+   "detail": "scrollWidth 96 > clientWidth 91",
+   "details": [
+    "scrollWidth 96 > clientWidth 91"
+   ],
+   "combos": [
+    "light-vi-320",
+    "dark-vi-320"
+   ],
+   "sources": [
+    "matrix"
+   ],
+   "count": 2
+  }
+ ]
+}

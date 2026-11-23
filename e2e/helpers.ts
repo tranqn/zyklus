@@ -53,9 +53,9 @@ export async function ownAddress(context: BrowserContext) {
 
 /** `test` whose contexts each count as a separate client for the API's rate limits. */
 export const test = base.extend({
-  context: async ({ context }, use) => {
+  context: async ({ context }, provide) => {
     await ownAddress(context)
-    await use(context)
+    await provide(context)
   },
 })
 export { expect }

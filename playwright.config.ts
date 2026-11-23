@@ -23,9 +23,10 @@ export default defineConfig({
   },
   // mobile first: the app is built for phones
   projects: [
+    // (ux-audit.spec.ts walks every screen in light/dark, de/en/vi and two widths itself: it runs here only)
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /vi\.spec/ },
     // smallest common phone width: catches labels and layouts that overflow
-    { name: 'small', use: { ...devices['iPhone SE'], browserName: 'chromium', viewport: { width: 320, height: 568 } }, grep: /every main route|account/, testIgnore: /vi\.spec/ },
+    { name: 'small', use: { ...devices['iPhone SE'], browserName: 'chromium', viewport: { width: 320, height: 568 } }, grep: /every main route|account/, testIgnore: /vi\.spec|ux-audit/ },
     // Vietnamese users get the full app in Vietnamese (browser language vi-VN)
     { name: 'vi', use: { ...devices['Pixel 7'], locale: 'vi-VN' }, testMatch: /vi\.spec/ },
     // Safari engine: the iPhone is where the PWA is most likely to break (viewport units, safe areas, media)

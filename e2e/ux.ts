@@ -98,7 +98,7 @@ function record(opts: Options, where: string, st: Awaited<ReturnType<typeof stat
  * Runs inside the page. `scope` is the dialog to look at, or null for the whole page. Returns hits
  * only; the caller adds route, theme, language and width.
  */
-function measure(scope: 'page' | 'dialog') {
+function measure(scope: string) {
   const root: Element = scope === 'dialog' ? ([...document.querySelectorAll('[role="dialog"]')].pop() ?? document.body) : document.body
   const hits: { type: string; struct: string; label: string; detail: string }[] = []
   const vw = window.innerWidth
@@ -188,9 +188,10 @@ function measure(scope: 'page' | 'dialog') {
       const r = el.getBoundingClientRect()
       return r.height < 220 && (r.bottom >= vh - 1 || r.top <= 1) && r.width > vw / 2
     })
-    // the tab bar's nav is a transparent strip around the capsule; the capsule is what hides things
-    const isBar = (el: Element | null) => !!el && bars.some((b) => b.contains(el))
-    const checkAt = (where: string) => {
+    // what is covered by a bar that the page can still be scrolled clear of is not hidden, so the check
+    // runs at the end of the scroll (bottom bars) and at the start (bars at the top)
+    const checkAt = (where: string, among: Element[]) => {
+      const isBar = (el: Element | null) => !!el && among.some((b) => b.contains(el))
       for (const el of interactive) {
         const r = el.getBoundingClientRect()
         const x = Math.min(Math.max(r.left + r.width / 2, 0), vw - 1)
@@ -199,16 +200,16 @@ function measure(scope: 'page' | 'dialog') {
         const top = document.elementFromPoint(x, y)
         if (top && !el.contains(top) && !top.contains(el) && isBar(top)) {
           let by = top
-          while (by.parentElement && bars.some((b) => b.contains(by.parentElement!)) && by.parentElement !== document.body) by = by.parentElement
+          while (by.parentElement && among.some((b) => b.contains(by.parentElement!)) && by.parentElement !== document.body) by = by.parentElement
           push('hiddenBehindBar', el, `${where}: covered by ${structOf(by)}`)
         }
       }
     }
     const maxScroll = document.documentElement.scrollHeight - vh
     window.scrollTo(0, maxScroll)
-    checkAt('at the bottom of the page')
-    // the last piece of content must be able to scroll clear of the bottom bar
     const bottomBars = bars.filter((b) => b.getBoundingClientRect().bottom >= vh - 1)
+    checkAt('at the bottom of the page', bottomBars)
+    // the last piece of content must be able to scroll clear of the bottom bar
     if (bottomBars.length && maxScroll > 0) {
       const barTop = Math.min(...bottomBars.map((b) => b.getBoundingClientRect().top))
       let lowest: Element | null = null
@@ -226,7 +227,7 @@ function measure(scope: 'page' | 'dialog') {
       if (lowest && lowestY > barTop + 1) push('hiddenBehindBar', lowest, `last content ends ${Math.round(lowestY - barTop)}px below the top of the bottom bar`)
     }
     window.scrollTo(0, 0)
-    checkAt('at the top of the page')
+    checkAt('at the top of the page', bars.filter((b) => b.getBoundingClientRect().top <= 1))
   }
   return hits
 }
@@ -287,5 +288,5 @@ function dedupe(hits: Hit[]): Hit[] {
 
 async function screenshot(page: Page, where: string, st: { theme: string; lang: string; width: number }) {
   mkdirSync(SHOTS_DIR, { recursive: true })
-  await page.screenshot({ path: join(SHOTS_DIR, `${slug(where)}-${st.theme}-${st.lang}-${st.width}.png`), fullPage: true }).catch(() => undefined)
+  await page.screenshot({ path: join(SHOTS_DIR, `${slug(where)}-${st.theme}-${st.lang}-${st.width}.png`), fullPage: true, scale: 'css' }).catch(() => undefined)
 }
