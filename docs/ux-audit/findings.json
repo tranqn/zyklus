@@ -1,26 +1,47 @@
 {
- "generatedAt": "2026-11-23T23:40:39.139Z",
+ "generatedAt": "2026-11-23T23:48:10.967Z",
  "note": "Measured, not asserted. Screenshots: docs/ux-audit/shots (not committed).",
  "summary": {
-  "entries": 66,
-  "occurrences": 2539,
+  "entries": 67,
+  "occurrences": 2565,
   "screensWithFindings": 33,
   "byType": {
+   "focusNotInDialog": {
+    "entries": 1,
+    "occurrences": 1
+   },
    "overflowX": {
     "entries": 1,
     "occurrences": 4
    },
    "smallTarget": {
     "entries": 57,
-    "occurrences": 2516
+    "occurrences": 2540
    },
    "textOverflow": {
     "entries": 8,
-    "occurrences": 19
+    "occurrences": 20
    }
   }
  },
  "findings": [
+  {
+   "type": "focusNotInDialog",
+   "where": "sheet-essen-eintragen",
+   "selector": "dialog",
+   "examples": [],
+   "detail": "focus stayed on body",
+   "details": [
+    "focus stayed on body"
+   ],
+   "combos": [
+    "light-de-412"
+   ],
+   "sources": [
+    "journey"
+   ],
+   "count": 1
+  },
   {
    "type": "overflowX",
    "where": "sheet-checkin",
@@ -59,14 +80,14 @@
     "173x40"
    ],
    "combos": [
-    "light-en-320",
-    "dark-en-320",
-    "light-en-390",
-    "dark-en-390",
     "light-vi-320",
     "dark-vi-320",
     "light-vi-390",
     "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
@@ -82,9 +103,9 @@
    "where": "cardio",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Nhẹ",
-    "Vừa",
-    "Mạnh"
+    "Locker",
+    "Mittel",
+    "Intensiv"
    ],
    "detail": "80x40",
    "details": [
@@ -92,14 +113,14 @@
     "103x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -115,8 +136,8 @@
    "where": "cardio",
    "selector": "input.stepper-input",
    "examples": [
-    "Thời gian",
     "Dauer",
+    "Thời gian",
     "Duration"
    ],
    "detail": "52x43",
@@ -124,14 +145,14 @@
     "52x43"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -147,9 +168,9 @@
    "where": "einstellungen",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "T2",
-    "T3",
-    "T4"
+    "Mo",
+    "Di",
+    "Mi"
    ],
    "detail": "31x40",
    "details": [
@@ -159,14 +180,14 @@
     "120x36"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -187,8 +208,8 @@
    "where": "einstellungen",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Phòng gym",
-    "Ở nhà",
+    "Studio",
+    "Zuhause",
     "Deutsch"
    ],
    "detail": "122x40",
@@ -199,14 +220,14 @@
     "103x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -227,9 +248,9 @@
    "where": "einstellungen",
    "selector": "input.stepper-input",
    "examples": [
-    "Thời lượng buổi tập",
-    "Tuổi",
-    "Chiều cao"
+    "Trainingsdauer",
+    "Alter",
+    "Größe"
    ],
    "detail": "52x43",
    "details": [
@@ -239,14 +260,14 @@
     "49x43"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -267,8 +288,8 @@
    "where": "erfolge",
    "selector": "input.stepper-input",
    "examples": [
-    "Mục tiêu tuần (số ngày vận động)",
     "Wochenziel in aktiven Tagen",
+    "Mục tiêu tuần (số ngày vận động)",
     "Weekly goal in active days"
    ],
    "detail": "17x43",
@@ -276,14 +297,14 @@
     "17x43"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -299,25 +320,25 @@
    "where": "ernaehrung",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "Thêm",
     "Hinzufügen",
+    "Thêm",
     "Add"
    ],
-   "detail": "67x36",
+   "detail": "108x36",
    "details": [
-    "67x36",
     "108x36",
+    "67x36",
     "56x36"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -336,9 +357,9 @@
    "where": "ernaehrung",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Nhật ký",
-    "Thực đơn",
-    "Tagebuch"
+    "Tagebuch",
+    "Planer",
+    "Nhật ký"
    ],
    "detail": "138x40",
    "details": [
@@ -348,14 +369,14 @@
     "175x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -385,12 +406,14 @@
     "108x36"
    ],
    "combos": [
-    "light-de-412"
+    "light-de-412",
+    "light-de-393",
+    "light-de-320"
    ],
    "sources": [
     "journey"
    ],
-   "count": 4
+   "count": 13
   },
   {
    "type": "smallTarget",
@@ -402,23 +425,27 @@
    ],
    "detail": "184x40",
    "details": [
-    "184x40"
+    "184x40",
+    "175x40",
+    "138x40"
    ],
    "combos": [
-    "light-de-412"
+    "light-de-412",
+    "light-de-393",
+    "light-de-320"
    ],
    "sources": [
     "journey"
    ],
-   "count": 2
+   "count": 6
   },
   {
    "type": "smallTarget",
    "where": "ernaehrung-planer",
    "selector": "button.flex.items-center",
    "examples": [
-    "Sở thích",
     "Vorlieben",
+    "Sở thích",
     "Preferences"
    ],
    "detail": "256x21",
@@ -427,14 +454,14 @@
     "326x21"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -450,9 +477,9 @@
    "where": "ernaehrung-planer",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Nhật ký",
-    "Thực đơn",
-    "Tagebuch"
+    "Tagebuch",
+    "Planer",
+    "Nhật ký"
    ],
    "detail": "138x40",
    "details": [
@@ -460,14 +487,14 @@
     "173x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -483,9 +510,9 @@
    "where": "fortschritt",
    "selector": "button.list-row",
    "examples": [
-    "Ngực: 0 hiệp",
-    "Lưng: 0 hiệp",
-    "Vai: 0 hiệp"
+    "Brust: 0 Sätze",
+    "Rücken: 0 Sätze",
+    "Schultern: 0 Sätze"
    ],
    "detail": "256x40",
    "details": [
@@ -495,14 +522,14 @@
     "329x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -521,9 +548,9 @@
    "where": "fortschritt",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Tổng quan",
-    "Sức mạnh",
-    "Cơ thể"
+    "Übersicht",
+    "Kraft",
+    "Körper"
    ],
    "detail": "67x40",
    "details": [
@@ -533,14 +560,14 @@
     "157x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -559,9 +586,9 @@
    "where": "fortschritt",
    "selector": "g[role=button]",
    "examples": [
-    "Vai: 0 hiệp",
-    "Ngực: 0 hiệp",
-    "Bắp tay trước: 0 hiệp"
+    "Schultern: 0 Sätze",
+    "Brust: 0 Sätze",
+    "Bizeps: 0 Sätze"
    ],
    "detail": "63x22",
    "details": [
@@ -571,14 +598,14 @@
     "80x33"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -597,26 +624,26 @@
    "where": "fortschritt-koerper",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "Nhập",
-    "Đo",
-    "Eintragen"
+    "Eintragen",
+    "Messen",
+    "Nhập"
    ],
-   "detail": "87x36",
+   "detail": "116x36",
    "details": [
-    "87x36",
-    "70x36",
     "116x36",
-    "103x36"
+    "103x36",
+    "87x36",
+    "70x36"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -635,9 +662,9 @@
    "where": "fortschritt-koerper",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Tổng quan",
-    "Sức mạnh",
-    "Cơ thể"
+    "Übersicht",
+    "Kraft",
+    "Körper"
    ],
    "detail": "67x40",
    "details": [
@@ -647,14 +674,14 @@
     "94x38"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -673,9 +700,9 @@
    "where": "fortschritt-kraft",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Tổng quan",
-    "Sức mạnh",
-    "Cơ thể"
+    "Übersicht",
+    "Kraft",
+    "Körper"
    ],
    "detail": "67x40",
    "details": [
@@ -684,14 +711,14 @@
     "90x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -710,9 +737,9 @@
    "where": "fortschritt-verlauf",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Tổng quan",
-    "Sức mạnh",
-    "Cơ thể"
+    "Übersicht",
+    "Kraft",
+    "Körper"
    ],
    "detail": "67x40",
    "details": [
@@ -720,14 +747,14 @@
     "85x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -743,26 +770,26 @@
    "where": "freunde",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "Tạo link mới",
-    "Mở",
-    "Neuen Link erzeugen"
+    "Neuen Link erzeugen",
+    "Öffnen",
+    "Tạo link mới"
    ],
-   "detail": "102x36",
+   "detail": "166x36",
    "details": [
-    "102x36",
-    "49x36",
     "166x36",
-    "76x36"
+    "76x36",
+    "102x36",
+    "49x36"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -781,9 +808,9 @@
    "where": "freunde",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Bạn bè",
-    "Thử thách",
-    "Freunde"
+    "Freunde",
+    "Challenges",
+    "Bạn bè"
    ],
    "detail": "138x40",
    "details": [
@@ -793,14 +820,14 @@
     "175x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -819,9 +846,9 @@
    "where": "freunde-challenges",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Bạn bè",
-    "Thử thách",
-    "Freunde"
+    "Freunde",
+    "Challenges",
+    "Bạn bè"
    ],
    "detail": "138x40",
    "details": [
@@ -829,14 +856,14 @@
     "173x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -899,24 +926,24 @@
    "where": "heute",
    "selector": "a",
    "examples": [
-    "Lịch",
     "Kalender",
+    "Lịch",
     "Calendar"
    ],
-   "detail": "26x20",
+   "detail": "56x20",
    "details": [
-    "26x20",
-    "56x20"
+    "56x20",
+    "26x20"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -943,14 +970,14 @@
     "104x33"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1032,26 +1059,26 @@
    "where": "konto-pruefen",
    "selector": "a",
    "examples": [
-    "privacy policy",
     "chính sách quyền riêng tư",
+    "privacy policy",
     "Datenschutzerklärung"
    ],
-   "detail": "86x16",
+   "detail": "245x36",
    "details": [
-    "86x16",
     "245x36",
     "321x36",
+    "86x16",
     "139x16"
    ],
    "combos": [
-    "light-en-320",
-    "dark-en-320",
-    "light-en-390",
-    "dark-en-390",
     "light-vi-320",
     "dark-vi-320",
     "light-vi-390",
     "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
@@ -1079,14 +1106,14 @@
     "173x40"
    ],
    "combos": [
-    "light-en-320",
-    "dark-en-320",
-    "light-en-390",
-    "dark-en-390",
     "light-vi-320",
     "dark-vi-320",
     "light-vi-390",
     "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
@@ -1128,25 +1155,25 @@
    "where": "plan",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "Thêm bài tập",
     "Übung hinzufügen",
+    "Thêm bài tập",
     "Add exercise"
    ],
-   "detail": "132x36",
+   "detail": "169x36",
    "details": [
-    "132x36",
     "169x36",
+    "132x36",
     "131x36"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1165,9 +1192,9 @@
    "where": "plan",
    "selector": "button.min-w-0.flex-1",
    "examples": [
-    "Kéo cáp ngồi3 × 6–10 · nghỉ 150 giây",
-    "Nâng tạ đơn sang ngang2 × 10–15 · nghỉ 9",
-    "A Cuốn tạ đơn tay trước2 × 10–15 · nghỉ "
+    "Beinpresse3 × 6–10 · Pause 150s",
+    "Seitheben (Kurzhantel)2 × 10–15 · Pause ",
+    "A Bizepscurls (Kurzhantel)2 × 10–15 · Pa"
    ],
    "detail": "200x43",
    "details": [
@@ -1177,14 +1204,14 @@
     "273x43"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1203,26 +1230,26 @@
    "where": "registrieren",
    "selector": "a",
    "examples": [
-    "privacy policy",
     "chính sách quyền riêng tư",
+    "privacy policy",
     "Datenschutzerklärung"
    ],
-   "detail": "86x16",
+   "detail": "245x36",
    "details": [
-    "86x16",
     "245x36",
     "321x36",
+    "86x16",
     "139x16"
    ],
    "combos": [
-    "light-en-320",
-    "dark-en-320",
-    "light-en-390",
-    "dark-en-390",
     "light-vi-320",
     "dark-vi-320",
     "light-vi-390",
     "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
@@ -1253,14 +1280,14 @@
     "173x40"
    ],
    "combos": [
-    "light-en-320",
-    "dark-en-320",
-    "light-en-390",
-    "dark-en-390",
     "light-vi-320",
     "dark-vi-320",
     "light-vi-390",
     "dark-vi-390",
+    "light-en-320",
+    "dark-en-320",
+    "light-en-390",
+    "dark-en-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
@@ -1300,9 +1327,9 @@
    "where": "sheet-challenge-erstellen",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Mục tiêu chung",
-    "Thử thách liên tiếp",
-    "Ngày vận động"
+    "Gemeinsames Ziel",
+    "Streak-Challenge",
+    "Aktive Tage"
    ],
    "detail": "138x40",
    "details": [
@@ -1312,14 +1339,14 @@
     "114x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1338,8 +1365,8 @@
    "where": "sheet-challenge-erstellen",
    "selector": "input.stepper-input",
    "examples": [
-    "Mục tiêu của nhóm",
     "Ziel der Gruppe",
+    "Mục tiêu của nhóm",
     "Group goal"
    ],
    "detail": "69x43",
@@ -1347,14 +1374,14 @@
     "69x43"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1370,26 +1397,26 @@
    "where": "sheet-checkin",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "Giấc ngủ đêm qua: Rất tệ",
-    "Giấc ngủ đêm qua: Tệ",
-    "Giấc ngủ đêm qua: Bình thường"
+    "Schlaf letzte Nacht: Sehr schlecht",
+    "Schlaf letzte Nacht: Schlecht",
+    "Schlaf letzte Nacht: Okay"
    ],
    "detail": "51x40",
    "details": [
     "51x40",
-    "60x34",
-    "45x34",
-    "36x34"
+    "47x34",
+    "58x34",
+    "72x34"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1429,9 +1456,9 @@
    "where": "sheet-essen-eintragen",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Tìm",
-    "Chữ",
-    "Quét"
+    "Suche",
+    "Text",
+    "Scan"
    ],
    "detail": "53x40",
    "details": [
@@ -1440,33 +1467,34 @@
     "71x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
     "dark-en-390",
-    "light-de-412"
+    "light-de-412",
+    "light-de-393"
    ],
    "sources": [
     "matrix",
     "journey"
    ],
-   "count": 65
+   "count": 75
   },
   {
    "type": "smallTarget",
    "where": "sheet-gewicht",
    "selector": "input.stepper-input",
    "examples": [
-    "Cân nặng",
     "Gewicht",
+    "Cân nặng",
     "Weight"
    ],
    "detail": "86x43",
@@ -1475,14 +1503,14 @@
     "87x43"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1501,9 +1529,9 @@
    "where": "sheet-plan-custom",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Có tạ",
-    "Trọng lượng cơ thể",
-    "Mit Gewicht"
+    "Mit Gewicht",
+    "Körpergewicht",
+    "Có tạ"
    ],
    "detail": "138x40",
    "details": [
@@ -1511,14 +1539,14 @@
     "173x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1534,9 +1562,9 @@
    "where": "sheet-plan-program",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Tự động",
+    "Automatisch",
     "Winter Arc",
-    "Automatisch"
+    "Tự động"
    ],
    "detail": "138x40",
    "details": [
@@ -1544,14 +1572,14 @@
     "173x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1567,9 +1595,9 @@
    "where": "sheet-plan-slot",
    "selector": "input.stepper-input",
    "examples": [
-    "hiệp",
-    "Số lần tối thiểu",
-    "Số lần tối đa"
+    "Sätze",
+    "Minimale Wiederholungen",
+    "Maximale Wiederholungen"
    ],
    "detail": "17x43",
    "details": [
@@ -1579,14 +1607,14 @@
     "35x43"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1649,26 +1677,26 @@
    "where": "sheet-supplements",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "Creatine",
+    "Kreatin",
     "Vitamin D3",
     "Omega-3"
    ],
-   "detail": "110x40",
+   "detail": "101x40",
    "details": [
-    "110x40",
+    "101x40",
     "128x40",
     "117x40",
-    "93x40"
+    "131x40"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1692,14 +1720,14 @@
     "361x23"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1745,39 +1773,40 @@
     "43x43"
    ],
    "combos": [
+    "light-de-412",
     "light-de-393",
     "light-de-320"
    ],
    "sources": [
     "journey"
    ],
-   "count": 2
+   "count": 3
   },
   {
    "type": "smallTarget",
    "where": "training",
    "selector": "button.glass-press.inline-flex",
    "examples": [
-    "Xong",
-    "Thêm hiệp",
-    "Fertig"
+    "Fertig",
+    "Satz hinzufügen",
+    "Xong"
    ],
-   "detail": "64x36",
+   "detail": "69x36",
    "details": [
-    "64x36",
-    "115x36",
     "69x36",
-    "154x36"
+    "154x36",
+    "64x36",
+    "115x36"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1796,9 +1825,9 @@
    "where": "training",
    "selector": "button.min-w-0.flex-1",
    "examples": [
-    "Romanian deadlift với tạ đơn3 × 6–10 lần",
-    "Kéo xà trước ngực (máy cáp)3 × 6–10 lần ",
-    "Đẩy ngực dốc lên với tạ đòn3 × 6–10 lần "
+    "Latzug (Kabel)3 × 6–10 Wdh. · 3 RIR · Pa",
+    "Schrägbankdrücken (Langhantel)3 × 6–10 W",
+    "Beinbeuger liegend (Maschine)2 × 10–15 W"
    ],
    "detail": "274x43",
    "details": [
@@ -1807,10 +1836,10 @@
     "277x43"
    ],
    "combos": [
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-390",
     "dark-de-390",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-390",
     "dark-en-390",
     "light-de-412",
@@ -1827,23 +1856,23 @@
    "where": "training",
    "selector": "button.set-idx",
    "examples": [
-    "Xóa hiệp 1",
-    "Xóa hiệp 2",
-    "Satz 1 entfernen"
+    "Satz 1 entfernen",
+    "Satz 2 entfernen",
+    "Xóa hiệp 1"
    ],
    "detail": "34x34",
    "details": [
     "34x34"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -1862,8 +1891,8 @@
    "where": "training",
    "selector": "button.set-idx.test",
    "examples": [
-    "Xóa hiệp T",
     "Satz T entfernen",
+    "Xóa hiệp T",
     "Remove set T"
    ],
    "detail": "34x34",
@@ -1871,14 +1900,14 @@
     "34x34"
    ],
    "combos": [
-    "light-vi-320",
-    "dark-vi-320",
-    "light-vi-390",
-    "dark-vi-390",
     "light-de-320",
     "dark-de-320",
     "light-de-390",
     "dark-de-390",
+    "light-vi-320",
+    "dark-vi-320",
+    "light-vi-390",
+    "dark-vi-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
@@ -2016,27 +2045,28 @@
    "where": "sheet-essen-eintragen",
    "selector": "button[role=radio].glass-press.inline-flex",
    "examples": [
-    "Công thức",
-    "Rezepte"
+    "Rezepte",
+    "Công thức"
    ],
-   "detail": "scrollWidth 63 > clientWidth 53",
+   "detail": "scrollWidth 55 > clientWidth 53",
    "details": [
+    "scrollWidth 55 > clientWidth 53",
     "scrollWidth 63 > clientWidth 53",
-    "scrollWidth 70 > clientWidth 67",
-    "scrollWidth 55 > clientWidth 53"
+    "scrollWidth 70 > clientWidth 67"
    ],
    "combos": [
+    "light-de-320",
+    "dark-de-320",
     "light-vi-320",
     "dark-vi-320",
     "light-vi-390",
-    "dark-vi-390",
-    "light-de-320",
-    "dark-de-320"
+    "dark-vi-390"
    ],
    "sources": [
-    "matrix"
+    "matrix",
+    "journey"
    ],
-   "count": 6
+   "count": 7
   },
   {
    "type": "textOverflow",
