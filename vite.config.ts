@@ -14,8 +14,8 @@ const off: Record<string, ProxyOptions> = {
   },
 }
 
-// local API: cd server && pnpm dev (port 8787)
-const api: Record<string, ProxyOptions> = { '/api': { target: 'http://localhost:8787', changeOrigin: false } }
+// local API: cd server && pnpm dev (port 8787; API_PROXY_PORT lets a second e2e run use its own)
+const api: Record<string, ProxyOptions> = { '/api': { target: `http://localhost:${process.env.API_PROXY_PORT ?? 8787}`, changeOrigin: false } }
 
 export default defineConfig({
   base: './',
