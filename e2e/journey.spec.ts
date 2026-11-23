@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { type Locator, type Page } from '@playwright/test'
-import { expect, mockOff, onboard, OFF_PRODUCT, PASSWORD, signUp, test, uniqueEmail } from './helpers.ts'
+import { type Browser, type BrowserContext, type Page } from '@playwright/test'
+import { expect, mockOff, onboard, OFF_PRODUCT, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
 import { mailLink } from './mailbox.ts'
 import { audit, auditSheet, watchConsole } from './ux.ts'
 
@@ -694,7 +694,438 @@ test('more: vacation and sick mode, knowledge page, every setting', async ({ pag
 })
 
 // ---------------------------------------------------------------------------------------------
-// the rest of the journey is added below
+// friends and challenges
 // ---------------------------------------------------------------------------------------------
-export type { Locator }
-export { signUp }
+
+/** navigator.share records what it was given, instead of opening a native sheet that a test cannot see. */
+async function stubShare(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shared: { text: string; url: string }[] }
+    w.__shared = []
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { text: string; url: string }) => void w.__shared.push(d) })
+  })
+}
+/**
+ * BUG (audit, see "known bugs"): the pending-invite key is written on every render of the gate
+ * (src/App.tsx), so an invite page that stayed open for a few seconds sends the next navigation back
+ * to itself. The two phones that only walk through the friends flow ignore that key, so their steps do
+ * not depend on timing; the phone that tests the replay after sign-in does not.
+ */
+async function ignorePendingInvite(page: Page) {
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key !== 'zyklus-pending-invite') set.call(this, key, value)
+    }
+  })
+}
+/** the link of the latest share: from the native sheet's call, or from the clipboard */
+const lastLink = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { __shared: { url: string }[]; __copied?: string }
+    return w.__shared.at(-1)?.url ?? /https?:\/\/\S+$/.exec(w.__copied ?? '')?.[0] ?? ''
+  })
+const shared = (page: Page) => page.evaluate(() => (window as unknown as { __shared: { text: string; url: string }[] }).__shared)
+
+/** another person on another phone: a context of its own with its own address for the rate limits */
+async function anotherPhone(browser: Browser): Promise<{ page: Page; context: BrowserContext }> {
+  const context = await browser.newContext(test.info().project.use)
+  await ownAddress(context)
+  return { context, page: await context.newPage() }
+}
+
+test('friends: invite link, name card, enter a code, remove, challenges, join by link, replay after sign-in', async ({ page: a, browser }, info) => {
+  test.setTimeout(120_000)
+  await stubShare(a)
+  await ignorePendingInvite(a)
+  await onboard(a)
+  await a.goto('/#/freunde')
+  const code = (await a.getByText(/^[A-Z2-9]{8}$/).textContent())!
+  await audit(a, 'freunde', ux(info.project.name))
+
+  // sharing: the native sheet gets the link, without one the link is copied
+  await a.getByRole('button', { name: 'Link teilen' }).click()
+  await expect.poll(async () => (await shared(a)).length).toBe(1)
+  expect((await shared(a))[0].url).toBe(`${new URL(a.url()).origin}/#/einladung/${code}`)
+  await a.evaluate(() => {
+    const w = window as unknown as { __copied?: string }
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void (w.__copied = t) } })
+  })
+  await a.getByRole('button', { name: 'Link teilen' }).click()
+  await toast(a, 'Link kopiert')
+  expect(await a.evaluate(() => (window as unknown as { __copied: string }).__copied)).toContain(`#/einladung/${code}`)
+
+  // an own invitation says so
+  await a.goto(`/#/einladung/${code}`)
+  await expect(a.getByText('Das ist deine eigene Einladung.')).toBeVisible()
+  await a.goto('/#/freunde')
+
+  // B signs up without a name: the friends page asks for one
+  const { page: b, context: bContext } = await anotherPhone(browser)
+  await ignorePendingInvite(b)
+  await onboard(b, true, '')
+  await b.goto('/#/freunde')
+  await expect(b.getByText('Wie sollen dich Freunde sehen?')).toBeVisible()
+  await expect(b.getByRole('button', { name: 'Speichern' })).toBeDisabled()
+  await audit(b, 'freunde-namenskarte', ux(info.project.name))
+  await b.getByLabel('Dein Name').fill('Bea')
+  await b.getByRole('button', { name: 'Speichern' }).click()
+  await expect(b.getByText('Wie sollen dich Freunde sehen?')).toHaveCount(0)
+
+  // A rotates the link: the old one stops working
+  await expect(a.getByText(code)).toBeVisible()
+  await accepting(a, () => a.getByRole('button', { name: 'Neuen Link erzeugen' }).click())
+  await toast(a, 'Neuer Link erzeugt')
+  await expect(a.getByText(code)).toHaveCount(0)
+  const fresh = (await a.getByText(/^[A-Z2-9]{8}$/).textContent())!
+  expect(fresh).not.toBe(code)
+  await b.goto(`/#/einladung/${code}`)
+  await expect(b.getByText('Diese Einladung gibt es nicht (mehr).')).toBeVisible()
+  await b.goto('/#/freunde')
+
+  // B types the new code into the form (lower case, with spaces) and accepts
+  await b.getByLabel('Code von einem Freund').fill(` ${fresh.toLowerCase()} `)
+  await b.getByRole('button', { name: 'Öffnen' }).click()
+  await expect(b.getByText('Testi lädt dich ein.')).toBeVisible()
+  await audit(b, 'einladung', ux(info.project.name))
+  await b.getByRole('button', { name: 'Annehmen' }).click()
+  await expect(b.getByRole('button', { name: /Testi/ })).toBeVisible()
+  await b.goto(`/#/einladung/${fresh}`)
+  await expect(b.getByText('Ihr seid schon befreundet.')).toBeVisible()
+  await b.goto('/#/freunde')
+
+  // A sees B and opens the friend sheet
+  await expect(async () => {
+    await a.reload()
+    await expect(a.getByRole('button', { name: /Bea/ })).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 20_000 })
+  await a.getByRole('button', { name: /Bea/ }).click()
+  await expect(a.getByRole('dialog', { name: 'Bea' }).getByText(/Freunde seit/)).toBeVisible()
+  await auditSheet(a, 'freund', { ...ux(info.project.name) })
+
+  // challenges: a streak challenge, friends added afterwards, the link shared
+  await a.getByRole('radio', { name: 'Challenges' }).click()
+  await a.getByRole('button', { name: 'Challenge starten' }).click()
+  const sheet = a.getByRole('dialog')
+  await sheet.getByRole('radio', { name: 'Streak-Challenge' }).click()
+  await sheet.getByRole('radio', { name: '14 Tage' }).click()
+  await sheet.getByLabel('Name (optional)').fill('Streak-Test')
+  await auditSheet(a, 'challenge-erstellen', { ...ux(info.project.name), keepOpen: true })
+  await sheet.getByRole('button', { name: 'Starten' }).click()
+  await toast(a, 'Challenge gestartet')
+  const open = a.getByRole('dialog', { name: 'Streak-Test' })
+  const members = open.locator('.list-row')
+  await expect(members.filter({ hasText: 'Testi' })).toBeVisible()
+  await expect(members.filter({ hasText: 'Bea' })).toHaveCount(0)
+  await open.getByRole('button', { name: 'Link zur Challenge teilen' }).click()
+  await expect.poll(() => lastLink(a)).toMatch(/#\/challenge\/[A-Za-z0-9-]+$/)
+  const streakLink = await lastLink(a)
+  await open.getByRole('button', { name: 'Bea' }).click()
+  await open.getByRole('button', { name: 'Hinzufügen' }).click()
+  await expect(members.filter({ hasText: 'Bea' })).toBeVisible()
+  await auditSheet(a, 'challenge', { ...ux(info.project.name), keepOpen: true })
+  await open.getByRole('button', { name: 'Challenge verlassen' }).click().catch(() => undefined)
+
+  // a goal challenge that B joins through its link, then leaves
+  const left = a.getByRole('dialog', { name: 'Streak-Test' })
+  if (await left.isVisible()) await a.keyboard.press('Escape')
+  await a.getByRole('button', { name: 'Challenge starten' }).click()
+  await a.getByRole('dialog').getByLabel('Name (optional)').fill('Link-Test')
+  await a.getByRole('dialog').getByRole('button', { name: 'Starten' }).click()
+  const linkSheet = a.getByRole('dialog', { name: 'Link-Test' })
+  await linkSheet.getByRole('button', { name: 'Link zur Challenge teilen' }).click()
+  await expect.poll(() => lastLink(a)).not.toBe(streakLink)
+  const joinUrl = await lastLink(a)
+  await b.goto(joinUrl.slice(joinUrl.indexOf('/#/')))
+  await expect(b.getByRole('heading', { name: 'Challenge', exact: true })).toBeVisible()
+  await expect(b.getByText('Link-Test')).toBeVisible()
+  await audit(b, 'challenge-beitritt', ux(info.project.name))
+  await b.getByRole('button', { name: 'Mitmachen' }).click()
+  await toast(b, 'Du machst mit')
+  await expect(b.getByRole('button', { name: /Link-Test/ })).toBeVisible()
+  await b.getByRole('button', { name: /Link-Test/ }).click()
+  await accepting(b, () => b.getByRole('dialog').getByRole('button', { name: 'Challenge verlassen' }).click())
+  await toast(b, 'Challenge verlassen')
+
+  // A removes B as a friend
+  await a.keyboard.press('Escape')
+  await a.getByRole('radio', { name: 'Freunde', exact: true }).click()
+  await a.getByRole('button', { name: /Bea/ }).click()
+  await accepting(a, () => a.getByRole('dialog').getByRole('button', { name: 'Freund entfernen' }).click())
+  await toast(a, 'Freund entfernt')
+  await expect(a.getByText(/^Noch keine Freunde/)).toBeVisible()
+
+  // an invitation opened before signing in is replayed after signing in
+  const { page: c, context: cContext } = await anotherPhone(browser)
+  const { email, password } = (await onboard(c))!
+  await c.goto('/#/konto')
+  await c.getByRole('button', { name: 'Abmelden' }).click()
+  await c.getByRole('button', { name: 'Abmelden, Daten auf dem Gerät behalten' }).click()
+  await expect(c.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
+  await c.goto(`/#/einladung/${fresh}`)
+  await expect(c.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
+  await login(c, email, password)
+  await expect(c.getByText('Testi lädt dich ein.')).toBeVisible()
+  await expect(c.getByRole('button', { name: 'Annehmen' })).toBeVisible()
+
+  await bContext.close()
+  await cContext.close()
+})
+
+// ---------------------------------------------------------------------------------------------
+// legal pages
+// ---------------------------------------------------------------------------------------------
+
+test('legal: imprint and privacy policy open without signing in', async ({ page }, info) => {
+  const errors = watchConsole(page)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
+  await audit(page, 'login', { ...ux(info.project.name), console: errors })
+  await page.getByRole('radio', { name: 'Registrieren' }).click()
+  await audit(page, 'registrieren', { ...ux(info.project.name), console: errors })
+
+  await page.getByRole('link', { name: 'Impressum' }).click()
+  await expect(page.getByRole('heading', { name: 'Impressum', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Angaben gemäß § 5 DDG' })).toBeVisible()
+  await audit(page, 'impressum', { ...ux(info.project.name), console: errors })
+  await page.getByRole('button', { name: 'Zurück' }).click()
+  // the register form is gone: leaving for a legal page drops the chosen tab (and anything typed)
+  await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
+
+  // the consent text links to the privacy policy
+  await page.getByRole('radio', { name: 'Registrieren' }).click()
+  await page.getByLabel('E-Mail').fill('wer@example.test')
+  await page.getByRole('link', { name: 'Datenschutzerklärung' }).click()
+  await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '2. Kopie auf deinem Gerät' })).toBeVisible()
+  await audit(page, 'datenschutz', { ...ux(info.project.name), console: errors })
+  await page.getByRole('button', { name: 'Zurück' }).click()
+  // BUG (audit): what was typed before opening the policy is lost
+  await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
+  await page.getByRole('radio', { name: 'Registrieren' }).click()
+  await expect(page.getByLabel('E-Mail')).toHaveValue('')
+  test.info().annotations.push({ type: 'bug', description: 'The consent link in the register form discards the form (email, tab) when the person comes back' })
+  await page.goto('/#/datenschutz')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.goto('/#/impressum')
+  await expect(page.getByRole('heading', { name: 'Impressum', level: 1 })).toBeVisible()
+})
+
+// ---------------------------------------------------------------------------------------------
+// animations
+// ---------------------------------------------------------------------------------------------
+
+/** Plan -> info sheet of the first exercise (or the named one). */
+async function openExerciseInfo(page: Page, name?: string) {
+  await page.getByRole('link', { name: 'Plan' }).click()
+  await page.getByRole('button', { name: name ? `Infos zu ${name}` : /^Infos zu/ }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+}
+
+test.describe('animations with motion', () => {
+  // the suite runs with reduced motion on; these tests are about the case where motion is wanted.
+  // No service worker, so that page.route can answer the animation files itself.
+  test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' })
+
+  test('a Lottie animation plays, pauses and plays again', async ({ page }) => {
+    await onboard(page)
+    await openExerciseInfo(page)
+    const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
+    await expect(anim).toHaveAttribute('data-state', 'playing')
+    const svg = anim.locator('svg')
+    await expect(svg).toBeVisible()
+    const frame = () => svg.evaluate((el) => el.innerHTML)
+
+    // while it plays the drawing changes ...
+    const first = await frame()
+    await expect.poll(frame).not.toBe(first)
+    // ... after pause it stands still
+    await page.getByRole('button', { name: 'Animation anhalten' }).click()
+    await expect(anim).toHaveAttribute('data-state', 'paused')
+    const still = await frame()
+    await page.waitForTimeout(400)
+    expect(await frame()).toBe(still)
+    await page.getByRole('button', { name: 'Animation abspielen' }).click()
+    await expect(anim).toHaveAttribute('data-state', 'playing')
+    await expect.poll(frame).not.toBe(still)
+  })
+
+  test('a missing animation file says so instead of showing an empty box', async ({ page }) => {
+    await page.route('**/anim/**', (route) => route.fulfill({ status: 404, body: 'not found' }))
+    await onboard(page)
+    await openExerciseInfo(page)
+    const anim = page.getByRole('dialog').getByRole('img', { name: 'Animation gerade nicht verfügbar' })
+    await expect(anim).toHaveAttribute('data-state', 'failed')
+    await expect(anim).toContainText('Animation gerade nicht verfügbar')
+    await expect(page.getByRole('button', { name: /^Animation (anhalten|abspielen)$/ })).toHaveCount(0)
+    // the rest of the sheet still works
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Ausführung' })).toBeVisible()
+  })
+
+  test('with the 3D switch the squat plays as a video', async ({ page, browserName }) => {
+    await onboard(page)
+    // the pilot has five exercises with a clip; the back squat is not in a beginner plan, so add it
+    await page.getByRole('link', { name: 'Plan' }).click()
+    await page.getByRole('button', { name: 'Übung hinzufügen' }).first().click()
+    await page.getByLabel('Übung suchen').fill('Kniebeuge (Langhantel)')
+    await page.getByRole('dialog').locator('.list-row', { hasText: 'Kniebeuge (Langhantel)' }).first().click()
+
+    // switch off: the 2D animation
+    await page.getByRole('button', { name: 'Infos zu Kniebeuge (Langhantel)' }).click()
+    await expect(page.getByRole('dialog').getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+    await expect(page.getByRole('dialog').locator('video')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Schließen' }).click()
+
+    // switch on (the Settings toggle writes the same key): the clip
+    await page.evaluate(() => localStorage.setItem('zyklus-3d', '1'))
+    await page.getByRole('button', { name: 'Infos zu Kniebeuge (Langhantel)' }).click()
+    const dialog = page.getByRole('dialog')
+    if (browserName === 'webkit') {
+      // Safari plays H.264: the clip is a video that plays and pauses
+      const video = dialog.locator('video')
+      await expect(video).toBeVisible()
+      await expect(video).toHaveAttribute('data-state', 'playing')
+      await expect(video).toHaveAttribute('aria-label', /^Animation:/)
+      await page.getByRole('button', { name: 'Animation anhalten' }).click()
+      await expect(video).toHaveAttribute('data-state', 'paused')
+      await page.getByRole('button', { name: 'Animation abspielen' }).click()
+      await expect(video).toHaveAttribute('data-state', 'playing')
+    } else {
+      // Playwright's Chromium has no H.264 decoder: the <video> is tried first, then the 2D animation takes over
+      test.info().annotations.push({ type: 'note', description: 'no H.264 in this Chromium: asserted the fallback to the 2D animation; the video itself is asserted on WebKit' })
+      await expect(dialog.locator('video')).toHaveCount(0)
+      await expect(dialog.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+    }
+  })
+})
+
+test('animations: with reduced motion they start paused and can be started', async ({ page }) => {
+  await onboard(page)
+  await openExerciseInfo(page)
+  const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
+  await expect(anim.locator('svg')).toBeVisible()
+  await expect(anim).toHaveAttribute('data-state', 'paused')
+  await page.getByRole('button', { name: 'Animation abspielen' }).click()
+  await expect(anim).toHaveAttribute('data-state', 'playing')
+})
+
+// ---------------------------------------------------------------------------------------------
+// offline
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * The service worker controls the page and has cached the lazy page chunks. The entry bundle is
+ * only cached by a load that the worker already controls, so the page is reloaded once while
+ * online: the first-ever load happens before the worker is active and never lands in the cache
+ * (see the audit notes: a cold start that goes offline right after the very first visit fails).
+ */
+async function warmCache(page: Page) {
+  const cached = (names: string[]) =>
+    page.waitForFunction(async (wanted) => {
+      if (!navigator.serviceWorker.controller) return false
+      const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
+      return wanted.every((n) => keys.some((r) => r.url.includes(`/assets/${n}-`)))
+    }, names)
+  await cached(['Nutrition', 'Progress', 'More', 'Plan'])
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /Testi/ })).toBeVisible()
+  await cached(['index', 'vendor', 'engine'])
+}
+
+test.describe('offline', () => {
+  test('a first visit while offline opens from the warm cache', async ({ page, context }) => {
+    await onboard(page)
+    await warmCache(page)
+    await context.setOffline(true)
+    // a new tab that has never loaded the app: only the service worker can answer
+    const fresh = await context.newPage()
+    await fresh.goto('/')
+    await expect(fresh.getByRole('heading', { name: /Testi/ })).toBeVisible()
+    await fresh.getByRole('link', { name: 'Plan' }).click()
+    await expect(fresh.getByRole('heading', { name: 'Ganzkörper A' })).toBeVisible()
+    await fresh.getByRole('link', { name: 'Ernährung' }).click()
+    await expect(fresh.getByRole('button', { name: 'Zu Frühstück hinzufügen' })).toBeVisible()
+    // what needs the network says so: the friends page keeps the last state and tells why
+    await fresh.goto('/#/freunde')
+    await expect(fresh.getByText(/brauchen eine Internetverbindung/)).toBeVisible()
+    await context.setOffline(false)
+  })
+
+  test('an animation that was seen once still plays offline', async ({ page, context }) => {
+    await onboard(page)
+    await warmCache(page)
+    await openExerciseInfo(page)
+    await expect(page.getByRole('dialog').getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+    // the service worker stores the file after the page got it
+    await page.waitForFunction(async () => {
+      const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
+      return keys.some((r) => r.url.includes('/anim/') && r.url.includes('?v='))
+    })
+    await page.getByRole('button', { name: 'Schließen' }).click()
+
+    await context.setOffline(true)
+    await page.reload()
+    await expect(page.locator('h1')).toBeVisible()
+    await openExerciseInfo(page)
+    const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
+    await expect(anim.locator('svg')).toBeVisible()
+    await expect(anim).not.toHaveAttribute('data-state', 'failed')
+    await context.setOffline(false)
+  })
+})
+
+// ---------------------------------------------------------------------------------------------
+// known bugs
+// ---------------------------------------------------------------------------------------------
+
+/*
+ * Each test below describes the behaviour a person would expect and is marked test.fail(): it passes
+ * while the bug exists and turns red the day the bug is fixed, which is the cue to delete the marker.
+ */
+test.describe('known bugs (expected to fail until fixed)', () => {
+  test('an open invite page does not trap the Back button', async ({ page }) => {
+    test.fail(true, 'src/App.tsx: rememberInvite() runs in the render of Gate, so a render after the first one re-arms the pending invite and the next navigation returns to it')
+    await onboard(page)
+    await page.goto('/#/freunde')
+    const code = (await page.getByText(/^[A-Z2-9]{8}$/).textContent())!
+    await page.goto(`/#/einladung/${code}`)
+    await expect(page.getByText('Das ist deine eigene Einladung.')).toBeVisible()
+    await page.waitForTimeout(3500) // any sync tick will do
+    await page.getByRole('button', { name: 'Zurück' }).click()
+    await expect(page).not.toHaveURL(/einladung/, { timeout: 2000 })
+  })
+
+  test('"delete all data" also removes the profile and the plan', async ({ page }) => {
+    test.fail(true, 'src/store.ts: reset() does set({ ...initial }); initial has no profile/meso/active keys, so zustand keeps them')
+    await onboard(page)
+    await page.goto('/#/einstellungen')
+    await accepting(page, () => page.getByRole('button', { name: 'Alle Daten löschen' }).click())
+    await expect(page.getByLabel('Wie dürfen wir dich nennen? (optional)')).toBeVisible({ timeout: 2000 })
+  })
+
+  test('the register form survives a look at the privacy policy', async ({ page }) => {
+    test.fail(true, 'AuthScreen is replaced by the public route and loses its state; the consent link sits inside the form')
+    await page.goto('/')
+    await page.getByRole('radio', { name: 'Registrieren' }).click()
+    await page.getByLabel('E-Mail').fill('wer@example.test')
+    await page.getByRole('link', { name: 'Datenschutzerklärung' }).click()
+    await page.getByRole('button', { name: 'Zurück' }).click()
+    await expect(page.getByLabel('E-Mail')).toHaveValue('wer@example.test', { timeout: 2000 })
+  })
+
+  test('the app opens offline when it was visited once and never reloaded', async ({ page, context }) => {
+    test.fail(true, 'public/sw.js precaches only ./, index.html, manifest and icon; the entry bundle is cached by the second, controlled load only')
+    await onboard(page)
+    await page.waitForFunction(async () => {
+      if (!navigator.serviceWorker.controller) return false
+      const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
+      return ['Nutrition', 'Progress', 'More', 'Plan'].every((n) => keys.some((r) => r.url.includes(`/assets/${n}-`)))
+    })
+    await context.setOffline(true)
+    const fresh = await context.newPage()
+    await fresh.goto('/')
+    await expect(fresh.getByRole('heading', { name: /Testi/ })).toBeVisible({ timeout: 3000 })
+    await context.setOffline(false)
+  })
+})
