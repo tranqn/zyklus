@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { expect, mockOff, onboard, OFF_PRODUCT, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
+import { CLIP_VERSION } from '../src/domain/clipVersions.ts'
 import { mailLink } from './mailbox.ts'
 import { audit, auditSheet, watchConsole } from './ux.ts'
 
@@ -675,11 +676,6 @@ test('more: vacation and sick mode, knowledge page, every setting', async ({ pag
     expect((await settings()).settings[key]).toBe(!was)
     await expect(sw).toBeChecked({ checked: !was })
   }
-  const clips = page.getByRole('switch', { name: /^3D-Übungsclips/ })
-  await clips.click()
-  expect(await page.evaluate(() => localStorage.getItem('zyklus-3d'))).toBe('1')
-  await clips.click()
-  expect(await page.evaluate(() => localStorage.getItem('zyklus-3d'))).toBeNull()
 
   for (const [label, theme] of [['Dunkel', 'dark'], ['Hell', 'light']] as const) {
     await page.getByRole('radio', { name: label }).click()
@@ -971,25 +967,21 @@ test.describe('animations with motion', () => {
     await expect(page.getByRole('dialog').getByRole('heading', { name: 'Ausführung' })).toBeVisible()
   })
 
-  test('with the 3D switch the squat plays as a video', async ({ page, browserName }) => {
+  test('the squat plays as a 3D clip when one exists, else as the 2D animation', async ({ page, browserName }) => {
     await onboard(page)
-    // the pilot has five exercises with a clip; the back squat is not in a beginner plan, so add it
+    // the back squat is not in a beginner plan, so add it
     await page.getByRole('link', { name: 'Plan' }).click()
     await page.getByRole('button', { name: 'Übung hinzufügen' }).first().click()
     await page.getByLabel('Übung suchen').fill('Kniebeuge (Langhantel)')
     await page.getByRole('dialog').locator('.list-row', { hasText: 'Kniebeuge (Langhantel)' }).first().click()
-
-    // switch off: the 2D animation
-    await page.getByRole('button', { name: 'Infos zu Kniebeuge (Langhantel)' }).click()
-    await expect(page.getByRole('dialog').getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
-    await expect(page.getByRole('dialog').locator('video')).toHaveCount(0)
-    await page.getByRole('button', { name: 'Schließen' }).click()
-
-    // switch on (the Settings toggle writes the same key): the clip
-    await page.evaluate(() => localStorage.setItem('zyklus-3d', '1'))
     await page.getByRole('button', { name: 'Infos zu Kniebeuge (Langhantel)' }).click()
     const dialog = page.getByRole('dialog')
-    if (browserName === 'webkit') {
+
+    // clips play by default for every pattern in the generated list (empty until the batch render)
+    if (!('squat' in CLIP_VERSION)) {
+      await expect(dialog.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+      await expect(dialog.locator('video')).toHaveCount(0)
+    } else if (browserName === 'webkit') {
       // Safari plays H.264: the clip is a video that plays and pauses
       const video = dialog.locator('video')
       await expect(video).toBeVisible()
