@@ -25,6 +25,11 @@ describe('contract round trip', () => {
     expect(files.get('SOURCE')).toBe('roundtrip\n')
   })
 
+  it('lists every top-level part in its README', () => {
+    const readme = files.get('README.md')!
+    for (const part of new Set([...files.keys()].map((p) => p.split('/')[0]).filter((p) => !['VERSION', 'SOURCE', 'README.md'].includes(p)))) expect(readme, part).toContain(part)
+  })
+
   it('every .json file parses', () => {
     for (const [path, text] of files) if (path.endsWith('.json')) expect(() => JSON.parse(text), path).not.toThrow()
   })
