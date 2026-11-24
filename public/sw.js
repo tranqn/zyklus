@@ -1,4 +1,4 @@
-// Offline cache: app shell network-first, hashed assets and versioned animations cache-first.
+// Offline cache: app shell network-first, hashed assets and versioned animations and clips cache-first.
 const CACHE = 'zyklus-v4'
 // sw.js stays the same across deploys, so old hashed chunks are pruned here instead of on activate:
 // keep the newest entries (one deploy is about 20 chunks; the running version is always the newest)
@@ -14,6 +14,54 @@ async function pruneAnim(cache, keep) {
   await Promise.all(old.map((r) => cache.delete(r)))
 }
 const isHtml = (res) => (res.headers.get('content-type') ?? '').includes('text/html')
+
+/**
+ * Versioned 3D clips (anim3d/<clip>.mp4?v=<hash>, posters too). Safari asks for a <video> in byte
+ * ranges, and a 206 answer cannot be stored, so the whole file is fetched once without a range,
+ * kept under its URL, and every range is cut from it (clips are well under 100 KB). Seen once, a
+ * clip plays offline in every browser.
+ */
+async function clipResponse(req) {
+  const cache = await caches.open(CACHE)
+  let res = await cache.match(req.url, { ignoreVary: true })
+  if (!res) {
+    let full
+    try {
+      full = await fetch(req.url, { credentials: 'same-origin' })
+    } catch {
+      return Response.error()
+    }
+    // a missing file (the server may answer with index.html and 200) goes to the page as it is
+    if (full.status !== 200 || isHtml(full)) return full
+    await cache.put(req.url, full.clone())
+    await pruneAnim(cache, new Request(req.url))
+    res = full
+  }
+  const range = req.headers.get('range')
+  return range ? cutRange(res, range) : res
+}
+
+async function cutRange(res, header) {
+  // one range only; anything else may be ignored (RFC 9110), so the whole file answers it
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim())
+  if (!m || (m[1] === '' && m[2] === '')) return res
+  const body = await res.arrayBuffer()
+  const size = body.byteLength
+  // "bytes=a-b", "bytes=a-" (to the end) or "bytes=-n" (the last n bytes)
+  const start = m[1] !== '' ? Number(m[1]) : Math.max(0, size - Number(m[2]))
+  const end = Math.min(m[1] !== '' && m[2] !== '' ? Number(m[2]) : size - 1, size - 1)
+  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } })
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': res.headers.get('content-type') ?? 'video/mp4',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  })
+}
 
 /**
  * The entry bundle of the version that is being installed: the scripts, styles and modulepreloads
@@ -66,6 +114,10 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/off/')) return
   const navigate = e.request.mode === 'navigate'
 
+  if (url.pathname.includes('/anim3d/') && url.searchParams.has('v')) {
+    e.respondWith(clipResponse(e.request))
+    return
+  }
   // hashed chunks and versioned animations never change under the same URL
   const anim = url.pathname.includes('/anim/') && url.searchParams.has('v')
   if (url.pathname.includes('/assets/') || anim) {
