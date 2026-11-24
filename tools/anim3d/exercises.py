@@ -8,11 +8,11 @@ elbows point to, in the body frame at rest (x outward, -y front, +y back, z up).
 Phases: pose, hold (s), move (s) to the next phase; the last phase moves back to the first.
 """
 
-from ex import legs, mobility, pull, push
+from ex import cardio, legs, mobility, pull, push
 
 # every package owns its own file; names must be unique across packages
 EXERCISES = {}
-for _pkg in (legs, push, pull, mobility):
+for _pkg in (legs, push, pull, mobility, cardio):
     _dup = set(EXERCISES) & set(_pkg.EXERCISES)
     assert not _dup, f"duplicate exercise names: {_dup}"
     EXERCISES.update(_pkg.EXERCISES)
