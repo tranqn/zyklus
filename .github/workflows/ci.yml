@@ -51,9 +51,9 @@ jobs:
       - name: The build produced a real app
         run: test -f dist/index.html && test -f dist/sw.js && test -f dist/manifest.webmanifest
 
-      # mobile end-to-end smoke: onboarding, workout, nutrition, all routes
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      # mobile end-to-end: onboarding, workout, nutrition, all routes, the full journey (Chromium and WebKit)
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: End-to-end tests
         run: pnpm e2e

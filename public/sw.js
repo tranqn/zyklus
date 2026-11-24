@@ -15,8 +15,44 @@ async function pruneAnim(cache, keep) {
 }
 const isHtml = (res) => (res.headers.get('content-type') ?? '').includes('text/html')
 
+/**
+ * The entry bundle of the version that is being installed: the scripts, styles and modulepreloads
+ * index.html points to. The page that registered this worker loaded them before the worker was
+ * active, so they never passed through the fetch handler; without this, a first visit followed by
+ * going offline could not start the app.
+ */
+async function entryAssets(html) {
+  const urls = new Set()
+  for (const m of html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)) urls.add(new URL(m[1], self.registration.scope).href)
+  return [...urls]
+}
+
+/** The page chunks the entry bundle loads on demand: `import("./Plan-<hash>.js")` names them. */
+async function lazyChunks(cache, entry) {
+  const urls = new Set()
+  for (const u of entry.filter((x) => x.endsWith('.js'))) {
+    const hit = await cache.match(u)
+    if (!hit) continue
+    for (const m of (await hit.text()).matchAll(/["'`]\.\/([\w.-]+\.js)["'`]/g)) urls.add(new URL(m[1], u).href)
+  }
+  return [...urls].filter((u) => !entry.includes(u))
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE)
+  await cache.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])
+  // best effort: the shell above is what installing needs, a missing chunk only costs the offline start
+  const res = await fetch('./index.html', { cache: 'reload' }).catch(() => undefined)
+  if (!res?.ok) return
+  const entry = await entryAssets(await res.text())
+  await Promise.all(entry.map((u) => cache.add(u).catch(() => undefined)))
+  // the pages are fetched by the app at idle time, which on a first visit can be before this worker
+  // controls the page: then they never pass through the fetch handler, so they are cached here too
+  await Promise.all((await lazyChunks(cache, entry)).map((u) => cache.add(u).catch(() => undefined)))
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])))
+  e.waitUntil(precache())
   self.skipWaiting()
 })
 self.addEventListener('activate', (e) => {
@@ -34,7 +70,8 @@ self.addEventListener('fetch', (e) => {
   const anim = url.pathname.includes('/anim/') && url.searchParams.has('v')
   if (url.pathname.includes('/assets/') || anim) {
     e.respondWith(
-      caches.match(e.request).then(
+      // ignoreVary: the precache stored the file with a plain request, the page asks with an Origin header
+      caches.match(e.request, { ignoreVary: true }).then(
         (hit) =>
           hit ||
           fetch(e.request).then((res) => {

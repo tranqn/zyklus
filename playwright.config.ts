@@ -1,12 +1,21 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// ports are configurable so two suites can run side by side; the defaults are unchanged
+const API_PORT = process.env.E2E_API_PORT ?? '8787'
+const WEB_PORT = process.env.E2E_WEB_PORT ?? '4173'
+
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 30_000,
+  // UX findings of the run are folded into docs/ux-audit/findings.json (see e2e/ux.ts)
+  globalSetup: './e2e/global-setup.ts',
+  globalTeardown: './e2e/global-teardown.ts',
+  // generous: a shared CI runner (or a developer machine rendering Blender clips) can be several times slower
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${WEB_PORT}`,
     locale: 'de-DE',
     trace: 'retain-on-failure',
     // Playwright waits for an element to stop moving before it clicks, and every control now
@@ -16,25 +25,30 @@ export default defineConfig({
   },
   // mobile first: the app is built for phones
   projects: [
+    // (ux-audit.spec.ts walks every screen in light/dark, de/en/vi and two widths itself: it runs here only)
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /vi\.spec/ },
     // smallest common phone width: catches labels and layouts that overflow
-    { name: 'small', use: { ...devices['iPhone SE'], browserName: 'chromium', viewport: { width: 320, height: 568 } }, grep: /every main route|account/, testIgnore: /vi\.spec/ },
+    { name: 'small', use: { ...devices['iPhone SE'], browserName: 'chromium', viewport: { width: 320, height: 568 } }, grep: /every main route|account/, testIgnore: /vi\.spec|ux-audit/ },
     // Vietnamese users get the full app in Vietnamese (browser language vi-VN)
     { name: 'vi', use: { ...devices['Pixel 7'], locale: 'vi-VN' }, testMatch: /vi\.spec/ },
+    // Safari engine: the iPhone is where the PWA is most likely to break (viewport units, safe areas, media)
+    { name: 'webkit-iphone', use: { ...devices['iPhone 15'] }, testMatch: /journey|smoke/ },
+    { name: 'webkit-se', use: { ...devices['iPhone SE'] }, testMatch: /journey/ },
     { name: 'vi-small', use: { ...devices['iPhone SE'], browserName: 'chromium', locale: 'vi-VN', viewport: { width: 320, height: 568 } }, testMatch: /vi\.spec/, grep: /overflow/ },
   ],
   webServer: [
     {
       // fresh database per run; mails are printed to the log instead of sent
       command: 'rm -rf .e2e-data && node server/src/index.ts',
-      env: { PORT: '8787', APP_ORIGIN: 'http://localhost:4173', DATA_DIR: '.e2e-data', REGISTER_LIMIT_PER_HOUR: '100' },
-      url: 'http://localhost:8787/api/health',
+      env: { PORT: API_PORT, APP_ORIGIN: `http://localhost:${WEB_PORT}`, DATA_DIR: '.e2e-data', REGISTER_LIMIT_PER_HOUR: '1000' },
+      url: `http://localhost:${API_PORT}/api/health`,
       reuseExistingServer: false,
       timeout: 30_000,
     },
     {
-      command: 'pnpm build && pnpm preview --port 4173 --strictPort',
-      url: 'http://localhost:4173',
+      command: `pnpm build && pnpm preview --port ${WEB_PORT} --strictPort`,
+      env: { API_PROXY_PORT: API_PORT },
+      url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

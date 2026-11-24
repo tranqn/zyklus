@@ -126,9 +126,14 @@ const PUBLIC = ['/konto/bestaetigen', '/konto/passwort', '/impressum', '/datensc
 
 function Gate() {
   const loc = useLocation()
-  rememberInvite(loc.pathname)
   const ready = useStore((s) => !!s.profile && !!s.meso)
   const { user, checked } = useSync()
+  // An invite opened before signing in or onboarding is kept for later. Only then: written on every
+  // render, the key came back after Shell had used it, and the next navigation fell back to the invite.
+  const inApp = !!user && ready
+  useEffect(() => {
+    if (!inApp) rememberInvite(loc.pathname)
+  }, [inApp, loc.pathname])
   if (PUBLIC.includes(loc.pathname)) {
     return (
       <Suspense fallback={pending}>

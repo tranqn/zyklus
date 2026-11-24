@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
-// zyklus: liquid glass variants with touch-sized targets (48 px default, 44 px icons)
+// zyklus: liquid glass variants with touch-sized targets: nothing below 44 px (48 default, 44 sm, chips and icons)
 const buttonVariants = cva(
   "glass-press inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-45 aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
@@ -24,15 +24,15 @@ const buttonVariants = cva(
       },
       size: {
         default: "min-h-12 px-5 text-base",
-        sm: "min-h-9 gap-1.5 px-3.5 text-[0.9rem]",
+        sm: "min-h-11 gap-1.5 px-3.5 text-[0.9rem]",
         lg: "min-h-14 px-6 text-base",
         icon: "size-11",
-        "icon-sm": "size-9",
+        "icon-sm": "size-11",
       },
     },
     compoundVariants: [
       { variant: "option", class: "min-h-0" },
-      { variant: "chip", class: "min-h-10 px-3.5 text-[0.92rem]" },
+      { variant: "chip", class: "min-h-11 px-3.5 text-[0.92rem]" },
       { variant: "ghost", size: "sm", class: "-ml-2.5 px-2.5" },
     ],
     defaultVariants: {

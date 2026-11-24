@@ -383,7 +383,7 @@ export function SettingsPage() {
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.trainingDays', { n: p.trainingDays.length })}</span>
-          <div className="week-strip">
+          <div className="week-strip wrap">
             {weekdaysShort().map((d, i) => (
               <Button variant="chip"
                 key={d}

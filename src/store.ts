@@ -522,7 +522,8 @@ export const useStore = create<State & Actions>()(
       reset() {
         // "delete all data" includes data kept from before an account switch
         discardStash()
-        set({ ...initial })
+        // `initial` has no profile, meso or active: set() merges, so they are named to be cleared
+        set({ ...initial, profile: undefined, meso: undefined, active: undefined })
       },
     }),
     {

@@ -171,7 +171,7 @@ function ExerciseCard({
   return (
     <Card className="flex flex-col gap-2" style={{ gap: 10, opacity: allDone ? 0.75 : 1 }} aria-label={name}>
       <div className="flex items-center gap-2" style={{ alignItems: 'flex-start' }}>
-        <button className="min-w-0 flex-1" onClick={onInfo} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }}>
+        <button className="min-h-11 min-w-0 flex-1" onClick={onInfo} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }}>
           {se.superset && <span className="ss-tag">{t('workout.superset', { tag: se.superset })}</span>}
           <h3 style={{ display: 'inline' }}>{name}</h3>
           <div className="text-[0.85rem] text-muted-foreground">{t('workout.target', { sets: work.length, min: se.repMin, max: se.repMax, rir: (work.find((x) => x.kind === 'arbeit') ?? work[0])?.targetRir ?? 2, rest: fmt(se.restSec / 60, 1) })}</div>
@@ -415,11 +415,11 @@ function SwapSheet({ exKey, onClose }: { exKey: string | null; onClose: () => vo
     <Sheet open={!!se} onClose={onClose} title={tr('workout.swapTitle')}>
       <div className="flex flex-col gap-4">
         <p className="text-muted-foreground text-[0.85rem]">{tr('workout.swapIntro')}</p>
-        <label className="flex items-center gap-2" style={{ gap: 10 }}>
+        <label className="flex min-h-11 items-center gap-2" style={{ gap: 10 }}>
           <input type="checkbox" checked={permanent} onChange={(e) => setPermanent(e.target.checked)} style={{ width: 20, height: 20 }} />
           <span>{tr('workout.swapPermanent')}</span>
         </label>
-        <label className="flex items-center gap-2" style={{ gap: 10 }}>
+        <label className="flex min-h-11 items-center gap-2" style={{ gap: 10 }}>
           <input type="checkbox" checked={anyEquipment} onChange={(e) => setAnyEquipment(e.target.checked)} style={{ width: 20, height: 20 }} />
           <span>{tr('workout.swapAnyEquipment')}</span>
         </label>

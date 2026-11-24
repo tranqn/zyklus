@@ -199,7 +199,7 @@ export function ToastHost() {
   if (!msg) return null
   return (
     <div
-      role="status"
+      aria-hidden="true"
       className="fixed top-[calc(12px+var(--safe-t))] left-1/2 z-[60] max-w-[calc(100%-32px)] -translate-x-1/2 animate-in rounded-full px-[18px] py-2.5 text-[0.9rem] font-semibold text-background fade-in-0 [background:color-mix(in_srgb,var(--text)_82%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_14px_36px_-12px_rgb(0_0_0/0.45)] backdrop-blur-[20px] backdrop-saturate-[1.8]"
     >
       {msg}

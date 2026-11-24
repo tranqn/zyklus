@@ -95,7 +95,7 @@ export default function MealPlanner() {
             </Button>
           </div>
         </div>
-        <button className="flex items-center flex-wrap gap-2" style={{ gap: 6, background: 'none', border: 0, padding: 0, textAlign: 'left' }} onClick={() => setPrefsOpen(true)} aria-label={t('planner.prefs')}>
+        <button className="flex min-h-11 items-center flex-wrap gap-2" style={{ gap: 6, background: 'none', border: 0, padding: 0, textAlign: 'left' }} onClick={() => setPrefsOpen(true)} aria-label={t('planner.prefs')}>
           {tags.map((x) => (
             <Badge key={x}>
               {x}

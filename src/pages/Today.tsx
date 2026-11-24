@@ -80,7 +80,7 @@ export default function Today() {
             {profile.name ? `, ${profile.name}` : ''}
           </h1>
         </div>
-        <Link to="/erfolge" className="flex items-center gap-2" style={{ gap: 6, textDecoration: 'none' }}>
+        <Link to="/erfolge" className="flex min-h-11 items-center gap-2" style={{ gap: 6, textDecoration: 'none' }}>
           <span className={`flame-chip ${flames.daily.activeToday ? 'lit' : ''}`} aria-label={t('motivation.dailyChip', { n: flames.daily.count })}>
             <Icon name="flame" size={16} /> {flames.daily.count}
           </span>
@@ -256,7 +256,7 @@ function WeekCard() {
           </Button>
         ) : (
           <div className="flex items-center gap-2" style={{ gap: 4 }}>
-            <Link to="/fortschritt" className="text-[0.85rem]">
+            <Link to="/fortschritt" className="link-tap text-[0.85rem]">
               {t('today.calendar')}
             </Link>
             {/* negative margin fits the 44px tap target into the 36px head */}

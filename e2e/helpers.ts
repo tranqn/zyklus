@@ -1,0 +1,90 @@
+import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
+import { confirm } from './mailbox.ts'
+
+/**
+ * Shared steps of the end-to-end specs: a fresh account, onboarding, and the Open Food Facts
+ * fixtures. smoke.spec.ts and journey.spec.ts both build on them.
+ */
+
+let counter = 0
+export const PASSWORD = 'ein-langes-test-passwort'
+export const uniqueEmail = (prefix = 'e2e') => `${prefix}-${Date.now()}-${counter++}-${Math.random().toString(36).slice(2, 8)}@example.test`
+
+/** Create a fresh account; the app then shows onboarding. */
+export async function signUp(page: Page, email = uniqueEmail(), password = PASSWORD) {
+  await page.goto('/')
+  await page.getByRole('radio', { name: 'Registrieren' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel('Passwort').fill(password)
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Konto erstellen' }).click()
+  // registration only sends a mail; the link in it confirms the address and signs in
+  await expect(page.getByRole('heading', { name: 'Schau in dein Postfach' })).toBeVisible()
+  await confirm(page, email, 'Zur App')
+  return { email, password }
+}
+
+/** Sign up (unless `register` is false), answer onboarding with the defaults and land on "Heute". */
+export async function onboard(page: Page, register = true, name = 'Testi') {
+  const account = register ? await signUp(page) : undefined
+  await page.getByLabel('Wie dürfen wir dich nennen? (optional)').fill(name)
+  await page.getByRole('button', { name: 'Plan erstellen' }).click()
+  await page.getByRole('button', { name: /Muskelaufbau/ }).click()
+  // goal, level, place, days, duration, body, activity
+  for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('heading', { name: name ? `Dein Plan, ${name}` : 'Dein Plan' })).toBeVisible()
+  await page.getByRole('button', { name: "Los geht's" }).click()
+  await expect(page.getByRole('heading', { name: name ? new RegExp(name) : /./ }).first()).toBeVisible()
+  return account
+}
+
+let ipCounter = 0
+/**
+ * The API rate-limits by client address and every test runs from this one machine (20 sign-ins and
+ * 60 token checks per hour would stop a suite of this size). Each context gets an address of its own
+ * in the forwarded-for header the API reads, as if it were a different phone on a different network.
+ */
+export async function ownAddress(context: BrowserContext) {
+  const ip = `10.${(process.pid % 250) + 1}.${Math.floor(ipCounter / 250) % 250}.${(ipCounter++ % 250) + 1}`
+  // extra headers rather than a route: WebKit ignores a header override in route.continue()
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': ip })
+}
+
+/** `test` whose contexts each count as a separate client for the API's rate limits. */
+export const test = base.extend({
+  context: async ({ context }, provide) => {
+    await ownAddress(context)
+    await provide(context)
+  },
+})
+export { expect }
+
+// ---- Open Food Facts: network, so the specs answer it themselves ----
+
+export const OFF_PRODUCT = {
+  code: '4000000000017',
+  product_name: 'Testmüsli',
+  product_name_de: 'Testmüsli',
+  brands: 'Testmarke, Zweitmarke',
+  serving_quantity: 40,
+  nutriments: {
+    'energy-kcal_100g': 380,
+    proteins_100g: 10,
+    carbohydrates_100g: 60,
+    fat_100g: 8,
+    iron_100g: 0.004,
+    iron_unit: 'g',
+    potassium_100g: 0.4,
+    potassium_unit: 'g',
+  },
+}
+
+/** Answer the search proxy (/off/...) and the barcode API (world.openfoodfacts.org) with the fixture above. */
+export async function mockOff(page: Page) {
+  await page.route('**/off/**', (route) => route.fulfill({ json: { hits: [OFF_PRODUCT] } }))
+  await page.route('https://world.openfoodfacts.org/**', (route) => {
+    const code = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()!.replace('.json', ''))
+    if (code === OFF_PRODUCT.code) return route.fulfill({ json: { status: 1, product: OFF_PRODUCT } })
+    return route.fulfill({ status: 404, json: { status: 0 } })
+  })
+}

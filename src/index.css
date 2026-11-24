@@ -317,7 +317,7 @@ body::before {
 /* workout */
 .set-row {
   display: grid;
-  grid-template-columns: 34px 1fr 1fr 56px 48px;
+  grid-template-columns: 44px 1fr 1fr 52px 44px;
   gap: 6px;
   align-items: center;
   padding: 6px 0;
@@ -337,7 +337,7 @@ body::before {
 .set-idx {
   display: grid;
   place-items: center;
-  height: 34px;
+  height: 44px;
   border-radius: 8px;
   background: var(--surface-2);
   font-weight: 700;
@@ -353,7 +353,9 @@ body::before {
 /* The Stepper value is an input now, so it can be typed as well as stepped. Until it has focus it
    must look exactly like the plain number it replaced. */
 .stepper-input {
-  min-width: 0;
+  /* a value with one digit (sets, 1 to 8) was 17 px wide: the field is a tap target too */
+  min-width: 44px;
+  min-height: 44px;
   padding: 2px 4px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -478,7 +480,12 @@ body::before {
 .week-strip {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  /* seven 44 px chips fit from 390 px on; below that they are as wide as the screen allows and 44 high */
+  gap: 3px;
+}
+/* a chip picker (settings): the chips wrap to a second row where seven 44 px do not fit */
+.week-strip.wrap {
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
 }
 .day-dot {
   display: flex;
