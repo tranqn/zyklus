@@ -1,26 +1,47 @@
 {
- "generatedAt": "2026-11-24T10:22:42.795Z",
+ "generatedAt": "2026-11-24T10:30:15.702Z",
  "note": "Measured, not asserted. Screenshots: docs/ux-audit/shots (not committed).",
  "summary": {
-  "entries": 1,
-  "occurrences": 120,
-  "screensWithFindings": 1,
+  "entries": 2,
+  "occurrences": 147,
+  "screensWithFindings": 2,
   "byType": {
+   "focusNotInDialog": {
+    "entries": 1,
+    "occurrences": 1
+   },
    "smallTarget": {
     "entries": 1,
-    "occurrences": 120
+    "occurrences": 146
    }
   }
  },
  "findings": [
   {
+   "type": "focusNotInDialog",
+   "where": "sheet-essen-eintragen",
+   "selector": "dialog",
+   "examples": [],
+   "detail": "focus stayed on body",
+   "details": [
+    "focus stayed on body"
+   ],
+   "combos": [
+    "light-de-412"
+   ],
+   "sources": [
+    "journey"
+   ],
+   "count": 1
+  },
+  {
    "type": "smallTarget",
    "where": "fortschritt",
    "selector": "g[role=button]",
    "examples": [
-    "Schultern: 0 Sätze",
-    "Brust: 0 Sätze",
-    "Bizeps: 0 Sätze"
+    "Vai: 0 hiệp",
+    "Ngực: 0 hiệp",
+    "Bắp tay trước: 0 hiệp"
    ],
    "detail": "63x22",
    "details": [
@@ -30,23 +51,26 @@
     "80x33"
    ],
    "combos": [
-    "light-de-320",
-    "dark-de-320",
-    "light-de-390",
-    "dark-de-390",
     "light-vi-320",
     "dark-vi-320",
     "light-vi-390",
     "dark-vi-390",
+    "light-de-320",
+    "dark-de-320",
+    "light-de-390",
+    "dark-de-390",
     "light-en-320",
     "dark-en-320",
     "light-en-390",
-    "dark-en-390"
+    "dark-en-390",
+    "light-de-412",
+    "light-de-393"
    ],
    "sources": [
-    "matrix"
+    "matrix",
+    "journey"
    ],
-   "count": 120
+   "count": 146
   }
  ]
 }
