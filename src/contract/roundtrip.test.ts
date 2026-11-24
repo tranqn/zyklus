@@ -155,3 +155,38 @@ describe('contract round trip: wire formats', () => {
     for (const k of ['README.md']) expect(files.get(`wire/${k}`)).toMatch(/X-Zyklus-Account/)
   })
 })
+
+describe('contract round trip: test ids', () => {
+  it('every id of testids.json exists in the web app, and every data-testid of the app is listed', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const sources: string[] = []
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name)
+        if (e.isDirectory()) {
+          if (e.name !== 'contract' && e.name !== '__tests__') walk(p)
+        } else if (/\.tsx?$/.test(e.name)) sources.push(readFileSync(p, 'utf8'))
+      }
+    }
+    walk('src')
+    const code = sources.join('\n')
+    const { ids } = read<{ ids: { id: string }[] }>('testids.json')
+    const quoted = (id: string) => code.includes(`"${id}"`) || code.includes(`'${id}'`)
+    for (const { id } of ids) {
+      const prefix = id.split('<')[0]
+      // a fixed id: written out, or built from a template with the same parent (`tab.${tab.id}`)
+      if (prefix === id) expect(quoted(id) || code.includes('`' + id.slice(0, id.lastIndexOf('.') + 1) + '${'), id).toBe(true)
+      // a variable part: built in a template literal, or the options of a segmented control
+      else expect(code.includes('`' + prefix + '${') || quoted(prefix.replace(/\.$/, '')), id).toBe(true)
+    }
+    // the other direction: every literal data-testid / testId in the app is in the list
+    const listed = new Set(ids.map((x) => x.id))
+    const patterns = ids.filter((x) => x.id.includes('<')).map((x) => x.id.split('<')[0])
+    for (const m of code.matchAll(/(?:data-testid|testId)=(?:"([^"]+)"|\{`([^`$]+)\$\{)/g)) {
+      const literal = m[1] ?? m[2]
+      // a template prefix (`tab.${...}`) must lead to listed ids
+      expect(listed.has(literal) || [...listed].some((id) => id.startsWith(literal)) || patterns.some((p) => literal.startsWith(p)), literal).toBe(true)
+    }
+  })
+})

@@ -50,11 +50,11 @@ function prefetchPages() {
 const pending = <div className="page" aria-busy="true" />
 
 const TABS = [
-  { to: '/', icon: 'home', label: 'shell.nav.today' },
-  { to: '/plan', icon: 'plan', label: 'shell.nav.plan' },
-  { to: '/ernaehrung', icon: 'food', label: 'shell.nav.nutrition' },
-  { to: '/fortschritt', icon: 'chart', label: 'shell.nav.progress' },
-  { to: '/mehr', icon: 'more', label: 'shell.nav.more' },
+  { to: '/', icon: 'home', label: 'shell.nav.today', id: 'today' },
+  { to: '/plan', icon: 'plan', label: 'shell.nav.plan', id: 'plan' },
+  { to: '/ernaehrung', icon: 'food', label: 'shell.nav.nutrition', id: 'nutrition' },
+  { to: '/fortschritt', icon: 'chart', label: 'shell.nav.progress', id: 'progress' },
+  { to: '/mehr', icon: 'more', label: 'shell.nav.more', id: 'more' },
 ] as const
 
 function Shell() {
@@ -103,6 +103,7 @@ function Shell() {
                 key={tab.to}
                 to={tab.to}
                 end={tab.to === '/'}
+                data-testid={`tab.${tab.id}`}
                 className={({ isActive }) =>
                   cn(
                     'glass-press flex flex-col items-center justify-center gap-[3px] rounded-full text-[0.66rem] font-semibold text-muted-foreground no-underline',

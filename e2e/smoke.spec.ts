@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { confirm } from './mailbox.ts'
+import { confirm, confirmationLink } from './mailbox.ts'
 
 let counter = 0
 /** Create a fresh account; the app then shows onboarding. */
@@ -370,6 +370,52 @@ test('settings: data from before an account switch can be restored or discarded'
   await page.getByRole('button', { name: 'Verwerfen' }).click()
   await expect(page.getByRole('button', { name: 'Verwerfen' })).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('zyklus-stash'))).toBeNull()
+})
+
+test('test ids: sign-up, onboarding, a food entry and a workout through the shared vocabulary', async ({ page }) => {
+  test.setTimeout(60_000)
+  const id = (x: string) => page.getByTestId(x)
+  const email = `e2e-ids-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`
+  await page.goto('/')
+  await id('auth.mode.register').click()
+  await id('auth.email').fill(email)
+  await id('auth.password').fill('ein-langes-test-passwort')
+  await id('auth.consent').check()
+  await id('auth.submit').click()
+  await expect(id('auth.check.back')).toBeVisible()
+  await page.goto(await confirmationLink(page, email))
+  await id('auth.verify.continue').click()
+
+  await expect(id('onboarding.step.start')).toBeVisible()
+  await id('onboarding.name').fill('Testi')
+  await id('onboarding.next').click()
+  await id('onboarding.goal.muskelaufbau').click()
+  for (let i = 0; i < 7; i++) await id('onboarding.next').click()
+  await expect(id('onboarding.step.fertig')).toBeVisible()
+  await id('onboarding.finish').click()
+
+  await id('tab.nutrition').click()
+  await id('nutrition.meal.mittag.add').click()
+  await expect(id('nutrition.add')).toBeVisible()
+  await id('nutrition.add.mode.text').click()
+  await id('nutrition.add.text').fill('200g Reis')
+  await id('nutrition.add.text.confirm').click()
+  await expect(id('nutrition.entry')).toHaveCount(1)
+
+  await id('tab.today').click()
+  await id('today.start').click()
+  await id('checkin.start').click()
+  const work = page.locator('[data-testid="workout.set"]:not([data-set-kind="aufwaermen"])').first()
+  await work.getByTestId('workout.set.weight').fill('40')
+  await work.getByTestId('workout.set.reps').fill('10')
+  await work.getByTestId('workout.set.done').click()
+  await expect(id('workout.timer')).toBeVisible()
+  await id('workout.timer.skip').click()
+  await id('workout.finish').click()
+  await expect(id('workout.finish.sheet')).toBeVisible()
+  await id('workout.finish.rating.4').click()
+  await id('workout.finish.save').click()
+  await expect(id('today.start')).toBeVisible()
 })
 
 test('pages load on demand and still open offline', async ({ page, context }) => {

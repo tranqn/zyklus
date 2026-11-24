@@ -55,6 +55,7 @@ function ViewSwitch({ value, onChange }: { value: 'tagebuch' | 'planer'; onChang
       value={value}
       onChange={onChange}
       label={t('planner.view')}
+      testId="nutrition.view"
       options={[
         { value: 'tagebuch', label: t('planner.tabDiary') },
         { value: 'planer', label: t('planner.tabPlanner') },
@@ -86,10 +87,10 @@ function Diary({ switcher }: { switcher: ReactNode }) {
           <h1>{day === today() ? t('nutrition.today') : formatDate(day, { weekday: 'long', day: 'numeric', month: 'short' })}</h1>
         </div>
         <div className="flex items-center gap-2" style={{ gap: 4 }}>
-          <Button variant="secondary" size="icon" aria-label={t('nutrition.prevDay')} onClick={() => setDay(addDays(day, -1))}>
+          <Button variant="secondary" size="icon" aria-label={t('nutrition.prevDay')} onClick={() => setDay(addDays(day, -1))} data-testid="nutrition.day.prev">
             <Icon name="back" size={20} />
           </Button>
-          <Button variant="secondary" size="icon" aria-label={t('nutrition.nextDay')} onClick={() => setDay(addDays(day, 1))} disabled={day >= today()}>
+          <Button variant="secondary" size="icon" aria-label={t('nutrition.nextDay')} onClick={() => setDay(addDays(day, 1))} disabled={day >= today()} data-testid="nutrition.day.next">
             <Icon name="chevron" size={20} />
           </Button>
         </div>
@@ -139,7 +140,7 @@ function Diary({ switcher }: { switcher: ReactNode }) {
                 <h3>{mealName(m)}</h3>
                 <span className="text-[0.85rem] text-muted-foreground tabular-nums">{Math.round(kcal)} kcal</span>
               </div>
-              <Button variant="secondary" size="icon" aria-label={t('nutrition.addTo', { meal: mealName(m) })} onClick={() => setAddMeal(m)}>
+              <Button variant="secondary" size="icon" aria-label={t('nutrition.addTo', { meal: mealName(m) })} onClick={() => setAddMeal(m)} data-testid={`nutrition.meal.${m}.add`}>
                 <Icon name="plus" />
               </Button>
             </div>
@@ -148,7 +149,7 @@ function Diary({ switcher }: { switcher: ReactNode }) {
                 {items.map((e) => {
                   const mm = macrosOf(e)
                   return (
-                    <button key={e.id} className="list-row" onClick={() => setEditEntry(e)}>
+                    <button key={e.id} className="list-row" onClick={() => setEditEntry(e)} data-testid="nutrition.entry">
                       <span className="min-w-0 flex-1">
                         <span style={{ fontWeight: 600 }}>{e.name}</span>
                         <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
@@ -231,7 +232,7 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
     toast(tr('nutrition.logged', { name }))
   }
   return (
-    <Sheet open onClose={onClose} title={tr('nutrition.addTitle')}>
+    <Sheet open onClose={onClose} title={tr('nutrition.addTitle')} testId="nutrition.add">
       <div className="flex flex-col gap-4">
         <NativeSelect value={mealSel} onChange={(e) => setMealSel(e.target.value as Meal)} aria-label={tr('nutrition.mealLabel')}>
           {MEALS.map((m) => (
@@ -256,6 +257,7 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
               value={tab}
               onChange={setTab}
               label={tr('nutrition.inputMode')}
+              testId="nutrition.add.mode"
               options={[
                 { value: 'suche', label: tr('nutrition.tab.suche') },
                 { value: 'text', label: tr('nutrition.tab.text') },
@@ -331,7 +333,7 @@ function SearchTab({ onPick }: { onPick: (f: Food) => void }) {
           if (q.trim()) goOnline()
         }}
       >
-        <Input value={q} onChange={(e) => (setQ(e.target.value), setOnline(null))} placeholder={tr('nutrition.searchPlaceholder')} aria-label={tr('nutrition.searchLabel')} autoFocus />
+        <Input value={q} onChange={(e) => (setQ(e.target.value), setOnline(null))} placeholder={tr('nutrition.searchPlaceholder')} aria-label={tr('nutrition.searchLabel')} autoFocus data-testid="nutrition.add.search" />
       </form>
       {q.trim().length < 2 && recents.length > 0 && (
         <>
@@ -351,7 +353,7 @@ function SearchTab({ onPick }: { onPick: (f: Food) => void }) {
         </Card>
       )}
       {q.trim().length >= 2 && (
-        <Button variant="secondary" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={goOnline} disabled={loading}>
+        <Button variant="secondary" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={goOnline} disabled={loading} data-testid="nutrition.add.online">
           <Icon name="search" size={18} /> {loading ? tr('nutrition.searching') : tr('nutrition.searchOff')}
         </Button>
       )}
@@ -370,7 +372,7 @@ function SearchTab({ onPick }: { onPick: (f: Food) => void }) {
 
 function FoodRow({ food, onPick }: { food: Food; onPick: (f: Food) => void }) {
   return (
-    <button className="list-row" onClick={() => onPick(food)}>
+    <button className="list-row" onClick={() => onPick(food)} data-testid="nutrition.add.result">
       <span className="min-w-0 flex-1">
         <span style={{ fontWeight: 600 }}>{foodName(food, getLang())}</span>
         <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
@@ -408,7 +410,7 @@ function AmountPicker({ food, onAdd, onCancel }: { food: Food; onAdd: (grams: nu
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="grams">{tr('nutrition.grams')}</label>
-        <Input id="grams" inputMode="decimal" value={grams || ''} onChange={(e) => setGrams(parseFloat(e.target.value.replace(',', '.')) || 0)} />
+        <Input id="grams" inputMode="decimal" value={grams || ''} onChange={(e) => setGrams(parseFloat(e.target.value.replace(',', '.')) || 0)} data-testid="nutrition.add.grams" />
       </div>
       <Card className="grid grid-cols-2 gap-3" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
         <MiniStat v={Math.round(m.kcal)} l="kcal" />
@@ -417,10 +419,10 @@ function AmountPicker({ food, onAdd, onCancel }: { food: Food; onAdd: (grams: nu
         <MiniStat v={fmt(m.fat, 1)} l={tr('common.fat')} />
       </Card>
       <div className="flex items-center gap-2">
-        <Button variant="secondary" className="min-w-0 flex-1" onClick={onCancel}>
+        <Button variant="secondary" className="min-w-0 flex-1" onClick={onCancel} data-testid="nutrition.add.cancel">
           {tr('common.back')}
         </Button>
-        <Button className="min-w-0 flex-1" disabled={!grams} onClick={() => onAdd(grams)}>
+        <Button className="min-w-0 flex-1" disabled={!grams} onClick={() => onAdd(grams)} data-testid="nutrition.add.confirm">
           {tr('nutrition.log')}
         </Button>
       </div>
@@ -448,7 +450,7 @@ function TextTab({ onAdd }: { onAdd: (items: ParsedItem[]) => void }) {
   const found = items.filter((i) => i.food)
   return (
     <div className="flex flex-col gap-2">
-      <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={tr('nutrition.textPlaceholder')} aria-label={tr('nutrition.textLabel')} />
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={tr('nutrition.textPlaceholder')} aria-label={tr('nutrition.textLabel')} data-testid="nutrition.add.text" />
       {items.length > 0 && (
         <Card className="flex flex-col divide-y divide-border" style={{ padding: '0 16px' }}>
           {items.map((it, i) => (
@@ -464,7 +466,7 @@ function TextTab({ onAdd }: { onAdd: (items: ParsedItem[]) => void }) {
           ))}
         </Card>
       )}
-      <Button className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={!found.length} onClick={() => onAdd(found)}>
+      <Button className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={!found.length} onClick={() => onAdd(found)} data-testid="nutrition.add.text.confirm">
         {found.length ? tr('nutrition.logN', { n: found.length }) : tr('nutrition.log')}
       </Button>
     </div>
@@ -540,12 +542,12 @@ function ScanTab({ onFound }: { onFound: (f: Food) => void }) {
           <div style={{ position: 'absolute', inset: '30% 10%', border: '3px solid var(--accent)', borderRadius: 12 }} />
         </div>
       ) : (
-        <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setScanning(true)}>
+        <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setScanning(true)} data-testid="nutrition.add.scan.start">
           <Icon name="scan" size={18} /> {tr('nutrition.scanStart')}
         </Button>
       )}
       {scanning && (
-        <Button variant="secondary" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setScanning(false)}>
+        <Button variant="secondary" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setScanning(false)} data-testid="nutrition.add.scan.stop">
           {tr('common.cancel')}
         </Button>
       )}
@@ -556,8 +558,8 @@ function ScanTab({ onFound }: { onFound: (f: Food) => void }) {
           if (code.trim()) lookup(code.trim())
         }}
       >
-        <Input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder={tr('nutrition.eanPlaceholder')} aria-label="Barcode" />
-        <Button variant="secondary" type="submit">
+        <Input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder={tr('nutrition.eanPlaceholder')} aria-label="Barcode" data-testid="nutrition.add.barcode" />
+        <Button variant="secondary" type="submit" data-testid="nutrition.add.barcode.submit">
           {tr('nutrition.search')}
         </Button>
       </form>
@@ -611,11 +613,11 @@ function EditEntrySheet({ entry, onClose }: { entry: FoodEntry | null; onClose: 
   if (!entry) return null
   const m = macrosOf({ grams, per100: entry.per100 })
   return (
-    <Sheet open onClose={onClose} title={entry.name}>
+    <Sheet open onClose={onClose} title={entry.name} testId="nutrition.entry.sheet">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-grams">{tr('nutrition.grams')}</label>
-          <Input id="edit-grams" inputMode="decimal" value={grams || ''} onChange={(e) => setGrams(parseFloat(e.target.value.replace(',', '.')) || 0)} />
+          <Input id="edit-grams" inputMode="decimal" value={grams || ''} onChange={(e) => setGrams(parseFloat(e.target.value.replace(',', '.')) || 0)} data-testid="nutrition.entry.grams" />
         </div>
         <p className="text-[0.85rem] text-muted-foreground tabular-nums">
           {Math.round(m.kcal)} kcal · {fmt(m.protein, 1)} g Protein · {fmt(m.carbs, 1)} g Kohlenhydrate · {fmt(m.fat, 1)} g Fett
@@ -623,6 +625,7 @@ function EditEntrySheet({ entry, onClose }: { entry: FoodEntry | null; onClose: 
         <div className="flex items-center gap-2">
           <Button variant="destructive"
             className="min-w-0 flex-1"
+            data-testid="nutrition.entry.delete"
             onClick={() => {
               s.removeFood(entry.id)
               onClose()
@@ -632,6 +635,7 @@ function EditEntrySheet({ entry, onClose }: { entry: FoodEntry | null; onClose: 
           </Button>
           <Button
             className="min-w-0 flex-1"
+            data-testid="nutrition.entry.save"
             onClick={() => {
               s.updateFood(entry.id, { grams })
               onClose()
@@ -642,6 +646,7 @@ function EditEntrySheet({ entry, onClose }: { entry: FoodEntry | null; onClose: 
         </div>
         <Button variant="ghost"
           className="w-full whitespace-normal text-center leading-tight py-2.5"
+          data-testid="nutrition.entry.again"
           onClick={() => {
             s.addFood({ ...entry, date: today(), grams })
             toast(tr('nutrition.loggedAgain'))

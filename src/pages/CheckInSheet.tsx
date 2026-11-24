@@ -17,7 +17,7 @@ export function CheckInSheet({ open, muscles, onClose, onDone }: { open: boolean
   const sore = t('today.checkin.soreScale').split(',')
 
   return (
-    <Sheet open={open} onClose={onClose} title={t('today.checkin.title')}>
+    <Sheet open={open} onClose={onClose} title={t('today.checkin.title')} testId="checkin">
       <div className="flex flex-col gap-4">
         <p className="text-muted-foreground text-[0.85rem]">{t('today.checkin.intro')}</p>
         <Scale label={t('today.checkin.sleep')} value={sleep} onChange={setSleep} labels={scale} />
@@ -40,10 +40,10 @@ export function CheckInSheet({ open, muscles, onClose, onDone }: { open: boolean
             ))}
           </Card>
         </div>
-        <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => onDone({ date: today(), sleep, energy, stress, soreness })}>
+        <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => onDone({ date: today(), sleep, energy, stress, soreness })} data-testid="checkin.start">
           {t('today.checkin.start')}
         </Button>
-        <Button variant="ghost" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => onDone(undefined)}>
+        <Button variant="ghost" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => onDone(undefined)} data-testid="checkin.skip">
           {t('today.checkin.skip')}
         </Button>
       </div>

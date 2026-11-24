@@ -6,6 +6,7 @@ import { CONTRACT_VERSION, jsonFile } from './harness'
 import { sequenceFiles } from './sequences'
 import { socialFiles } from './social'
 import { wireFiles } from './wire'
+import { testIdsFile } from './testids'
 import { DATA_KEYS } from '../store'
 
 /** One file of the contract: path relative to the contract root, and its text. */
@@ -32,5 +33,6 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   for (const [path, v] of Object.entries(goldenFiles())) add(path, v)
   for (const [path, v] of Object.entries(await sequenceFiles())) add(path, v)
   for (const [path, v] of Object.entries(await socialFiles())) add(path, v)
+  add('testids.json', testIdsFile())
   return files
 }

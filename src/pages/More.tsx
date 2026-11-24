@@ -44,7 +44,7 @@ export default function More() {
       </div>
       <Card className="flex flex-col divide-y divide-border" style={{ padding: '0 16px' }}>
         {items.map((i) => (
-          <Link key={i.to} to={i.to} className="list-row" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link key={i.to} to={i.to} className="list-row" style={{ textDecoration: 'none', color: 'inherit' }} data-testid={`more.menu.${i.to.slice(1)}`}>
             <span className={buttonVariants({ variant: 'secondary', size: 'icon' })} aria-hidden="true">
               <Icon name={i.icon} size={20} />
             </span>
@@ -363,7 +363,7 @@ export function SettingsPage() {
         <h3>{tr('more.settings.training')}</h3>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="goal">{tr('more.settings.goal')}</label>
-          <NativeSelect id="goal" value={p.goal} onChange={(e) => upd({ goal: e.target.value as Goal })}>
+          <NativeSelect id="goal" value={p.goal} onChange={(e) => upd({ goal: e.target.value as Goal })} data-testid="settings.goal">
             {(['muskelaufbau', 'fettabbau', 'rekomposition', 'kraft'] as const).map((g) => (
               <option key={g} value={g}>
                 {tkr(`onboarding.goal.${g}.t`)}
@@ -373,7 +373,7 @@ export function SettingsPage() {
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="level">{tr('more.settings.level')}</label>
-          <NativeSelect id="level" value={p.level} onChange={(e) => upd({ level: e.target.value as Level })}>
+          <NativeSelect id="level" value={p.level} onChange={(e) => upd({ level: e.target.value as Level })} data-testid="settings.level">
             {(['anfaenger', 'fortgeschritten', 'profi'] as const).map((l) => (
               <option key={l} value={l}>
                 {tkr(`onboarding.level.${l}.t`)}
@@ -387,7 +387,7 @@ export function SettingsPage() {
             {weekdaysShort().map((d, i) => (
               <Button variant="chip"
                 key={d}
-               
+                data-testid={`settings.weekday.${i}`}
                 style={{ justifyContent: 'center', padding: 0 }}
                 aria-pressed={p.trainingDays.includes(i)}
                 onClick={() => {
@@ -403,13 +403,14 @@ export function SettingsPage() {
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.duration')}</span>
-          <Stepper label={tr('more.settings.durationLabel')} value={p.sessionMinutes} onChange={(v) => upd({ sessionMinutes: v })} step={15} min={30} max={120} suffix="min" />
+          <Stepper label={tr('more.settings.durationLabel')} value={p.sessionMinutes} onChange={(v) => upd({ sessionMinutes: v })} step={15} min={30} max={120} suffix="min" testId="settings.duration" />
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.place')}</span>
           <Segmented
             value={p.location}
             label={tr('more.settings.placeLabel')}
+            testId="settings.place"
             onChange={(v) => upd({ location: v, equipment: v === 'studio' ? GYM_EQUIPMENT : ['koerpergewicht', 'kurzhantel'] })}
             options={[
               { value: 'studio', label: tr('more.settings.gym') },
@@ -449,16 +450,16 @@ export function SettingsPage() {
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
             <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.age')}</span>
-            <Stepper label={tr('more.settings.age')} value={p.age} onChange={(v) => upd({ age: v }, false)} min={14} max={90} />
+            <Stepper label={tr('more.settings.age')} value={p.age} onChange={(v) => upd({ age: v }, false)} min={14} max={90} testId="settings.age" />
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.height')}</span>
-            <Stepper label={tr('more.settings.heightLabel')} value={p.heightCm} onChange={(v) => upd({ heightCm: v }, false)} min={130} max={220} />
+            <Stepper label={tr('more.settings.heightLabel')} value={p.heightCm} onChange={(v) => upd({ heightCm: v }, false)} min={130} max={220} testId="settings.height" />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="act">{tr('more.settings.activity')}</label>
-          <NativeSelect id="act" value={p.activity} onChange={(e) => upd({ activity: Number(e.target.value) }, false)}>
+          <NativeSelect id="act" value={p.activity} onChange={(e) => upd({ activity: Number(e.target.value) }, false)} data-testid="settings.activity">
             {([[1.2, 'a1'], [1.375, 'a2'], [1.5, 'a3'], [1.65, 'a4']] as const).map(([v, k]) => (
               <option key={k} value={v}>
                 {tkr(`onboarding.activity.${k}.t`)}
@@ -471,7 +472,7 @@ export function SettingsPage() {
           <label htmlFor="kcal">{tr('more.settings.ownKcal')}</label>
           <Input
             id="kcal"
-           
+            data-testid="settings.kcal"
             inputMode="numeric"
             value={s.settings.kcalOverride ?? ''}
             onChange={(e) => s.updateSettings({ kcalOverride: e.target.value ? Number(e.target.value.replace(/\D/g, '')) : undefined })}
@@ -491,15 +492,16 @@ export function SettingsPage() {
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.language')}</span>
           <LanguagePicker />
         </div>
-        <Toggle label={tr('more.settings.warmups')} on={s.settings.warmupSets} onChange={(v) => s.updateSettings({ warmupSets: v })} />
-        <Toggle label={tr('more.settings.sound')} on={s.settings.restTimerSound} onChange={(v) => s.updateSettings({ restTimerSound: v })} />
-        <Toggle label={tr('more.settings.vibrate')} on={s.settings.restTimerVibrate} onChange={(v) => s.updateSettings({ restTimerVibrate: v })} />
+        <Toggle label={tr('more.settings.warmups')} on={s.settings.warmupSets} onChange={(v) => s.updateSettings({ warmupSets: v })} testId="settings.warmups" />
+        <Toggle label={tr('more.settings.sound')} on={s.settings.restTimerSound} onChange={(v) => s.updateSettings({ restTimerSound: v })} testId="settings.sound" />
+        <Toggle label={tr('more.settings.vibrate')} on={s.settings.restTimerVibrate} onChange={(v) => s.updateSettings({ restTimerVibrate: v })} testId="settings.vibrate" />
         <div className="flex flex-col gap-2">
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.theme')}</span>
           <Segmented
             value={theme}
             onChange={applyTheme}
             label={tr('more.settings.theme')}
+            testId="settings.theme"
             options={[
               { value: 'auto', label: tr('more.settings.themeAuto') },
               { value: 'light', label: tr('more.settings.themeLight') },
@@ -512,22 +514,22 @@ export function SettingsPage() {
       <Card className="flex flex-col gap-2">
         <h3>{tr('more.settings.data')}</h3>
         <p className="text-[0.85rem] text-muted-foreground">{tr('more.settings.dataText')}</p>
-        <Button variant="secondary" onClick={exportData}>
+        <Button variant="secondary" onClick={exportData} data-testid="settings.backup">
           {tr('more.settings.backup')}
         </Button>
-        <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+        <Button variant="secondary" onClick={() => fileRef.current?.click()} data-testid="settings.restore">
           {tr('more.settings.restore')}
         </Button>
         {stashes.map((st) => (
           <div key={stashKey(st)} className="flex flex-col gap-2">
             {canRestoreStash(st) ? (
-              <Button variant="secondary" className="h-auto whitespace-normal py-2.5 text-center leading-tight" onClick={() => restoreStash(stashKey(st)).then(() => setStashes(readStashes()))}>
+              <Button variant="secondary" className="h-auto whitespace-normal py-2.5 text-center leading-tight" onClick={() => restoreStash(stashKey(st)).then(() => setStashes(readStashes()))} data-testid="settings.stash.restore">
                 {tr('more.settings.stashRestore', { date: stashDate(st.savedAt) })}
               </Button>
             ) : (
               <p className="text-[0.85rem] text-muted-foreground">{tr('more.settings.stashForeign', { date: stashDate(st.savedAt) })}</p>
             )}
-            <Button variant="outline" onClick={() => confirmAction(tr('more.settings.stashDiscardConfirm')) && removeStash(stashKey(st)).then(() => setStashes(readStashes()))}>
+            <Button variant="outline" data-testid="settings.stash.discard" onClick={() => confirmAction(tr('more.settings.stashDiscardConfirm')) && removeStash(stashKey(st)).then(() => setStashes(readStashes()))}>
               {tr('more.settings.stashDiscard')}
             </Button>
           </div>
@@ -543,7 +545,7 @@ export function SettingsPage() {
             restoreBackup(await f.text())
           }}
         />
-        <Button variant="destructive" onClick={() => confirmAction(tr('more.settings.wipeConfirm')) && s.reset()}>
+        <Button variant="destructive" onClick={() => confirmAction(tr('more.settings.wipeConfirm')) && s.reset()} data-testid="settings.wipe">
           {tr('more.settings.wipe')}
         </Button>
       </Card>
@@ -551,11 +553,11 @@ export function SettingsPage() {
   )
 }
 
-function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, on, onChange, testId }: { label: string; on: boolean; onChange: (v: boolean) => void; testId?: string }) {
   return (
     <label className="flex items-center justify-between gap-2" style={{ minHeight: 44 }}>
       <span>{label}</span>
-      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} style={{ width: 22, height: 22, accentColor: 'var(--accent)' }} />
+      <input type="checkbox" role="switch" data-testid={testId} checked={on} onChange={(e) => onChange(e.target.checked)} style={{ width: 22, height: 22, accentColor: 'var(--accent)' }} />
     </label>
   )
 }
