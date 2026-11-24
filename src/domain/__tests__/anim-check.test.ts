@@ -20,9 +20,9 @@ describe('animation poses (tools/anim/check.mjs)', () => {
     expect(bad).toEqual([])
   })
 
-  it('every mapped pattern is defined', () => {
+  it('every mapped pattern is defined as a 2D pattern or rendered as a 3D clip', () => {
     const used = new Set([...Object.values(ANIMATION), ...Object.values(MOBILITY_ANIMATION)])
-    expect([...used].filter((p) => !(p in PATTERNS))).toEqual([])
+    expect([...used].filter((p) => !(p in PATTERNS) && !(p in CLIP_VERSION))).toEqual([])
   })
 
   it('the version map matches the exported files (rebuild with node tools/anim/build.mjs)', () => {

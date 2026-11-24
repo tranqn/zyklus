@@ -1,3 +1,5 @@
+import { CARDIO } from './activities'
+
 /**
  * Exercise -> animation pattern (Lottie files in public/anim, built with EffectCraft via
  * tools/anim/build.mjs). Every built-in exercise has an entry (animations.test.ts); every
@@ -112,9 +114,9 @@ export const ANIMATION: Record<string, string> = {
 }
 
 /**
- * Mobility move (German name from domain/activities.ts) -> animation pattern. Moves that turn or
+ * Mobility move (German name from domain/activities.ts) -> animation pattern. The moves that turn or
  * tilt out of the side view (90/90, lying twist, open book, neck tilt, shoulder rolls) and box
- * breathing have no entry: the player shows their cue only.
+ * breathing exist only as 3D clips (CLIP_VERSION), not as 2D Lottie files.
  */
 export const MOBILITY_ANIMATION: Record<string, string> = {
   'Katze-Kuh': 'cat_cow',
@@ -147,4 +149,13 @@ export const MOBILITY_ANIMATION: Record<string, string> = {
   'Spanish Squat halten': 'spanish_squat_hold',
   'Tibialis heben': 'tibialis_raise',
   'Tiefe Hocke mit Gewichtsverlagerung': 'deep_squat_shift',
+  '90/90 Hüftrotation': 'hip_90_90',
+  'Offenes Buch': 'open_book',
+  'Liegende Drehdehnung': 'lying_twist',
+  'Box Breathing': 'box_breathing',
+  Nackenneigung: 'neck_tilt',
+  Schulterkreisen: 'shoulder_rolls',
 }
+
+/** Cardio activity (id from domain/activities.ts) -> 3D clip; tools/anim3d renders one per activity. */
+export const CARDIO_ANIMATION: Record<string, string> = Object.fromEntries(CARDIO.map((a) => [a.id, `cardio_${a.id}`]))

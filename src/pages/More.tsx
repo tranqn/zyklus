@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CARDIO, cardioKcal, MOBILITY, routineSeconds, type MobilityRoutine } from '../domain/activities'
-import { MOBILITY_ANIMATION } from '../domain/animations'
+import { CARDIO_ANIMATION, MOBILITY_ANIMATION } from '../domain/animations'
+import { hasClip } from '../domain/clips'
 import { ExerciseAnimation } from '../ui/ExerciseAnimation'
 import { allExercises, backupOf, useStore } from '../store'
 import { canRestoreStash, readStashes, removeStash, stashKey, useSync } from '../sync/engine'
@@ -207,6 +208,7 @@ export function Cardio() {
   const [minutes, setMinutes] = useState(30)
   const [intensity, setIntensity] = useState<1 | 2 | 3>(2)
   const act = CARDIO.find((a) => a.id === activity)!
+  const clip = CARDIO_ANIMATION[activity]
   const kcal = cardioKcal(act, intensity, minutes, s.profile!.weightKg)
   const recent = [...s.cardio].reverse().slice(0, 10)
   return (
@@ -222,6 +224,7 @@ export function Cardio() {
             ))}
           </NativeSelect>
         </div>
+        {hasClip(clip) && <ExerciseAnimation key={clip} pattern={clip} label={tx(act.name)} size={220} />}
         <div className="flex flex-col gap-2">
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.cardio.duration')}</span>
           <Stepper label={tr('more.cardio.duration')} value={minutes} onChange={setMinutes} step={5} min={5} max={300} suffix="min" />
