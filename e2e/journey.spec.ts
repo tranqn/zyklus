@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { expect, mockOff, onboard, OFF_PRODUCT, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
+import { expect, expectAnimation, mockOff, onboard, OFF_PRODUCT, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
 import { CLIP_VERSION } from '../src/domain/clipVersions.ts'
 import { mailLink } from './mailbox.ts'
 import { audit, auditSheet, watchConsole } from './ux.ts'
@@ -902,7 +902,9 @@ test.describe('animations with motion', () => {
   // No service worker, so that page.route can answer the animation files itself.
   test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' })
 
-  test('a Lottie animation plays, pauses and plays again', async ({ page }) => {
+  test('without its clip, the 2D animation plays, pauses and plays again', async ({ page }) => {
+    // every pattern has a 3D clip; the Lottie file is what plays when the clip cannot load
+    await page.route('**/anim3d/**', (route) => route.fulfill({ status: 404, body: 'not found' }))
     await onboard(page)
     await openExerciseInfo(page)
     const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
@@ -925,7 +927,8 @@ test.describe('animations with motion', () => {
     await expect.poll(frame).not.toBe(still)
   })
 
-  test('a missing animation file says so instead of showing an empty box', async ({ page }) => {
+  test('neither clip nor 2D file: the player says so instead of showing an empty box', async ({ page }) => {
+    await page.route('**/anim3d/**', (route) => route.fulfill({ status: 404, body: 'not found' }))
     await page.route('**/anim/**', (route) => route.fulfill({ status: 404, body: 'not found' }))
     await onboard(page)
     await openExerciseInfo(page)
@@ -970,11 +973,11 @@ test.describe('animations with motion', () => {
   })
 })
 
-test('animations: with reduced motion they start paused and can be started', async ({ page }) => {
+test('animations: with reduced motion they start paused and can be started', async ({ page, browserName }) => {
   await onboard(page)
   await openExerciseInfo(page)
   const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
-  await expect(anim.locator('svg')).toBeVisible()
+  await expectAnimation(page.getByRole('dialog'), browserName)
   await expect(anim).toHaveAttribute('data-state', 'paused')
   await page.getByRole('button', { name: 'Animation abspielen' }).click()
   await expect(anim).toHaveAttribute('data-state', 'playing')
@@ -1014,16 +1017,17 @@ test.describe('offline', () => {
     await context.setOffline(false)
   })
 
-  test('an animation that was seen once still plays offline', async ({ page, context }) => {
+  test('an animation that was seen once still plays offline', async ({ page, context, browserName }) => {
     await onboard(page)
     await warmCache(page)
     await openExerciseInfo(page)
-    await expect(page.getByRole('dialog').getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
-    // the service worker stores the file after the page got it
-    await page.waitForFunction(async () => {
+    await expectAnimation(page.getByRole('dialog'), browserName)
+    // the service worker stores the file after the page got it: the clip where it plays, else the 2D file
+    const stored = browserName === 'webkit' ? ['/anim3d/', '.mp4?v='] : ['/anim/', '.json?v=']
+    await page.waitForFunction(async ([dir, file]) => {
       const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
-      return keys.some((r) => r.url.includes('/anim/') && r.url.includes('?v='))
-    })
+      return keys.some((r) => r.url.includes(dir) && r.url.includes(file))
+    }, stored)
     await page.getByRole('button', { name: 'Schließen' }).click()
 
     await context.setOffline(true)
@@ -1031,7 +1035,7 @@ test.describe('offline', () => {
     await expect(page.locator('h1')).toBeVisible()
     await openExerciseInfo(page)
     const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
-    await expect(anim.locator('svg')).toBeVisible()
+    await expectAnimation(page.getByRole('dialog'), browserName)
     await expect(anim).not.toHaveAttribute('data-state', 'failed')
     await context.setOffline(false)
   })

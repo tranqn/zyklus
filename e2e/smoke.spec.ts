@@ -1,4 +1,4 @@
-import { expect, onboard, signUp, test } from './helpers.ts'
+import { expect, expectAnimation, onboard, signUp, test } from './helpers.ts'
 import { confirmationLink } from './mailbox.ts'
 
 test('onboarding: the age can be typed, not only stepped', async ({ page }) => {
@@ -28,14 +28,14 @@ test('onboarding: the age can be typed, not only stepped', async ({ page }) => {
   await expect(age).toHaveValue('15')
 })
 
-test('onboarding, workout with test set, finish', async ({ page }) => {
+test('onboarding, workout with test set, finish', async ({ page, browserName }) => {
   await onboard(page)
   await expect(page.getByText('Woche 1/5 · Einheit 1/3')).toBeVisible()
 
-  // the exercise info sheet plays the EffectCraft animation (Lottie, rendered as SVG)
+  // the exercise info sheet plays the animation (3D clip, or the 2D fallback where it cannot play)
   await page.getByRole('link', { name: 'Plan' }).click()
   await page.getByRole('button', { name: /^Infos zu/ }).first().click()
-  await expect(page.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+  await expectAnimation(page, browserName)
   await page.getByRole('button', { name: 'Schließen' }).click()
   await page.getByRole('link', { name: 'Heute' }).click()
 
@@ -81,16 +81,16 @@ test('onboarding, workout with test set, finish', async ({ page }) => {
   await expect(page.getByText('Ganzkörper A').first()).toBeVisible()
 })
 
-test('mobility: the player shows the move animation', async ({ page }) => {
+test('mobility: the player shows the move animation', async ({ page, browserName }) => {
   await onboard(page)
   await page.goto('/#/mobility')
   await page.getByRole('button', { name: /^Morgenroutine/ }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: 'Katze-Kuh' })).toBeVisible()
-  await expect(dialog.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+  await expectAnimation(dialog, browserName)
   await dialog.getByRole('button', { name: 'Weiter' }).click()
   await expect(dialog.getByRole('heading', { name: 'Kindhaltung mit Seitneigung' })).toBeVisible()
-  await expect(dialog.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+  await expectAnimation(dialog, browserName)
 })
 
 test('flames: 15 minutes of cardio light the flame, achievements page and weekly goal', async ({ page }) => {
@@ -185,7 +185,7 @@ test('today: change the training days in the week strip', async ({ page }) => {
   await expect(page.getByText('Woche 1/5 · Einheit 1/4')).toBeVisible()
 })
 
-test('plan: switch to the Winter Arc program and back', async ({ page }) => {
+test('plan: switch to the Winter Arc program and back', async ({ page, browserName }) => {
   await onboard(page)
   await page.getByRole('link', { name: 'Plan' }).click()
   await expect(page.getByText('Aktiv: Automatisch')).toBeVisible()
@@ -202,7 +202,7 @@ test('plan: switch to the Winter Arc program and back', async ({ page }) => {
   await expect(page.getByText(/Klimmzüge/).first()).toBeVisible()
   await expect(page.getByText(/Pistol Squats/).first()).toBeVisible()
   await page.getByRole('button', { name: /^Infos zu Pistol Squats/ }).first().click()
-  await expect(page.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
+  await expectAnimation(page, browserName)
   await page.getByRole('button', { name: 'Schließen' }).click()
 
   await page.getByRole('button', { name: 'Programm wechseln' }).click()

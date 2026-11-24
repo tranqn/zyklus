@@ -1,4 +1,4 @@
-import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test as base, type BrowserContext, type Locator, type Page } from '@playwright/test'
 import { confirm } from './mailbox.ts'
 
 /**
@@ -36,6 +36,21 @@ export async function onboard(page: Page, register = true, name = 'Testi') {
   await page.getByRole('button', { name: "Los geht's" }).click()
   await expect(page.getByRole('heading', { name: name ? new RegExp(name) : /./ }).first()).toBeVisible()
   return account
+}
+
+/**
+ * The exercise animation in `scope` is on screen. Every pattern has a 3D clip: WebKit plays it as a
+ * <video> (and has loaded it), Playwright's Chromium has no H.264/HEVC decoder, so there the player
+ * falls back to the 2D Lottie animation, drawn as SVG.
+ */
+export async function expectAnimation(scope: Page | Locator, browserName: string) {
+  const anim = scope.getByRole('img', { name: /^Animation:/ })
+  if (browserName === 'webkit') {
+    await expect(anim).toHaveJSProperty('tagName', 'VIDEO')
+    await expect.poll(() => anim.evaluate((v) => (v as HTMLVideoElement).readyState)).toBeGreaterThan(0)
+  } else {
+    await expect(anim.locator('svg')).toBeVisible()
+  }
 }
 
 let ipCounter = 0
