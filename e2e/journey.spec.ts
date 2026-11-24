@@ -28,7 +28,8 @@ async function login(page: Page, email: string, password = PASSWORD) {
  * open, so a role query is the right way to see them (see the regression test about toasts).
  */
 async function toast(page: Page, text: string | RegExp) {
-  await expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+  // each toast gets its own region for 5 s: the same message twice in a row leaves two of them
+  await expect(page.getByRole('status').filter({ hasText: text }).last()).toBeVisible()
 }
 
 /** Click something that opens a window.confirm and accept it. */
