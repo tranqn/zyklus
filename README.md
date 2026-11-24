@@ -78,10 +78,6 @@ blender -b --factory-startup -P tools/anim3d/build.py -- squat --theme light   #
 tools/anim3d/encode.sh squat light                                             # MP4, HEVC, Poster
 ```
 
-## Vor dem öffentlichen Betrieb
-
-- In `src/pages/Legal.tsx` Anschrift und Kontakt-E-Mail eintragen (Platzhalter in eckigen Klammern).
-
 ## Lizenz
 
 Dieses Repository ist zum Lesen veröffentlicht, als Arbeitsprobe, und ist keine
