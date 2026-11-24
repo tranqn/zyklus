@@ -71,3 +71,23 @@ describe('contract round trip: content', () => {
     }
   })
 })
+
+describe('contract round trip: i18n and body map', () => {
+  it('de, en and vi have the same keys, and the semantics match translate()', async () => {
+    const { translate } = await import('../i18n')
+    const de = read<Record<string, string>>('i18n/de.json')
+    for (const lang of ['en', 'vi'] as const) {
+      const other = read<Record<string, string>>(`i18n/${lang}.json`)
+      expect(Object.keys(other).sort()).toEqual(Object.keys(de).sort())
+      for (const key of Object.keys(other).slice(0, 200)) expect(translate(lang, key)).toBe(other[key].replace(/\[\[(\w+)\|([^|\]]*)\|([^\]]*)\]\]/g, (_, _v, _one, many) => many))
+    }
+    expect(files.get('i18n/SEMANTICS.md')).toMatch(/\[\[n\|one\|other\]\]/)
+  })
+
+  it('the body map has one region per muscle and view, matching src/domain/bodymap.ts', async () => {
+    const { FRONT, BACK } = await import('../domain/bodymap')
+    const map = read<{ regions: { id: string; view: string }[] }>('bodymap.json')
+    expect(map.regions.filter((r) => r.view === 'front').map((r) => r.id)).toEqual(Object.keys(FRONT))
+    expect(map.regions.filter((r) => r.view === 'back').map((r) => r.id)).toEqual(Object.keys(BACK))
+  })
+})

@@ -1,4 +1,6 @@
+import { bodymapFile } from './bodymap'
 import { contentFiles } from './content'
+import { i18nFiles } from './i18n'
 import { CONTRACT_VERSION, jsonFile } from './harness'
 
 /** One file of the contract: path relative to the contract root, and its text. */
@@ -19,5 +21,7 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   add('VERSION', CONTRACT_VERSION + '\n')
   add('SOURCE', opts.source + '\n')
   for (const [path, v] of Object.entries(contentFiles())) add(path, v)
+  for (const [path, v] of Object.entries(i18nFiles())) add(path, v)
+  add('bodymap.json', bodymapFile())
   return files
 }
