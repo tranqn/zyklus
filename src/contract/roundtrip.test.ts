@@ -56,16 +56,19 @@ describe('contract round trip: content', () => {
     const ids = new Set(read<{ exercises: { id: string }[] }>('content/exercises.json').exercises.map((e) => e.id))
     const moves = new Set(read<{ routines: { moves: { name: { de: string } }[] }[] }>('content/mobility.json').routines.flatMap((r) => r.moves.map((m) => m.name.de)))
     const cardio = new Set(read<{ activities: { id: string }[] }>('content/cardio.json').activities.map((a) => a.id))
-    const anim = read<{ assets: string[]; exercise: Record<string, string>; mobilityMove: Record<string, string>; cardio: Record<string, string> }>('content/animations.json')
+    const anim = read<{ assets: string[]; clips: Record<string, string>; exercise: Record<string, string>; mobilityMove: Record<string, string>; cardio: Record<string, string> }>('content/animations.json')
+    const playable = (pattern: string) => anim.assets.includes(pattern) || pattern in anim.clips
     for (const [id, pattern] of Object.entries(anim.exercise)) {
       expect(ids.has(id), id).toBe(true)
-      expect(anim.assets, pattern).toContain(pattern)
+      expect(playable(pattern), pattern).toBe(true)
     }
     for (const [name, pattern] of Object.entries(anim.mobilityMove)) {
       expect(moves.has(name), name).toBe(true)
-      expect(anim.assets, pattern).toContain(pattern)
+      expect(playable(pattern), pattern).toBe(true)
     }
     expect(Object.keys(anim.cardio).sort()).toEqual([...cardio].sort())
+    for (const pattern of Object.values(anim.cardio)) expect(pattern in anim.clips, pattern).toBe(true)
+    for (const hash of Object.values(anim.clips)) expect(hash).toMatch(/^[0-9a-f]{8}$/)
   })
 
   it('every dish refers to built-in foods and has text in every language', () => {

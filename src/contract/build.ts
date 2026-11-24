@@ -48,7 +48,7 @@ changes the wire format or a rule.
 | Path | Contents |
 |---|---|
 | \`wire/\` | the sync document, local backup and account export: rules (README.md) and real examples |
-| \`content/\` | built-in exercises, foods, dishes, programs, mobility, cardio, animation mapping, legal texts |
+| \`content/\` | built-in exercises, foods, dishes, programs, mobility, cardio, animation mapping (Lottie + 3D clip versions), legal texts |
 | \`i18n/\` | every UI text in de/en/vi (flat keys), legacy name mapping, SEMANTICS.md |
 | \`bodymap.json\` | body map geometry with one region per muscle and view |
 | \`golden/\` | input and output of the real functions (planner, progression, nutrition, meals, flames, sync, days) |
