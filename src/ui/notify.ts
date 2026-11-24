@@ -14,7 +14,8 @@ export function toast(msg: string): void {
  * is not hidden; it is created per message and the text is set a moment later so it is announced.
  */
 function announce(msg: string): void {
-  if (typeof document === 'undefined') return
+  // no DOM yet (or none at all, as in the sync tests): the visible toast is all there is
+  if (typeof document === 'undefined' || !document.body) return
   const region = document.createElement('div')
   region.setAttribute('role', 'status')
   region.className = 'sr-only'
