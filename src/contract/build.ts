@@ -3,6 +3,7 @@ import { contentFiles } from './content'
 import { goldenFiles } from './golden'
 import { i18nFiles } from './i18n'
 import { CONTRACT_VERSION, jsonFile } from './harness'
+import { sequenceFiles } from './sequences'
 
 /** One file of the contract: path relative to the contract root, and its text. */
 export type Files = Map<string, string>
@@ -25,5 +26,6 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   for (const [path, v] of Object.entries(i18nFiles())) add(path, v)
   add('bodymap.json', bodymapFile())
   for (const [path, v] of Object.entries(goldenFiles())) add(path, v)
+  for (const [path, v] of Object.entries(await sequenceFiles())) add(path, v)
   return files
 }

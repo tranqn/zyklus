@@ -108,3 +108,16 @@ describe('contract round trip: golden files', () => {
     expect(n).toBeGreaterThan(300)
   })
 })
+
+describe('contract round trip: action sequences', () => {
+  it('replaying each sequence with its literal arguments gives the same wire document after every step', async () => {
+    const { replay } = await import('./sequences')
+    const paths = [...files.keys()].filter((p) => p.startsWith('fixtures/sequences/'))
+    expect(paths.length).toBeGreaterThanOrEqual(6)
+    for (const path of paths) {
+      const seq = read<{ startNow: string; start?: Record<string, unknown>; steps: { now: string; action: string; args: unknown[]; wire: unknown }[] }>(path)
+      const again = await replay({ startNow: seq.startNow, start: seq.start, steps: seq.steps })
+      seq.steps.forEach((step, i) => expect(again[i].wire, `${path} step ${i + 1} ${step.action}`).toEqual(step.wire))
+    }
+  })
+})
