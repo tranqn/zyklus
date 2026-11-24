@@ -121,3 +121,15 @@ describe('contract round trip: action sequences', () => {
     }
   })
 })
+
+describe('contract round trip: social views', () => {
+  it('re-running each scenario against the server gives the same responses', async () => {
+    const { runSocial } = await import('./social')
+    const paths = [...files.keys()].filter((p) => p.startsWith('fixtures/social/'))
+    expect(paths.length).toBeGreaterThanOrEqual(2)
+    for (const path of paths) {
+      const { responses, ...scenario } = read<{ responses: unknown[] } & Parameters<typeof runSocial>[0]>(path)
+      expect(await runSocial(scenario), path).toEqual(responses)
+    }
+  })
+})
