@@ -1,3 +1,4 @@
+import { contentFiles } from './content'
 import { CONTRACT_VERSION, jsonFile } from './harness'
 
 /** One file of the contract: path relative to the contract root, and its text. */
@@ -17,5 +18,6 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   const add = (path: string, content: unknown) => files.set(path, typeof content === 'string' ? content : jsonFile(content))
   add('VERSION', CONTRACT_VERSION + '\n')
   add('SOURCE', opts.source + '\n')
+  for (const [path, v] of Object.entries(contentFiles())) add(path, v)
   return files
 }

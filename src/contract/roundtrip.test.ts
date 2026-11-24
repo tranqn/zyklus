@@ -29,3 +29,45 @@ describe('contract round trip', () => {
     for (const [path, text] of files) if (path.endsWith('.json')) expect(() => JSON.parse(text), path).not.toThrow()
   })
 })
+
+const read = <T = Record<string, unknown>>(path: string): T => {
+  const text = files.get(path)
+  if (text === undefined) throw new Error(`missing in the contract: ${path}`)
+  return JSON.parse(text) as T
+}
+
+describe('contract round trip: content', () => {
+  it('every exercise has name and cues in de, en and vi, with the same number of cues', () => {
+    const { exercises } = read<{ exercises: { id: string; name: Record<string, string>; cues: Record<string, string[]> }[] }>('content/exercises.json')
+    expect(exercises.length).toBeGreaterThan(50)
+    for (const e of exercises) {
+      for (const l of ['de', 'en', 'vi']) expect(e.name[l], `${e.id} ${l}`).toBeTruthy()
+      expect(e.cues.en.length, e.id).toBe(e.cues.de.length)
+      expect(e.cues.vi.length, e.id).toBe(e.cues.de.length)
+    }
+  })
+
+  it('animation mappings point at existing exercises, mobility moves and cardio activities', () => {
+    const ids = new Set(read<{ exercises: { id: string }[] }>('content/exercises.json').exercises.map((e) => e.id))
+    const moves = new Set(read<{ routines: { moves: { name: { de: string } }[] }[] }>('content/mobility.json').routines.flatMap((r) => r.moves.map((m) => m.name.de)))
+    const cardio = new Set(read<{ activities: { id: string }[] }>('content/cardio.json').activities.map((a) => a.id))
+    const anim = read<{ assets: string[]; exercise: Record<string, string>; mobilityMove: Record<string, string>; cardio: Record<string, string> }>('content/animations.json')
+    for (const [id, pattern] of Object.entries(anim.exercise)) {
+      expect(ids.has(id), id).toBe(true)
+      expect(anim.assets, pattern).toContain(pattern)
+    }
+    for (const [name, pattern] of Object.entries(anim.mobilityMove)) {
+      expect(moves.has(name), name).toBe(true)
+      expect(anim.assets, pattern).toContain(pattern)
+    }
+    expect(Object.keys(anim.cardio).sort()).toEqual([...cardio].sort())
+  })
+
+  it('every dish refers to built-in foods and has text in every language', () => {
+    const foods = new Set(read<{ foods: { id: string }[] }>('content/foods.json').foods.map((f) => f.id))
+    for (const d of read<{ dishes: { id: string; items: [string, number][]; text: Record<string, { name: string }> }[] }>('content/dishes.json').dishes) {
+      for (const [food] of d.items) expect(foods.has(food), `${d.id}: ${food}`).toBe(true)
+      for (const l of ['de', 'en', 'vi']) expect(d.text[l].name, `${d.id} ${l}`).toBeTruthy()
+    }
+  })
+})

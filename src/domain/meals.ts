@@ -334,7 +334,8 @@ export function suggestDishes(remaining: Macros, prefs: MealPrefs, foods: Map<st
 
 export type ShopCategory = 'gemuese' | 'obst' | 'protein' | 'milch' | 'kohlenhydrate' | 'vorrat'
 
-const CATEGORY: Record<string, ShopCategory> = {
+/** shopping list section of a food (exported for the native apps' contract) */
+export const CATEGORY_OF: Record<string, ShopCategory> = {
   'gia-do': 'gemuese', zwiebel: 'gemuese', salat: 'gemuese', gurke: 'gemuese', karotte: 'gemuese', tomate: 'gemuese', spinat: 'gemuese', paprika: 'gemuese', 'gruene-bohnen': 'gemuese', brokkoli: 'gemuese', 'rau-cai': 'gemuese', champignons: 'gemuese', blumenkohl: 'gemuese', kimchi: 'gemuese', avocado: 'gemuese',
   banane: 'obst', 'beeren-tk': 'obst', orangensaft: 'obst', xoai: 'obst',
   haehnchenbrust: 'protein', haehnchenschenkel: 'protein', 'rind-mager': 'protein', 'rinderhack-mager': 'protein', lachs: 'protein', garnelen: 'protein', 'thunfisch-dose': 'protein', ei: 'protein', tofu: 'protein', edamame: 'protein', 'kichererbsen-dose': 'protein', 'weisse-bohnen-dose': 'protein', 'linsen-braun-roh': 'protein',
@@ -343,7 +344,7 @@ const CATEGORY: Record<string, ShopCategory> = {
   rapsoel: 'vorrat', olivenoel: 'vorrat', sojasauce: 'vorrat', 'nuoc-mam': 'vorrat', austernsauce: 'vorrat', gochujang: 'vorrat', doubanjiang: 'vorrat', misopaste: 'vorrat', mirin: 'vorrat', bruehe: 'vorrat', zucker: 'vorrat', ahornsirup: 'vorrat', honig: 'vorrat', speisestaerke: 'vorrat', kakao: 'vorrat', sesam: 'vorrat', erdnussbutter: 'vorrat', 'dau-phong': 'vorrat', walnuesse: 'vorrat', chiasamen: 'vorrat', leinsamen: 'vorrat', hanfsamen: 'vorrat',
 }
 export const SHOP_ORDER: ShopCategory[] = ['gemuese', 'obst', 'protein', 'milch', 'kohlenhydrate', 'vorrat']
-export const shopCategory = (foodId: string): ShopCategory => CATEGORY[foodId] ?? 'vorrat'
+export const shopCategory = (foodId: string): ShopCategory => CATEGORY_OF[foodId] ?? 'vorrat'
 
 export interface ShoppingItem {
   foodId: string
