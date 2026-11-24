@@ -67,7 +67,7 @@ function ToggleGroupItem({
           variant: context.variant || variant,
           size: context.size || size,
         }),
-        "min-w-0 focus:z-10 focus-visible:z-10",
+        "min-w-0 focus:z-10 focus-visible:z-10 data-[variant=segment]:text-[0.85rem] data-[variant=segment]:min-[400px]:text-[0.92rem]",
         "data-[spacing=0]:data-[variant=default]:rounded-none data-[spacing=0]:data-[variant=default]:first:rounded-l-full data-[spacing=0]:data-[variant=default]:last:rounded-r-full",
         className
       )}

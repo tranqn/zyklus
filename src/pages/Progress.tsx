@@ -430,7 +430,7 @@ function Measurements() {
         <p className="text-[0.85rem] text-muted-foreground">{tr('progress.noMeasures')}</p>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-3">
             {SITES.filter((x) => last(x.k) != null).map((x) => {
               const d = last(x.k)! - first(x.k)!
               return (
