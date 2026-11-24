@@ -19,6 +19,10 @@ Prop specs (metres, world space, the figure faces -Y):
   dip_bars    {y, z, width?, length?}                 two parallel bars along Y at x = +-width/2
   pulley      {at, height?}                           cable column: post with a wheel at `at`
   cable/band/lever {a, b, radius?}                    line between two points, re-aimed every frame
+  ball        {radius?, at?, mat?}                    sphere; poses move it with "move": {name: (x, y, z)}
+  held        {hand, dims, offset?, rot?, mat?}       block carried by a hand (racket, paddle, pole)
+Materials (mat): body, gear, plate, bench, muscle, water, ball, wood.
+Any prop with a name can be moved by poses: "move": {"<name>": (x, y, z)}.
 """
 import math
 
@@ -38,6 +42,7 @@ class Props:
         self.objs = {}
         self.lines = []
         self.world_keyed = []
+        self.moving = set()  # props a pose moves with "move": {name: (x, y, z)}
         for i, spec in enumerate(specs):
             getattr(self, "_" + spec["type"])(spec, spec.get("name", f"{spec['type']}{i}"))
 
@@ -212,6 +217,23 @@ class Props:
         o.rotation_mode = "QUATERNION"
         self.lines.append((o, spec["a"], spec["b"]))
 
+    def _ball(self, spec, name):
+        """A ball (football, basketball, tennis ball, shuttlecock body); move it with pose "move"."""
+        o = self.sphere(name, spec.get("radius", 0.11), spec.get("mat", "ball"))
+        o.location = spec.get("at", (0, -0.5, 0.11))
+        self.objs[name] = o
+
+    def _held(self, spec, name):
+        """A block carried by a hand: racket, paddle, ski pole, rope handle, dumbbell for one hand.
+        offset/rot in the hand bone's frame (Y runs along the hand, out of the fingers)."""
+        o = self.block(name, (0, 0, 0), spec["dims"], spec.get("mat", "gear"))
+        side = spec.get("hand", "R")
+        rest = self.fig.rest(f"hand.{side}")
+        r = spec.get("rot", (0, 0, 0))
+        local = Matrix.Translation(Vector(spec.get("offset", (0, 0.05, 0)))) @ rig.euler_matrix(r)
+        rig.attach(o, self.arm, f"hand.{side}", rest @ local)
+        self.objs[name] = o
+
     def _cable(self, spec, name):
         self._line(spec, name, "cable")
 
@@ -251,3 +273,5 @@ class Props:
             o.keyframe_insert("scale", frame=frame)
         for o in self.world_keyed:
             o.keyframe_insert("location", frame=frame)
+        for name in self.moving:
+            self.objs[name].keyframe_insert("location", frame=frame)

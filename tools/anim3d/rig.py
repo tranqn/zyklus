@@ -86,8 +86,8 @@ def hexcol(h, a=1.0):
 
 THEMES = {
     # backdrop matches the animation card (--surface-2 of the Aurora theme), figure in soft clay
-    "light": {"bg": "#e9eff3", "body": "#c9d1da", "body2": "#b4bec9", "muscle": "#2fbf9b", "gear": "#3d4652", "plate": "#262d36", "bench": "#5b6673"},
-    "dark": {"bg": "#162235", "body": "#aab6c4", "body2": "#8d9aaa", "muscle": "#43e0b5", "gear": "#5a6676", "plate": "#2a3444", "bench": "#3b4757"},
+    "light": {"bg": "#e9eff3", "body": "#c9d1da", "body2": "#b4bec9", "muscle": "#2fbf9b", "gear": "#3d4652", "plate": "#262d36", "bench": "#5b6673", "water": "#8ccbe6", "ball": "#f2f4f6", "wood": "#b98a5a"},
+    "dark": {"bg": "#162235", "body": "#aab6c4", "body2": "#8d9aaa", "muscle": "#43e0b5", "gear": "#5a6676", "plate": "#2a3444", "bench": "#3b4757", "water": "#2b6f8f", "ball": "#e4e8ec", "wood": "#8f6a46"},
 }
 
 
@@ -170,7 +170,7 @@ class Figure:
     def __init__(self, theme, muscles):
         self.t = THEMES[theme]
         self.coll = bpy.context.scene.collection
-        self.mat = {k: material(k, self.t[k]) for k in ("body", "body2", "gear", "plate", "bench")}
+        self.mat = {k: material(k, self.t[k]) for k in ("body", "body2", "gear", "plate", "bench", "water", "ball", "wood")}
         self.mat["muscle"] = material("muscle", self.t["muscle"], rough=0.45, emit=0.15)
         self.build_armature()
         self.build_body(set(muscles))
@@ -267,6 +267,12 @@ class Figure:
     # ---- pose solving ----
     def length(self, bone):
         return (Vector(P[bone][1]) - Vector(P[bone][0])).length
+
+
+def euler_matrix(deg):
+    """4x4 rotation from XYZ euler degrees."""
+    from mathutils import Euler
+    return Euler([math.radians(v) for v in deg], "XYZ").to_matrix().to_4x4()
 
 
 def two_bone(a, t, l1, l2, hint):

@@ -82,7 +82,22 @@ def blend(p, q, t):
     if "bar" in p:
         out["bar"] = lerp(p["bar"], q["bar"], t)
     out["hands_flat"] = p.get("hands_flat", False)
+    out["hang_arms"] = p.get("hang_arms")
+    # per-pose hints (blended when both poses have the key) and props moved by the poses
+    ph, qh = p.get("hints", {}), q.get("hints", {})
+    out["hints"] = {k: (lerp(v, qh[k], t) if k in qh else v) for k, v in ph.items()}
+    pm, qm = p.get("move", {}), q.get("move", {})
+    out["move"] = {k: (lerp(v, qm[k], t) if k in qm else v) for k, v in pm.items()}
     return out
+
+
+def hint(pose, kind, side, x, default):
+    """Direction a knee/elbow points (rest body frame). 'knee.L' style keys are taken as given,
+    'knee' style keys and the exercise default are mirrored for the right side."""
+    h = pose.get("hints", {})
+    if f"{kind}.{side}" in h:
+        return Vector(h[f"{kind}.{side}"])
+    return Vector(h.get(kind, default)) * Vector((x, 1, 1))
 
 
 # timeline: (start frame, hold frames, move frames) per phase
@@ -124,23 +139,29 @@ def solve(f):
     bpy.context.view_layer.update()
     if "bar" in pose and "bar" in props and props["bar"].parent is None:
         props["bar"].location = pose["bar"]
-        bpy.context.view_layer.update()
+    for name, at in pose["move"].items():
+        props[name].location = at
+        PROPS.moving.add(name)
+    bpy.context.view_layer.update()
     chest_rot = pb["chest"].matrix.to_3x3() @ REST["chest"].to_3x3().inverted()
     limbs = {}
     for s, x in (("L", 1), ("R", -1)):
         mir = Vector((x, 1, 1))
         # arms
         sh = pb[f"upperarm.{s}"].head.copy()
-        if grip and grip.get("hang"):
-            # arms hang straight down from the shoulders; the bar is placed between the hands
+        hang = pose["hang_arms"]
+        if (grip and grip.get("hang")) or hang:
+            # arms hang straight down from the shoulders (a hanging bar is placed between the hands)
+            gx = grip["dx"] if grip and grip.get("hang") else (hang.get("dx", 0.2) if isinstance(hang, dict) else 0.2)
+            dy = hang.get("dy", -0.02) if isinstance(hang, dict) else -0.02
             reach = fig.length(f"upperarm.{s}") + fig.length(f"forearm.{s}") - 0.01
-            dx = x * grip["dx"] - sh.x
-            wrist = Vector((x * grip["dx"], sh.y - 0.02, sh.z - math.sqrt(max(0.0, reach * reach - dx * dx - 0.0004))))
+            dx = x * gx - sh.x
+            wrist = Vector((sh.x + dx, sh.y + dy, sh.z - math.sqrt(max(0.0, reach * reach - dx * dx - dy * dy))))
         elif grip:
             wrist = props[grip["prop"]].matrix_world @ Vector((x * grip["dx"], grip.get("dy", 0), grip.get("dz", 0)))
         else:
             wrist = Vector(pose["hands"][s])
-        eh = chest_rot @ (ELBOW * mir)
+        eh = chest_rot @ hint(pose, "elbow", s, x, ELBOW)
         el, w, gap = rig.two_bone(sh, wrist, fig.length(f"upperarm.{s}"), fig.length(f"forearm.{s}"), eh)
         if gap > 0.015:
             problems.append(f"Frame {f}: Hand {s} erreicht das Ziel nicht ({gap * 100:.1f} cm)")
@@ -148,7 +169,7 @@ def solve(f):
         # legs
         hip = pb[f"thigh.{s}"].head.copy()
         ft = pose["feet"][s]
-        kh = R @ (KNEE * mir)
+        kh = R @ hint(pose, "knee", s, x, KNEE)
         kn, an, gap = rig.two_bone(hip, Vector(ft["at"]), fig.length(f"thigh.{s}"), fig.length(f"shin.{s}"), kh)
         if gap > 0.015:
             problems.append(f"Frame {f}: Fuß {s} erreicht das Ziel nicht ({gap * 100:.1f} cm)")
