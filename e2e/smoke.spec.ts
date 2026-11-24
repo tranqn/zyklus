@@ -377,7 +377,8 @@ test('pages load on demand and still open offline', async ({ page, context }) =>
   // the service worker controls the page and the idle prefetch has cached the lazy page chunks
   await page.waitForFunction(async () => {
     if (!navigator.serviceWorker.controller) return false
-    const keys = await (await caches.open('zyklus-v3')).keys()
+    // whatever the cache is called in this version of sw.js
+    const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
     return ['Nutrition', 'Progress', 'More'].every((n) => keys.some((r) => r.url.includes(`/assets/${n}-`)))
   })
   await context.setOffline(true)

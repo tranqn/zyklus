@@ -16,7 +16,7 @@ Mobile-first Trainings-PWA, inspiriert vom Funktionsumfang der MCI-App (MCI Solu
 - **Mobility und Cardio**: 7 geführte Routinen mit Timer, 22 Cardio-Aktivitäten mit MET-basiertem Kalorienverbrauch
 - **Urlaubs- und Krankheitsmodus**: Plan und Serie pausieren, leichter Wiedereinstieg
 - **Konten**: Registrierung mit E-Mail und Passwort (Pflicht), E-Mail-Bestätigung, Passwort-Reset, Datenexport, Kontolöschung; Daten werden zwischen Geräten synchronisiert (offline-fähig, Konflikte werden pro Eintrag zusammengeführt)
-- **Übungsanimationen**: 31 animierte Bewegungsmuster für rund 65 Übungen, erzeugt mit EffectCraft (`pnpm anim`, siehe `tools/anim/`), als Lottie im Übungs-Infoblatt
+- **Übungsanimationen**: 88 Bewegungsmuster für alle 103 Übungen und 30 Mobility-Übungen, erzeugt mit EffectCraft (`pnpm anim`, siehe `tools/anim/`), als Lottie im Übungs-Infoblatt; jede Pose wird automatisch auf Bodenkontakt, Bildrand, Reichweite und Gelenkrichtung geprüft. Dazu ein Pilot mit 3D-Clips aus Blender für 5 Übungen (`tools/anim3d/`, pro Gerät in den Einstellungen einschaltbar)
 - **Sprachen**: Deutsch, English, Tiếng Việt mit voller Parität: Oberfläche, Übungstexte, Mobility, Cardio, E-Mails, Fehlermeldungen, Rechtstexte; vietnamesische Gerichte und Portionen (tô, chén, ly) in der Lebensmittel-Datenbank, Freitext-Erfassung je Sprache (auch ohne Diakritika); Sprache folgt dem Browser, ist umschaltbar und wird mit dem Konto synchronisiert
 - **PWA**: installierbar, offline nutzbar
 
@@ -57,13 +57,26 @@ pnpm i18n:review   # docs/i18n-review.md: alle Texte in drei Sprachen nebeneinan
 Braucht die EffectCraft-CLI (`EFFECTCRAFT_CLI=/pfad/zu/effectcraft-cli`, Standard `~/tools/effectcraft/...`):
 
 ```sh
-pnpm anim                 # alle Muster nach public/anim/
-pnpm anim squat --frames  # ein Muster, plus PNG-Kontrollbilder in tools/anim/.work/
+pnpm anim                       # alle Muster nach public/anim/ (+ src/domain/animVersions.ts)
+pnpm anim squat --frames        # ein Muster, plus 8 PNG-Kontrollbilder in tools/anim/.work/
+node tools/anim/check.mjs       # Posen prüfen (Boden, Bildrand, Reichweite, Gelenke, Sprünge)
+cd tools/anim/.work && python3 ../sheet.py bogen.png squat   # Kontaktbogen
 ```
 
 Die erzeugten Lottie-Dateien liegen fertig in `public/anim/` im Repository. Dieser Schritt ist
 also nur nötig, wenn die Animationen selbst geändert werden; für Bauen und Ausführen braucht man
-die CLI nicht. `tools/anim/sheet.py` braucht zusätzlich Pillow.
+die CLI nicht. `tools/anim/sheet.py` braucht zusätzlich Pillow. Muster stehen in
+`tools/anim/patterns-strength.mjs` und `patterns-mobility.mjs`, Hilfsposen in `poses.mjs`.
+
+### 3D-Clips (Pilot)
+
+Braucht Blender 5.x und ffmpeg. Die Figur entsteht bei jedem Lauf aus Code (`tools/anim3d/rig.py`),
+Übungen stehen in `tools/anim3d/exercises.py`:
+
+```sh
+blender -b --factory-startup -P tools/anim3d/build.py -- squat --theme light   # rendern + prüfen
+tools/anim3d/encode.sh squat light                                             # MP4, HEVC, Poster
+```
 
 ## Vor dem öffentlichen Betrieb
 
