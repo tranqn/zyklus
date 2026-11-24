@@ -317,7 +317,7 @@ body::before {
 /* workout */
 .set-row {
   display: grid;
-  grid-template-columns: 44px 1fr 1fr 56px 48px;
+  grid-template-columns: 44px 1fr 1fr 52px 44px;
   gap: 6px;
   align-items: center;
   padding: 6px 0;
@@ -482,6 +482,10 @@ body::before {
   grid-template-columns: repeat(7, 1fr);
   /* seven 44 px chips fit from 390 px on; below that they are as wide as the screen allows and 44 high */
   gap: 3px;
+}
+/* a chip picker (settings): the chips wrap to a second row where seven 44 px do not fit */
+.week-strip.wrap {
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
 }
 .day-dot {
   display: flex;

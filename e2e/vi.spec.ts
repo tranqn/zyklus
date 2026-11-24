@@ -82,7 +82,7 @@ test('Vietnamese meal planner without overflow', async ({ page }) => {
   await page.goto('/#/ernaehrung')
   await page.getByRole('radio', { name: 'Thực đơn' }).click()
   await page.getByRole('button', { name: 'Tạo thực đơn' }).click()
-  await expect(page.getByText('Đã tạo thực đơn')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Đã tạo thực đơn' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Hôm nay ăn thêm gì?' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.getByRole('button', { name: 'Danh sách đi chợ' }).click()

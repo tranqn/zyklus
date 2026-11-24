@@ -13,7 +13,7 @@ const toggleVariants = cva(
           "glass-lens text-foreground data-[state=on]:text-primary-foreground data-[state=on]:[--glass-fill:var(--accent-grad)]",
         /* a segment inside a segmented control: no own glass until selected */
         segment:
-          "flex-1 px-2 py-1 whitespace-normal text-center leading-tight text-balance text-muted-foreground data-[state=on]:glass-lens data-[state=on]:text-foreground data-[state=on]:[--glass-fill:color-mix(in_srgb,var(--glass-tint)_45%,transparent)]",
+          "flex-1 px-1 py-1 min-[400px]:px-3 whitespace-normal text-center leading-tight text-balance text-muted-foreground data-[state=on]:glass-lens data-[state=on]:text-foreground data-[state=on]:[--glass-fill:color-mix(in_srgb,var(--glass-tint)_45%,transparent)]",
       },
       size: {
         default: "min-h-11 px-3.5 text-[0.92rem]",

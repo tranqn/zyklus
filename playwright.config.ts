@@ -9,7 +9,9 @@ export default defineConfig({
   // UX findings of the run are folded into docs/ux-audit/findings.json (see e2e/ux.ts)
   globalSetup: './e2e/global-setup.ts',
   globalTeardown: './e2e/global-teardown.ts',
-  timeout: 30_000,
+  // generous: a shared CI runner (or a developer machine rendering Blender clips) can be several times slower
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

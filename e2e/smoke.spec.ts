@@ -172,7 +172,7 @@ test('today: change the training days in the week strip', async ({ page }) => {
   await days.nth(on.indexOf(true)).click()
   await days.nth(on.indexOf(false)).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
-  await expect(page.getByText('Trainingstage gespeichert')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Trainingstage gespeichert' })).toBeVisible()
   await expect(page.getByText('Woche 1/5 · Einheit 1/3')).toBeVisible()
 
   // one more day rebuilds the plan after a confirmation
@@ -195,7 +195,7 @@ test('plan: switch to the Winter Arc program and back', async ({ page }) => {
   page.once('dialog', (d) => d.accept())
   await sheet.getByRole('button', { name: 'Übernehmen' }).click()
 
-  await expect(page.getByText('Programm gewechselt')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Programm gewechselt' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Winter Arc', exact: true })).toBeVisible()
   for (const day of ['Winter Arc A', 'Winter Arc B', 'Winter Arc C']) await expect(page.getByRole('heading', { name: day })).toBeVisible()
   await expect(page.getByText(/Klimmzüge/).first()).toBeVisible()
@@ -220,7 +220,7 @@ test('nutrition: free text, recipe, supplements', async ({ page }) => {
   await page.getByRole('radio', { name: 'Text', exact: true }).click()
   await page.getByLabel('Mahlzeit als Text').fill('80g Haferflocken, 250g Skyr und 1 Banane')
   await page.getByRole('button', { name: '3 Lebensmittel eintragen' }).click()
-  await expect(page.getByText('Skyr natur')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Skyr natur/ })).toBeVisible()
 
   await page.getByRole('button', { name: 'Als Rezept speichern' }).click()
   await page.getByLabel('Name').fill('Skyr-Bowl')
@@ -230,7 +230,7 @@ test('nutrition: free text, recipe, supplements', async ({ page }) => {
   await page.getByRole('radio', { name: 'Rezepte' }).click()
   await page.getByRole('button', { name: /^Skyr-Bowl/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Eintragen' }).click()
-  await expect(page.getByText('Skyr natur')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /^Skyr natur/ })).toHaveCount(2)
 
   await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click()
   await page.getByRole('button', { name: 'Kreatin' }).click()
@@ -336,7 +336,7 @@ test('meal planner: create a week, recipe, swap, log, shopping list, vegan', asy
   await page.getByRole('link', { name: 'Ernährung' }).click()
   await page.getByRole('radio', { name: 'Planer', exact: true }).click()
   await page.getByRole('button', { name: 'Plan erstellen' }).click()
-  await expect(page.getByText('Plan erstellt')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Plan erstellt' })).toBeVisible()
 
   // every main meal of today is planned
   for (const meal of ['Frühstück', 'Mittagessen', 'Abendessen']) await expect(page.locator('[data-slot="card"] .eyebrow', { hasText: meal })).toBeVisible()
@@ -349,7 +349,7 @@ test('meal planner: create a week, recipe, swap, log, shopping list, vegan', asy
 
   await first.getByRole('button', { name: `${dish} tauschen` }).click()
   await page.getByRole('dialog', { name: 'Gericht tauschen' }).locator('.list-row').first().click()
-  await expect(page.getByText('Getauscht')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Getauscht' })).toBeVisible()
   const swapped = (await first.locator('h3').innerText()).trim()
   expect(swapped).not.toBe(dish)
 
