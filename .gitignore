@@ -40,3 +40,6 @@ tools/anim/.work
 *.sqlite3
 /data/
 tools/anim3d/.work
+
+# Python bytecode (tools/anim3d)
+__pycache__/
