@@ -14,7 +14,7 @@ import { profile } from './golden'
 
 type Store = State & Record<string, unknown>
 /** Arguments: literal, or computed from the current state when the sequence is exported. */
-type Args = unknown[] | ((s: Store) => unknown[])
+export type Args = unknown[] | ((s: Store) => unknown[])
 
 interface StepDef {
   now: string

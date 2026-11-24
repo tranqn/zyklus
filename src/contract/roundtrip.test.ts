@@ -133,3 +133,25 @@ describe('contract round trip: social views', () => {
     }
   })
 })
+
+describe('contract round trip: wire formats', () => {
+  it('the examples follow the documented shapes and codes', async () => {
+    const { DATA_KEYS } = await import('../store')
+    const sync = read<Record<string, { request: { headers: Record<string, string> }; response: { status: number; body: Record<string, unknown> } }>>('wire/sync.json')
+    expect(Object.keys(sync.get.response.body.data as object).sort()).toEqual(['stamps', 'state', 'tombstones', 'v'])
+    expect((sync.get.response.body.data as { v: number }).v).toBe(2)
+    for (const k of Object.keys((sync.get.response.body.data as { state: object }).state)) expect(DATA_KEYS as string[]).toContain(k)
+    expect(sync.putFirst.response.status).toBe(200)
+    expect(sync.putConflict.response).toMatchObject({ status: 409, body: { error: 'conflict', rev: 1 } })
+    expect(sync.accountMismatch.response).toMatchObject({ status: 409, body: { error: 'account_mismatch' } })
+    expect(sync.clientOutdated.response).toMatchObject({ status: 426, body: { error: 'client_outdated' } })
+    expect(sync.missingAccountHeader.response).toMatchObject({ status: 400, body: { error: 'account' } })
+    expect(sync.putFirst.request.headers).toMatchObject({ origin: 'https://mci.quocnamtran.com', 'x-zyklus-account': expect.stringMatching(/^1:\d+$/) })
+    const auth = read<{ login: { response: { headers: Record<string, string> } } }>('wire/auth.json')
+    expect(auth.login.response.headers['set-cookie']).toMatch(/^zyk_session=<token>; Max-Age=34560000; Path=\/api; HttpOnly; Secure; SameSite=Lax$/)
+    const backup = read('wire/backup.json')
+    expect(backup).toHaveProperty('syncMeta')
+    expect(backup).not.toHaveProperty('owner')
+    for (const k of ['README.md']) expect(files.get(`wire/${k}`)).toMatch(/X-Zyklus-Account/)
+  })
+})

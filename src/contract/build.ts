@@ -5,6 +5,8 @@ import { i18nFiles } from './i18n'
 import { CONTRACT_VERSION, jsonFile } from './harness'
 import { sequenceFiles } from './sequences'
 import { socialFiles } from './social'
+import { wireFiles } from './wire'
+import { DATA_KEYS } from '../store'
 
 /** One file of the contract: path relative to the contract root, and its text. */
 export type Files = Map<string, string>
@@ -23,6 +25,7 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   const add = (path: string, content: unknown) => files.set(path, typeof content === 'string' ? content : jsonFile(content))
   add('VERSION', CONTRACT_VERSION + '\n')
   add('SOURCE', opts.source + '\n')
+  for (const [path, v] of Object.entries(await wireFiles(DATA_KEYS))) add(path, v)
   for (const [path, v] of Object.entries(contentFiles())) add(path, v)
   for (const [path, v] of Object.entries(i18nFiles())) add(path, v)
   add('bodymap.json', bodymapFile())
