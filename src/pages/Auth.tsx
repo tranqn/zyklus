@@ -11,11 +11,34 @@ import { Input } from '@/components/ui/input'
 
 const message = (e: unknown, context?: string) => apiMessage(e, context)
 
+/**
+ * What was typed survives a look at the privacy policy (the consent text links to it and the policy
+ * replaces this screen): tab, e-mail and consent wait in sessionStorage. Never the password.
+ */
+const DRAFT = 'zyklus-auth-draft'
+function readDraft(): { mode: 'login' | 'register'; email: string; consent: boolean } {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}')
+    return { mode: d.mode === 'register' ? 'register' : 'login', email: typeof d.email === 'string' ? d.email : '', consent: d.consent === true }
+  } catch {
+    return { mode: 'login', email: '', consent: false }
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT)
+  } catch {
+    // storage blocked: nothing was saved
+  }
+}
+
 export function AuthScreen() {
-  const [mode, setMode] = useState<'login' | 'register'>('login')
-  const [email, setEmail] = useState('')
+  const [draft] = useState(readDraft)
+  const [mode, setMode] = useState(draft.mode)
+  const [email, setEmail] = useState(draft.email)
   const [password, setPassword] = useState('')
-  const [consent, setConsent] = useState(false)
+  const [consent, setConsent] = useState(draft.consent)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [forgot, setForgot] = useState(false)
@@ -23,6 +46,13 @@ export function AuthScreen() {
   const [sent, setSent] = useState('')
   const [unverified, setUnverified] = useState(false)
   const { t } = useT()
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT, JSON.stringify({ mode, email, consent }))
+    } catch {
+      // storage blocked: the form just starts empty next time
+    }
+  }, [mode, email, consent])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,6 +65,7 @@ export function AuthScreen() {
         await register(email, password, consent, getLang())
         setSent(email.trim())
       }
+      clearDraft()
     } catch (err) {
       setError(message(err, mode))
       if (err instanceof ApiError && err.code === 'unverified') setUnverified(true)
@@ -146,7 +177,7 @@ export function AuthScreen() {
         </form>
         <div style={{ marginTop: 'auto' }} className="flex flex-col gap-2">
           <p className="text-xs" style={{ textAlign: 'center' }}>
-            <Link to="/impressum">{t('common.imprint')}</Link> · <Link to="/datenschutz">{t('common.privacy')}</Link>
+            <Link to="/impressum" className="link-tap">{t('common.imprint')}</Link> · <Link to="/datenschutz" className="link-tap">{t('common.privacy')}</Link>
           </p>
         </div>
       </div>

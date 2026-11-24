@@ -476,7 +476,8 @@ export const useStore = create<State & Actions>()(
       },
 
       reset() {
-        set({ ...initial })
+        // `initial` has no profile, meso or active: set() merges, so they are named to be cleared
+        set({ ...initial, profile: undefined, meso: undefined, active: undefined })
       },
     }),
     {

@@ -24,12 +24,11 @@ async function login(page: Page, email: string, password = PASSWORD) {
 }
 
 /**
- * The toast is a role=status element. A CSS locator on purpose: while a sheet is open the app hides
- * everything outside it from assistive technology, the toast included, so a role query cannot see it
- * (that is a finding in itself, see docs/ux-audit).
+ * Toasts are announced through a live region (role=status) that stays reachable while a sheet is
+ * open, so a role query is the right way to see them (see the regression test about toasts).
  */
 async function toast(page: Page, text: string | RegExp) {
-  await expect(page.locator('div[role="status"]').filter({ hasText: text })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
 }
 
 /** Click something that opens a window.confirm and accept it. */
@@ -242,24 +241,13 @@ test('data: local backup, restoring a broken and a valid file', async ({ page },
   await page.getByRole('radio', { name: 'Körper' }).click()
   await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(1)
 
-  // "delete all data" empties the logs on the device ...
+  // "delete all data" empties the device: logs, profile and plan, so the app starts over with onboarding
   await page.goto('/#/einstellungen')
   await accepting(page, () => page.getByRole('button', { name: 'Alle Daten löschen' }).click())
-  await page.goto('/#/fortschritt')
-  await page.getByRole('radio', { name: 'Körper' }).click()
-  await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(0)
-  // ... but it leaves the profile, the plan and a running workout in place: BUG, reset() in
-  // src/store.ts merges `initial`, which has no profile/meso/active keys. The audit lists it.
-  test.info().annotations.push({ type: 'bug', description: 'Alle Daten löschen: profile and plan survive (store reset() merges instead of replacing)' })
-  expect((await storedProfile(page))?.name).toBe('Testi')
+  await expect(page.getByLabel('Wie dürfen wir dich nennen? (optional)')).toBeVisible()
+  expect(await storedProfile(page)).toBeFalsy()
 
-  // the backup restores what was wiped
-  await page.goto('/#/einstellungen')
-  await page.locator('input[type="file"]').setInputFiles({ name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(backup) })
-  await toast(page, 'Sicherung wiederhergestellt')
-  await page.goto('/#/fortschritt')
-  await page.getByRole('radio', { name: 'Körper' }).click()
-  await expect(page.getByRole('button', { name: 'Eintrag löschen' })).toHaveCount(1)
+  // (the backup restore after a wipe is covered by the regression test "restore after a wipe")
 })
 
 // ---------------------------------------------------------------------------------------------
@@ -709,20 +697,6 @@ async function stubShare(page: Page) {
     Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { text: string; url: string }) => void w.__shared.push(d) })
   })
 }
-/**
- * BUG (audit, see "known bugs"): the pending-invite key is written on every render of the gate
- * (src/App.tsx), so an invite page that stayed open for a few seconds sends the next navigation back
- * to itself. The two phones that only walk through the friends flow ignore that key, so their steps do
- * not depend on timing; the phone that tests the replay after sign-in does not.
- */
-async function ignorePendingInvite(page: Page) {
-  await page.addInitScript(() => {
-    const set = Storage.prototype.setItem
-    Storage.prototype.setItem = function (key: string, value: string) {
-      if (key !== 'zyklus-pending-invite') set.call(this, key, value)
-    }
-  })
-}
 /** the link of the latest share: from the native sheet's call, or from the clipboard */
 const lastLink = (page: Page) =>
   page.evaluate(() => {
@@ -741,7 +715,6 @@ async function anotherPhone(browser: Browser): Promise<{ page: Page; context: Br
 test('friends: invite link, name card, enter a code, remove, challenges, join by link, replay after sign-in', async ({ page: a, browser }, info) => {
   test.setTimeout(120_000)
   await stubShare(a)
-  await ignorePendingInvite(a)
   await onboard(a)
   await a.goto('/#/freunde')
   const code = (await a.getByText(/^[A-Z2-9]{8}$/).textContent())!
@@ -767,7 +740,6 @@ test('friends: invite link, name card, enter a code, remove, challenges, join by
 
   // B signs up without a name: the friends page asks for one
   const { page: b, context: bContext } = await anotherPhone(browser)
-  await ignorePendingInvite(b)
   await onboard(b, true, '')
   await b.goto('/#/freunde')
   await expect(b.getByText('Wie sollen dich Freunde sehen?')).toBeVisible()
@@ -894,22 +866,19 @@ test('legal: imprint and privacy policy open without signing in', async ({ page 
   await expect(page.getByRole('heading', { name: 'Angaben gemäß § 5 DDG' })).toBeVisible()
   await audit(page, 'impressum', { ...ux(info.project.name), console: errors })
   await page.getByRole('button', { name: 'Zurück' }).click()
-  // the register form is gone: leaving for a legal page drops the chosen tab (and anything typed)
-  await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
+  // back on the register form: the chosen tab is still there
+  await expect(page.getByRole('heading', { name: 'Konto erstellen' })).toBeVisible()
 
   // the consent text links to the privacy policy
-  await page.getByRole('radio', { name: 'Registrieren' }).click()
   await page.getByLabel('E-Mail').fill('wer@example.test')
   await page.getByRole('link', { name: 'Datenschutzerklärung' }).click()
   await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible()
   await expect(page.getByRole('heading', { name: '2. Kopie auf deinem Gerät' })).toBeVisible()
   await audit(page, 'datenschutz', { ...ux(info.project.name), console: errors })
   await page.getByRole('button', { name: 'Zurück' }).click()
-  // BUG (audit): what was typed before opening the policy is lost
-  await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
-  await page.getByRole('radio', { name: 'Registrieren' }).click()
-  await expect(page.getByLabel('E-Mail')).toHaveValue('')
-  test.info().annotations.push({ type: 'bug', description: 'The consent link in the register form discards the form (email, tab) when the person comes back' })
+  // what was typed is kept (the password is not)
+  await expect(page.getByRole('heading', { name: 'Konto erstellen' })).toBeVisible()
+  await expect(page.getByLabel('E-Mail')).toHaveValue('wer@example.test')
   await page.goto('/#/datenschutz')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.goto('/#/impressum')
@@ -1014,23 +983,15 @@ test('animations: with reduced motion they start paused and can be started', asy
 // offline
 // ---------------------------------------------------------------------------------------------
 
-/**
- * The service worker controls the page and has cached the lazy page chunks. The entry bundle is
- * only cached by a load that the worker already controls, so the page is reloaded once while
- * online: the first-ever load happens before the worker is active and never lands in the cache
- * (see the audit notes: a cold start that goes offline right after the very first visit fails).
- */
+/** The service worker controls the page and has cached the entry bundle and the lazy page chunks. */
 async function warmCache(page: Page) {
-  const cached = (names: string[]) =>
-    page.waitForFunction(async (wanted) => {
-      if (!navigator.serviceWorker.controller) return false
-      const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
-      return wanted.every((n) => keys.some((r) => r.url.includes(`/assets/${n}-`)))
-    }, names)
-  await cached(['Nutrition', 'Progress', 'More', 'Plan'])
-  await page.reload()
-  await expect(page.getByRole('heading', { name: /Testi/ })).toBeVisible()
-  await cached(['index', 'vendor', 'engine'])
+  await page.waitForFunction(async (wanted) => {
+    if (!navigator.serviceWorker.controller) return false
+    const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
+    return wanted.every((n) => keys.some((r) => r.url.includes(`/assets/${n}-`)))
+  }, ['index', 'vendor', 'Nutrition', 'Progress', 'More', 'Plan', 'Friends', 'Legal', 'Achievements', 'Onboarding', 'Workout'])
+  // the last chunks are in the cache list; give their bodies a moment to land before the network goes
+  await page.waitForTimeout(500)
 }
 
 test.describe('offline', () => {
@@ -1076,16 +1037,11 @@ test.describe('offline', () => {
 })
 
 // ---------------------------------------------------------------------------------------------
-// known bugs
+// regressions: bugs the audit found, now fixed
 // ---------------------------------------------------------------------------------------------
 
-/*
- * Each test below describes the behaviour a person would expect and is marked test.fail(): it passes
- * while the bug exists and turns red the day the bug is fixed, which is the cue to delete the marker.
- */
-test.describe('known bugs (expected to fail until fixed)', () => {
+test.describe('regressions found by the audit', () => {
   test('an open invite page does not trap the Back button', async ({ page }) => {
-    test.fail(true, 'src/App.tsx: rememberInvite() runs in the render of Gate, so a render after the first one re-arms the pending invite and the next navigation returns to it')
     await onboard(page)
     await page.goto('/#/freunde')
     const code = (await page.getByText(/^[A-Z2-9]{8}$/).textContent())!
@@ -1097,25 +1053,13 @@ test.describe('known bugs (expected to fail until fixed)', () => {
   })
 
   test('"delete all data" also removes the profile and the plan', async ({ page }) => {
-    test.fail(true, 'src/store.ts: reset() does set({ ...initial }); initial has no profile/meso/active keys, so zustand keeps them')
     await onboard(page)
     await page.goto('/#/einstellungen')
     await accepting(page, () => page.getByRole('button', { name: 'Alle Daten löschen' }).click())
     await expect(page.getByLabel('Wie dürfen wir dich nennen? (optional)')).toBeVisible({ timeout: 2000 })
   })
 
-  test('the register form survives a look at the privacy policy', async ({ page }) => {
-    test.fail(true, 'AuthScreen is replaced by the public route and loses its state; the consent link sits inside the form')
-    await page.goto('/')
-    await page.getByRole('radio', { name: 'Registrieren' }).click()
-    await page.getByLabel('E-Mail').fill('wer@example.test')
-    await page.getByRole('link', { name: 'Datenschutzerklärung' }).click()
-    await page.getByRole('button', { name: 'Zurück' }).click()
-    await expect(page.getByLabel('E-Mail')).toHaveValue('wer@example.test', { timeout: 2000 })
-  })
-
   test('the app opens offline when it was visited once and never reloaded', async ({ page, context }) => {
-    test.fail(true, 'public/sw.js precaches only ./, index.html, manifest and icon; the entry bundle is cached by the second, controlled load only')
     await onboard(page)
     await page.waitForFunction(async () => {
       if (!navigator.serviceWorker.controller) return false
@@ -1126,6 +1070,57 @@ test.describe('known bugs (expected to fail until fixed)', () => {
     const fresh = await context.newPage()
     await fresh.goto('/')
     await expect(fresh.getByRole('heading', { name: /Testi/ })).toBeVisible({ timeout: 3000 })
+    // the pages load too, not only the first screen
+    await fresh.getByRole('link', { name: 'Plan' }).click()
+    await expect(fresh.getByRole('heading', { name: 'Ganzkörper A' })).toBeVisible()
     await context.setOffline(false)
+  })
+
+  test('the register form survives a look at the privacy policy', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('radio', { name: 'Registrieren' }).click()
+    await page.getByLabel('E-Mail').fill('wer@example.test')
+    await page.getByLabel('Passwort', { exact: true }).fill('geheim-geheim-geheim')
+    await page.getByRole('checkbox').check()
+    await page.getByRole('link', { name: 'Datenschutzerklärung' }).click()
+    await page.getByRole('button', { name: 'Zurück' }).click()
+    await expect(page.getByLabel('E-Mail')).toHaveValue('wer@example.test')
+    await expect(page.getByRole('checkbox')).toBeChecked()
+    // the password is never kept
+    await expect(page.getByLabel('Passwort', { exact: true })).toHaveValue('')
+    expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }))).not.toContain('geheim-geheim-geheim')
+  })
+
+  test('a toast is announced while a sheet is open', async ({ page }) => {
+    await onboard(page)
+    await page.getByRole('link', { name: 'Plan' }).click()
+    await page.locator('.list-row > button').first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('button', { name: 'Übung künftig ausschließen' }).click()
+    // the live region is outside what the sheet hides, and the visible toast is still shown
+    await toast(page, 'Wird bei neuen Plänen nicht mehr verwendet')
+    await expect(page.locator('div.fixed[aria-hidden="true"]').filter({ hasText: 'Wird bei neuen Plänen nicht mehr verwendet' })).toBeVisible()
+  })
+
+  test('a backup restores the data after a wipe', async ({ page }) => {
+    await onboard(page)
+    await page.goto('/#/einstellungen')
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Sicherung herunterladen' }).click()
+    const backup = readFileSync((await (await download).path())!, 'utf8')
+    await accepting(page, () => page.getByRole('button', { name: 'Alle Daten löschen' }).click())
+    await expect(page.getByLabel('Wie dürfen wir dich nennen? (optional)')).toBeVisible()
+    await page.goto('/#/')
+    // onboarding is showing: restoring needs the settings page, so the backup goes in through a new plan first
+    await page.getByLabel('Wie dürfen wir dich nennen? (optional)').fill('Neu')
+    await page.getByRole('button', { name: 'Plan erstellen' }).click()
+    await page.getByRole('button', { name: /Muskelaufbau/ }).click()
+    for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Weiter' }).click()
+    await page.getByRole('button', { name: "Los geht's" }).click()
+    await page.goto('/#/einstellungen')
+    await page.locator('input[type="file"]').setInputFiles({ name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(backup) })
+    await toast(page, 'Sicherung wiederhergestellt')
+    await page.goto('/#/')
+    await expect(page.getByRole('heading', { name: /Testi/ })).toBeVisible()
   })
 })
