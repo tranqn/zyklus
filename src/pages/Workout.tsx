@@ -415,11 +415,11 @@ function SwapSheet({ exKey, onClose }: { exKey: string | null; onClose: () => vo
     <Sheet open={!!se} onClose={onClose} title={tr('workout.swapTitle')}>
       <div className="flex flex-col gap-4">
         <p className="text-muted-foreground text-[0.85rem]">{tr('workout.swapIntro')}</p>
-        <label className="flex items-center gap-2" style={{ gap: 10 }}>
+        <label className="flex min-h-11 items-center gap-2" style={{ gap: 10 }}>
           <input type="checkbox" checked={permanent} onChange={(e) => setPermanent(e.target.checked)} style={{ width: 20, height: 20 }} />
           <span>{tr('workout.swapPermanent')}</span>
         </label>
-        <label className="flex items-center gap-2" style={{ gap: 10 }}>
+        <label className="flex min-h-11 items-center gap-2" style={{ gap: 10 }}>
           <input type="checkbox" checked={anyEquipment} onChange={(e) => setAnyEquipment(e.target.checked)} style={{ width: 20, height: 20 }} />
           <span>{tr('workout.swapAnyEquipment')}</span>
         </label>

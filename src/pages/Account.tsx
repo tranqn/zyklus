@@ -82,7 +82,7 @@ export function AccountPage() {
         </>
       )}
       <p className="text-xs" style={{ textAlign: 'center' }}>
-        <Link to="/impressum">{t('common.imprint')}</Link> · <Link to="/datenschutz">{t('common.privacy')}</Link>
+        <Link to="/impressum" className="link-tap">{t('common.imprint')}</Link> · <Link to="/datenschutz" className="link-tap">{t('common.privacy')}</Link>
       </p>
       {pwOpen && <ChangePassword onClose={() => setPwOpen(false)} />}
       {delOpen && <DeleteAccount onClose={() => setDelOpen(false)} />}

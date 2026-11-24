@@ -31,6 +31,24 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+/* the tappable part inside a row (name and meta of a plan slot, a recipe, ...) is a button of its own */
+.list-row > button,
+.list-row > a,
+.list-row > label {
+  min-height: 44px;
+}
+/* buttons that share a row (min-w-0 flex-1) wrap their label to a second line instead of clipping it */
+button[data-slot='button'].min-w-0 {
+  white-space: normal;
+  line-height: 1.15;
+}
+/* a link on its own line (not inside a sentence): 44 px to hit, the text keeps its size */
+@utility link-tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+}
 @utility empty-state {
   padding: 32px 16px;
   text-align: center;

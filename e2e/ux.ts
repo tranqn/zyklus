@@ -157,10 +157,11 @@ function measure(scope: string) {
   for (const el of interactive) {
     // a native checkbox inside a label is operated through the label
     const box = (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio') && el.closest('label')) || el
-    // a link inside a sentence is exempt (WCAG 2.5.8)
-    if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.closest('p, li')) continue
-    const r = box.getBoundingClientRect()
-    if (r.width < 43.5 || r.height < 43.5) push('smallTarget', el, `${Math.round(r.width)}x${Math.round(r.height)}`)
+    // a link inside a sentence is exempt (WCAG 2.5.8): inline, and its parent has other text around it
+    if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && (el.parentElement?.textContent ?? '').trim() !== (el.textContent ?? '').trim()) continue
+    // layout size: the box without a transform (a pressed control is scaled to 97 % for a moment)
+    const size = box instanceof HTMLElement ? { w: box.offsetWidth, h: box.offsetHeight } : { w: box.getBoundingClientRect().width, h: box.getBoundingClientRect().height }
+    if (size.w < 43.5 || size.h < 43.5) push('smallTarget', el, `${Math.round(size.w)}x${Math.round(size.h)}`)
   }
 
   // ---- text that does not fit its box

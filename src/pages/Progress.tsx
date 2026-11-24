@@ -163,7 +163,7 @@ function MuscleCard() {
           const v = sets[m] ?? 0
           const r = recovery[m]
           return (
-            <button key={m} className="list-row" style={{ minHeight: 40, padding: '6px 0' }} onClick={() => setPicked(m)} aria-label={label(m)}>
+            <button key={m} className="list-row" style={{ minHeight: 44, padding: '6px 0' }} onClick={() => setPicked(m)} aria-label={label(m)}>
               <span className="text-[0.85rem]" style={{ width: 92, fontWeight: 600, overflowWrap: 'anywhere' }}>
                 {name(m)}
               </span>

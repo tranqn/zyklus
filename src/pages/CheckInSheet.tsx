@@ -27,11 +27,12 @@ export function CheckInSheet({ open, muscles, onClose, onDone }: { open: boolean
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{t('today.checkin.sore')}</span>
           <Card className="p-3 flex flex-col divide-y divide-border">
             {muscles.map((m) => (
-              <div key={m} className="flex items-center justify-between gap-2" style={{ padding: '8px 0' }}>
+              <div key={m} className="flex flex-col gap-2" style={{ padding: '10px 0' }}>
                 <span style={{ fontWeight: 600 }}>{tk(`labels.muscle.${m}`)}</span>
-                <div className="flex items-center gap-2" style={{ gap: 4 }} role="group" aria-label={t('today.checkin.soreFor', { muscle: tk(`labels.muscle.${m}`) })}>
+                {/* the options share the row equally and wrap their label: nothing scrolls sideways at 320 px */}
+                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${sore.length}, minmax(0, 1fr))` }} role="group" aria-label={t('today.checkin.soreFor', { muscle: tk(`labels.muscle.${m}`) })}>
                   {sore.map((l, i) => (
-                    <Button variant="chip" key={l} style={{ minHeight: 34, padding: '0 10px', fontSize: '0.8rem' }} aria-pressed={(soreness[m] ?? 0) === i} onClick={() => setSoreness((s) => ({ ...s, [m]: i }))}>
+                    <Button variant="chip" key={l} className="min-w-0 whitespace-normal px-1 text-center leading-tight text-balance" style={{ fontSize: '0.8rem' }} aria-pressed={(soreness[m] ?? 0) === i} onClick={() => setSoreness((s) => ({ ...s, [m]: i }))}>
                       {l}
                     </Button>
                   ))}
