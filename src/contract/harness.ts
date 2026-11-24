@@ -28,6 +28,16 @@ export function installDeterminism() {
   vi.stubGlobal('crypto', { randomUUID: nextUid, getRandomValues: real.getRandomValues.bind(real), subtle: real.subtle })
 }
 
+/** Set the clock without restarting the uid sequence (steps of one sequence). */
+export function setClock(now: string) {
+  vi.setSystemTime(new Date(now))
+}
+
+/** Restart the uid sequence. */
+export function resetUids() {
+  counter = 0
+}
+
 /** Run `fn` at `now` (default CLOCK) with the uid sequence started afresh. */
 export function pinned<T>(fn: () => T, now: string = CLOCK): T {
   vi.setSystemTime(new Date(now))

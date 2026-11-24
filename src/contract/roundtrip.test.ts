@@ -91,3 +91,20 @@ describe('contract round trip: i18n and body map', () => {
     expect(map.regions.filter((r) => r.view === 'back').map((r) => r.id)).toEqual(Object.keys(BACK))
   })
 })
+
+describe('contract round trip: golden files', () => {
+  it('every case re-computes to its output with the TypeScript code', async () => {
+    const { run } = await import('./golden')
+    const golden = [...files.keys()].filter((p) => p.startsWith('golden/'))
+    expect(golden.length).toBeGreaterThanOrEqual(7)
+    let n = 0
+    for (const path of golden) {
+      const file = read<{ cases: { fn: string; name: string; now?: string; input: unknown; output: unknown }[] }>(path)
+      for (const c of file.cases) {
+        expect(run(c), `${path}: ${c.fn} ${c.name}`).toEqual(c.output)
+        n++
+      }
+    }
+    expect(n).toBeGreaterThan(300)
+  })
+})

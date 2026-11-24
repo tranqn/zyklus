@@ -1,5 +1,6 @@
 import { bodymapFile } from './bodymap'
 import { contentFiles } from './content'
+import { goldenFiles } from './golden'
 import { i18nFiles } from './i18n'
 import { CONTRACT_VERSION, jsonFile } from './harness'
 
@@ -23,5 +24,6 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   for (const [path, v] of Object.entries(contentFiles())) add(path, v)
   for (const [path, v] of Object.entries(i18nFiles())) add(path, v)
   add('bodymap.json', bodymapFile())
+  for (const [path, v] of Object.entries(goldenFiles())) add(path, v)
   return files
 }
