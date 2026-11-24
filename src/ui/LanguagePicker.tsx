@@ -17,6 +17,6 @@ export function LanguagePicker({ compact }: { compact?: boolean }) {
     setAccountLocale(l)
   }
   return (
-    <Segmented value={lang} label={t('common.language')} onChange={choose} options={LANGS.map((l) => ({ value: l, label: compact ? l.toUpperCase() : LANG_NAME[l] }))} />
+    <Segmented value={lang} label={t('common.language')} testId="language" onChange={choose} options={LANGS.map((l) => ({ value: l, label: compact ? l.toUpperCase() : LANG_NAME[l] }))} />
   )
 }

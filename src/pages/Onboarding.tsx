@@ -91,10 +91,10 @@ export default function Onboarding() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-[560px]">
-      <div className="page" style={{ minHeight: '100dvh', paddingBottom: 'calc(24px + var(--safe-b))' }}>
+      <div className="page" style={{ minHeight: '100dvh', paddingBottom: 'calc(24px + var(--safe-b))' }} data-testid={`onboarding.step.${current}`}>
         {step > 0 && (
           <div className="flex items-center gap-2" style={{ gap: 12 }}>
-            <Button variant="secondary" size="icon" onClick={back} aria-label={t('onboarding.back')}>
+            <Button variant="secondary" size="icon" onClick={back} aria-label={t('onboarding.back')} data-testid="onboarding.back">
               <Icon name="back" />
             </Button>
             <div className="bar min-w-0 flex-1" aria-label={t('onboarding.progress', { step, total: steps.length - 1 })}>
@@ -111,7 +111,7 @@ export default function Onboarding() {
             <LanguagePicker />
             <div className="flex flex-col gap-1.5">
               <label htmlFor="name">{t('onboarding.nameLabel')}</label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('onboarding.namePlaceholder')} autoComplete="given-name" />
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('onboarding.namePlaceholder')} autoComplete="given-name" data-testid="onboarding.name" />
             </div>
           </div>
         )}
@@ -119,7 +119,7 @@ export default function Onboarding() {
         {current === 'ziel' && (
           <Step title={t('onboarding.qGoal')}>
             {GOALS.map((g) => (
-              <Button variant="option" key={g.v} aria-pressed={goal === g.v} onClick={() => setGoal(g.v)}>
+              <Button variant="option" key={g.v} aria-pressed={goal === g.v} onClick={() => setGoal(g.v)} data-testid={`onboarding.goal.${g.v}`}>
                 <span className="emoji" aria-hidden="true">
                   {g.e}
                 </span>
@@ -135,7 +135,7 @@ export default function Onboarding() {
         {current === 'level' && (
           <Step title={t('onboarding.qLevel')}>
             {LEVELS.map((l) => (
-              <Button variant="option" key={l} aria-pressed={level === l} onClick={() => setLevel(l)}>
+              <Button variant="option" key={l} aria-pressed={level === l} onClick={() => setLevel(l)} data-testid={`onboarding.level.${l}`}>
                 <span className="flex flex-col gap-2" style={{ gap: 2 }}>
                   <strong>{tk(`onboarding.level.${l}.t`)}</strong>
                   <span className="text-muted-foreground text-[0.85rem]">{tk(`onboarding.level.${l}.d`)}</span>
@@ -151,6 +151,7 @@ export default function Onboarding() {
               value={location}
               onChange={setLocation}
               label={t('onboarding.place')}
+              testId="onboarding.place"
               options={[
                 { value: 'studio', label: t('onboarding.gym') },
                 { value: 'zuhause', label: t('onboarding.home') },
@@ -177,7 +178,7 @@ export default function Onboarding() {
           <Step title={t('onboarding.qDays')}>
             <div className="grid grid-cols-3 gap-2" style={{ gridTemplateColumns: 'repeat(5, 1fr)' }}>
               {[2, 3, 4, 5, 6].map((n) => (
-                <Button variant="chip" key={n} style={{ justifyContent: 'center', minHeight: 56, fontSize: '1.2rem' }} aria-pressed={days === n} onClick={() => setDayCount(n)}>
+                <Button variant="chip" key={n} style={{ justifyContent: 'center', minHeight: 56, fontSize: '1.2rem' }} aria-pressed={days === n} onClick={() => setDayCount(n)} data-testid={`onboarding.days.${n}`}>
                   {n}
                 </Button>
               ))}
@@ -187,7 +188,7 @@ export default function Onboarding() {
             </p>
             <div className="week-strip">
               {weekdaysShort(lang).map((d, i) => (
-                <Button variant="chip" key={d} style={{ justifyContent: 'center', padding: 0 }} aria-pressed={weekdays.includes(i)} onClick={() => toggleWeekday(i)}>
+                <Button variant="chip" key={d} style={{ justifyContent: 'center', padding: 0 }} aria-pressed={weekdays.includes(i)} onClick={() => toggleWeekday(i)} data-testid={`onboarding.weekday.${i}`}>
                   {d}
                 </Button>
               ))}
@@ -199,7 +200,7 @@ export default function Onboarding() {
         {current === 'dauer' && (
           <Step title={t('onboarding.qDuration')}>
             {[30, 45, 60, 75, 90].map((m) => (
-              <Button variant="option" key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>
+              <Button variant="option" key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)} data-testid={`onboarding.duration.${m}`}>
                 <strong className="tabular-nums" style={{ width: 70 }}>
                   {m} {t('common.min')}
                 </strong>
@@ -215,6 +216,7 @@ export default function Onboarding() {
               value={sex}
               onChange={setSex}
               label={t('onboarding.sex')}
+              testId="onboarding.sex"
               options={[
                 { value: 'm', label: t('onboarding.male') },
                 { value: 'w', label: t('onboarding.female') },
@@ -223,15 +225,15 @@ export default function Onboarding() {
             <Card className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <span className="text-[0.85rem] font-semibold text-muted-foreground">{t('onboarding.age')}</span>
-                <Stepper label={t('onboarding.age')} value={age} onChange={setAge} min={14} max={90} suffix={t('onboarding.years')} />
+                <Stepper label={t('onboarding.age')} value={age} onChange={setAge} min={14} max={90} suffix={t('onboarding.years')} testId="onboarding.age" />
               </div>
               <div className="flex flex-col gap-2">
                 <span className="text-[0.85rem] font-semibold text-muted-foreground">{t('onboarding.height')}</span>
-                <Stepper label={t('onboarding.height')} value={height} onChange={setHeight} min={130} max={220} suffix="cm" />
+                <Stepper label={t('onboarding.height')} value={height} onChange={setHeight} min={130} max={220} suffix="cm" testId="onboarding.height" />
               </div>
               <div className="flex flex-col gap-2">
                 <span className="text-[0.85rem] font-semibold text-muted-foreground">{t('onboarding.weight')}</span>
-                <Stepper label={t('onboarding.weight')} value={weight} onChange={setWeight} step={0.5} min={35} max={250} suffix="kg" />
+                <Stepper label={t('onboarding.weight')} value={weight} onChange={setWeight} step={0.5} min={35} max={250} suffix="kg" testId="onboarding.weight" />
               </div>
             </Card>
           </Step>
@@ -240,7 +242,7 @@ export default function Onboarding() {
         {current === 'alltag' && (
           <Step title={t('onboarding.qActivity')}>
             {ACTIVITY.map((a) => (
-              <Button variant="option" key={a.v} aria-pressed={activity === a.v} onClick={() => setActivity(a.v)}>
+              <Button variant="option" key={a.v} aria-pressed={activity === a.v} onClick={() => setActivity(a.v)} data-testid={`onboarding.activity.${a.k}`}>
                 <span className="flex flex-col gap-2" style={{ gap: 2 }}>
                   <strong>{tk(`onboarding.activity.${a.k}.t`)}</strong>
                   <span className="text-muted-foreground text-[0.85rem]">{tk(`onboarding.activity.${a.k}.d`)}</span>
@@ -284,11 +286,11 @@ export default function Onboarding() {
 
         <div style={{ marginTop: 'auto', paddingTop: 8 }}>
           {current === 'fertig' ? (
-            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => complete({ ...profile, createdAt: new Date(nowMs()).toISOString() })}>
+            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => complete({ ...profile, createdAt: new Date(nowMs()).toISOString() })} data-testid="onboarding.finish">
               {t('onboarding.go')}
             </Button>
           ) : (
-            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={next} disabled={current === 'tage' && weekdays.length !== days}>
+            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={next} disabled={current === 'tage' && weekdays.length !== days} data-testid="onboarding.next">
               {step === 0 ? t('onboarding.create') : t('onboarding.next')}
             </Button>
           )}

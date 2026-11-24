@@ -102,6 +102,7 @@ export function AuthScreen() {
               variant="secondary"
               className="w-full whitespace-normal text-center leading-tight py-2.5"
               onClick={() => (setSent(''), setMode('login'), setPassword(''))}
+              data-testid="auth.check.back"
             >
               {t('account.backToLogin')}
             </Button>
@@ -124,6 +125,7 @@ export function AuthScreen() {
           value={mode}
           onChange={(m) => (setMode(m), setError(''))}
           label={t('account.modeLabel')}
+          testId="auth.mode"
           options={[
             { value: 'login', label: t('account.login') },
             { value: 'register', label: t('account.register') },
@@ -132,12 +134,13 @@ export function AuthScreen() {
         <form className="flex flex-col gap-4" onSubmit={submit}>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email">{t('account.email')}</label>
-            <Input id="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} data-testid="auth.email" />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="password">{t('account.password')}</label>
             <Input
               id="password"
+              data-testid="auth.password"
              
               type="password"
               required
@@ -150,7 +153,7 @@ export function AuthScreen() {
           </div>
           {mode === 'register' && (
             <label className="flex items-center gap-2" style={{ alignItems: 'flex-start', gap: 10 }}>
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2, flex: 'none', accentColor: 'var(--accent)' }} required />
+              <input type="checkbox" data-testid="auth.consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2, flex: 'none', accentColor: 'var(--accent)' }} required />
               <span className="text-[0.85rem]">
                 {t('account.consent')} <Link to="/datenschutz">{t('account.consentLink')}</Link>.
               </span>
@@ -162,15 +165,15 @@ export function AuthScreen() {
             </p>
           )}
           {unverified && (
-            <Button variant="secondary" type="button" className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={busy} onClick={resend}>
+            <Button variant="secondary" type="button" className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={busy} onClick={resend} data-testid="auth.resend">
               {t('account.page.resend')}
             </Button>
           )}
-          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" type="submit" disabled={busy || (mode === 'register' && !consent)}>
+          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" type="submit" disabled={busy || (mode === 'register' && !consent)} data-testid="auth.submit">
             {busy ? t('common.oneMoment') : mode === 'login' ? t('account.login') : t('account.createAccount')}
           </Button>
           {mode === 'login' && (
-            <Button variant="ghost" type="button" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setForgot(true)}>
+            <Button variant="ghost" type="button" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setForgot(true)} data-testid="auth.forgot">
               {t('account.forgot')}
             </Button>
           )}
@@ -191,12 +194,12 @@ function ForgotSheet({ initialEmail, onClose }: { initialEmail: string; onClose:
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
   return (
-    <Sheet open onClose={onClose} title={tr('account.resetTitle')}>
+    <Sheet open onClose={onClose} title={tr('account.resetTitle')} testId="auth.forgot.sheet">
       {sent ? (
         <div className="flex flex-col gap-4">
           <p>{tr('account.resetSent')}</p>
           <p className="text-[0.85rem] text-muted-foreground">{tr('account.spamHint')}</p>
-          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={onClose}>
+          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={onClose} data-testid="auth.forgot.done">
             {tr('common.okay')}
           </Button>
         </div>
@@ -215,10 +218,10 @@ function ForgotSheet({ initialEmail, onClose }: { initialEmail: string; onClose:
         >
           <div className="flex flex-col gap-1.5">
             <label htmlFor="forgot-email">{tr('account.email')}</label>
-            <Input id="forgot-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="forgot-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="auth.forgot.email" />
           </div>
           {error && <p className="text-[0.85rem]" style={{ color: 'var(--bad)' }}>{error}</p>}
-          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" type="submit">
+          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" type="submit" data-testid="auth.forgot.submit">
             {tr('account.sendLink')}
           </Button>
         </form>
@@ -260,7 +263,7 @@ export function VerifyPage() {
             </div>
             <h1>{tr('account.verified')}</h1>
             <p className="text-muted-foreground">{tr('account.verifiedText')}</p>
-            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => nav('/', { replace: true })}>
+            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => nav('/', { replace: true })} data-testid="auth.verify.continue">
               {tr('account.toApp')}
             </Button>
           </div>
@@ -269,7 +272,7 @@ export function VerifyPage() {
           <div className="flex flex-col gap-4">
             <h1>{tr('account.failed')}</h1>
             <p className="text-muted-foreground">{error}</p>
-            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => nav('/konto', { replace: true })}>
+            <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => nav('/konto', { replace: true })} data-testid="auth.verify.account">
               {tr('account.toAccount')}
             </Button>
           </div>
@@ -315,14 +318,14 @@ export function ResetPage() {
         >
           <div className="flex flex-col gap-1.5">
             <label htmlFor="pw1">{tr('account.newPasswordLabel')}</label>
-            <Input id="pw1" type="password" autoComplete="new-password" minLength={10} required value={pw} onChange={(e) => setPw(e.target.value)} />
+            <Input id="pw1" type="password" autoComplete="new-password" minLength={10} required value={pw} onChange={(e) => setPw(e.target.value)} data-testid="auth.reset.password" />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="pw2">{tr('account.repeat')}</label>
-            <Input id="pw2" type="password" autoComplete="new-password" required value={pw2} onChange={(e) => setPw2(e.target.value)} />
+            <Input id="pw2" type="password" autoComplete="new-password" required value={pw2} onChange={(e) => setPw2(e.target.value)} data-testid="auth.reset.repeat" />
           </div>
           {error && <p className="text-[0.85rem]" style={{ color: 'var(--bad)' }}>{error}</p>}
-          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" type="submit" disabled={busy || !token}>
+          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" type="submit" disabled={busy || !token} data-testid="auth.reset.submit">
             {tr('account.savePassword')}
           </Button>
           {!token && <p className="text-[0.85rem]" style={{ color: 'var(--bad)' }}>{tr('account.incompleteLink')}</p>}

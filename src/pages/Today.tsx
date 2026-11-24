@@ -147,7 +147,7 @@ export default function Today() {
             {day.slots.length > 4 && <span className="text-muted-foreground text-[0.85rem]">{t('today.more', { n: day.slots.length - 4 })}</span>}
           </div>
           {!isTrainingDay && <p className="text-[0.85rem] text-muted-foreground">{t('today.restDay')}</p>}
-          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setCheckIn(true)} disabled={s.settings.mode !== 'normal'}>
+          <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setCheckIn(true)} disabled={s.settings.mode !== 'normal'} data-testid="today.start">
             <Icon name="play" size={18} /> {t('today.start')}
           </Button>
         </Card>

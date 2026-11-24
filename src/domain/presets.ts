@@ -8,15 +8,15 @@ import { uid } from './util'
  * and 3 Meals You Need to Build an Anime Physique". The video names the exercises only; days, sets
  * and pairing are ours. Each exercise is a ladder: the target first, then easier regressions.
  */
-type Move = 'pull' | 'dips' | 'row' | 'pike' | 'decline' | 'pistol' | 'hinge' | 'flag'
+export type Move = 'pull' | 'dips' | 'row' | 'pike' | 'decline' | 'pistol' | 'hinge' | 'flag'
 
-interface PresetSlot {
+export interface PresetSlot {
   prefer: string[]
   /** used when no exercise of the ladder fits the equipment */
   fallbackSlot: Slot
 }
 
-const LADDER: Record<Move, PresetSlot> = {
+export const LADDER: Record<Move, PresetSlot> = {
   pull: { prefer: ['klimmzuege', 'klimmzug-negativ'], fallbackSlot: 'ruecken_vertikal' },
   dips: { prefer: ['dips-brust', 'bankdips'], fallbackSlot: 'brust_compound' },
   row: { prefer: ['rudern-kammgriff', 'umgekehrtes-rudern'], fallbackSlot: 'ruecken_horizontal' },
@@ -28,7 +28,7 @@ const LADDER: Record<Move, PresetSlot> = {
 }
 
 /** Rep ranges where the generic bodyweight range does not fit (pistols per leg). */
-const REPS: Record<string, [number, number]> = {
+export const REPS: Record<string, [number, number]> = {
   'pistol-squat': [5, 10],
   'pistol-box': [6, 12],
   'hueftbeuge-fixiert': [8, 12],
@@ -42,7 +42,7 @@ const P2: [Move, Move] = ['row', 'pike']
 const P3: [Move, Move] = ['decline', 'pistol']
 const P4: [Move, Move] = ['hinge', 'flag']
 
-interface PresetDay {
+export interface PresetDay {
   key: string
   name: string
   focus: string

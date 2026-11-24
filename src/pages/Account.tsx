@@ -52,16 +52,16 @@ export function AccountPage() {
             </div>
             <p className="text-[0.85rem] text-muted-foreground">{t('account.page.last', { when: since(sync.lastSyncedAt) })}</p>
             {sync.status === 'error' && sync.error && <p className="text-[0.85rem]" style={{ color: 'var(--bad)' }}>{sync.error}</p>}
-            <Button variant="secondary" onClick={() => syncNow()}>
+            <Button variant="secondary" onClick={() => syncNow()} data-testid="account.sync">
               {t('account.page.syncNow')}
             </Button>
           </Card>
           <Card className="flex flex-col divide-y divide-border" style={{ padding: '0 16px' }}>
-            <button className="list-row" onClick={() => setPwOpen(true)}>
+            <button className="list-row" onClick={() => setPwOpen(true)} data-testid="account.password">
               <span className="min-w-0 flex-1">{t('account.page.changePassword')}</span>
               <Icon name="chevron" size={18} />
             </button>
-            <a className="list-row" href="/api/account/export" download style={{ textDecoration: 'none', color: 'inherit' }}>
+            <a className="list-row" href="/api/account/export" download style={{ textDecoration: 'none', color: 'inherit' }} data-testid="account.export">
               <span className="min-w-0 flex-1">
                 {t('account.page.export')}
                 <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
@@ -70,11 +70,11 @@ export function AccountPage() {
               </span>
               <Icon name="chevron" size={18} />
             </a>
-            <button className="list-row" onClick={() => setLogoutOpen(true)}>
+            <button className="list-row" onClick={() => setLogoutOpen(true)} data-testid="account.logout">
               <span className="min-w-0 flex-1">{t('account.page.logout')}</span>
               <Icon name="chevron" size={18} />
             </button>
-            <button className="list-row" onClick={() => setDelOpen(true)} style={{ color: 'var(--bad)' }}>
+            <button className="list-row" onClick={() => setDelOpen(true)} style={{ color: 'var(--bad)' }} data-testid="account.delete">
               <span className="min-w-0 flex-1">{t('account.page.delete')}</span>
               <Icon name="trash" size={18} />
             </button>
@@ -165,10 +165,10 @@ function LogoutSheet({ onClose }: { onClose: () => void }) {
     <Sheet open onClose={onClose} title={tr('account.page.logout')}>
       <div className="flex flex-col gap-4">
         <p className="text-[0.85rem] text-muted-foreground">{tr('account.page.logoutText')}</p>
-        <Button className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={busy} onClick={() => out(true)}>
+        <Button className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={busy} onClick={() => out(true)} data-testid="account.logout.clear">
           {tr('account.page.logoutClear')}
         </Button>
-        <Button variant="secondary" className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={busy} onClick={() => out(false)}>
+        <Button variant="secondary" className="w-full whitespace-normal text-center leading-tight py-2.5" disabled={busy} onClick={() => out(false)} data-testid="account.logout.keep">
           {tr('account.page.logoutKeep')}
         </Button>
       </div>

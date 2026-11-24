@@ -58,17 +58,17 @@ export function Icon({ name, size = 22, stroke = 2 }: { name: keyof typeof PATHS
  * Bottom sheet on shadcn/Radix: focus trap, Escape and scroll lock come from Radix.
  * `label` names a sheet without a visible title for screen readers.
  */
-export function Sheet({ open, onClose, title, label, children }: { open: boolean; onClose: () => void; title?: ReactNode; label?: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, label, children, testId }: { open: boolean; onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; testId?: string }) {
   const { t } = useT()
   return (
     <SheetRoot open={open} onOpenChange={(o) => !o && onClose()}>
       {/* WebKit draws no backdrop blur on an element that scrolls itself, so only the inner part scrolls */}
-      <SheetContent side="bottom" showCloseButton={false} aria-describedby={undefined} className="gap-0 px-4 pt-2">
+      <SheetContent side="bottom" showCloseButton={false} aria-describedby={undefined} className="gap-0 px-4 pt-2" data-testid={testId ?? 'sheet'}>
         <div className="mx-auto mt-1 mb-3 h-[5px] w-10 shrink-0 rounded-full bg-border" />
         {title != null ? (
           <div className="mb-3 flex items-center justify-between gap-3">
             <SheetTitle className="text-[1.15rem] leading-tight font-bold">{title}</SheetTitle>
-            <Button variant="secondary" size="icon" onClick={onClose} aria-label={t('shell.a11y.close')}>
+            <Button variant="secondary" size="icon" onClick={onClose} aria-label={t('shell.a11y.close')} data-testid="sheet.close">
               <Icon name="close" size={20} />
             </Button>
           </div>
@@ -97,7 +97,7 @@ export function Ring({ value, max, size = 120, stroke = 12, color = 'var(--accen
 }
 
 /** Segmented control: a single-choice ToggleGroup (options are radios) that always keeps one value. */
-export function Segmented<T extends string | number>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string }) {
+export function Segmented<T extends string | number>({ value, options, onChange, label, testId }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string; testId?: string }) {
   return (
     <ToggleGroup
       type="single"
@@ -109,9 +109,10 @@ export function Segmented<T extends string | number>({ value, options, onChange,
         if (o) onChange(o.value)
       }}
       aria-label={label}
+      data-testid={testId}
     >
       {options.map((o) => (
-        <ToggleGroupItem key={String(o.value)} value={String(o.value)}>
+        <ToggleGroupItem key={String(o.value)} value={String(o.value)} data-testid={testId && `${testId}.${o.value}`}>
           {o.label}
         </ToggleGroupItem>
       ))}
@@ -119,7 +120,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
   )
 }
 
-export function Stepper({ value, onChange, step = 1, min = 0, max = 999, suffix, label }: { value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; suffix?: string; label: string }) {
+export function Stepper({ value, onChange, step = 1, min = 0, max = 999, suffix, label, testId }: { value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; suffix?: string; label: string; testId?: string }) {
   const { t } = useT()
   const round = (v: number) => Math.round(v * 100) / 100
   /*
@@ -140,7 +141,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, suffix,
   const width = `${String(Math.round(max)).length + (step < 1 ? 2 : 0)}ch`
   return (
     <div className="flex items-center gap-2.5">
-      <Button type="button" variant="secondary" size="icon" aria-label={t('shell.a11y.decrease', { label })} onClick={() => onChange(Math.max(min, round(value - step)))}>
+      <Button type="button" variant="secondary" size="icon" aria-label={t('shell.a11y.decrease', { label })} data-testid={testId && `${testId}.decrease`} onClick={() => onChange(Math.max(min, round(value - step)))}>
         <Icon name="minus" />
       </Button>
       <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
@@ -150,6 +151,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, suffix,
           inputMode={step < 1 ? 'decimal' : 'numeric'}
           enterKeyHint="done"
           aria-label={label}
+          data-testid={testId}
           value={draft ?? fmtNumber(value, 2)}
           onFocus={(e) => {
             setDraft(String(value).replace('.', ','))
@@ -166,7 +168,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, suffix,
         />
         {suffix && <span className="text-muted-foreground">{suffix}</span>}
       </div>
-      <Button type="button" variant="secondary" size="icon" aria-label={t('shell.a11y.increase', { label })} onClick={() => onChange(Math.min(max, round(value + step)))}>
+      <Button type="button" variant="secondary" size="icon" aria-label={t('shell.a11y.increase', { label })} data-testid={testId && `${testId}.increase`} onClick={() => onChange(Math.min(max, round(value + step)))}>
         <Icon name="plus" />
       </Button>
     </div>

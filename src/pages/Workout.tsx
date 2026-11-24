@@ -80,7 +80,7 @@ export default function Workout() {
             {stale ? tr('workout.openSince', { date: formatDate(active.date) }) : <>{tr('workout.duration')} <Elapsed since={active.startedAt} /></>} · {tr('workout.setsDone', { done: doneWork, total: totalWork })}
           </div>
         </div>
-        <Button size="sm" onClick={() => setFinishOpen(true)}>
+        <Button size="sm" onClick={() => setFinishOpen(true)} data-testid="workout.finish">
           {tr('workout.finish')}
         </Button>
       </div>
@@ -130,7 +130,7 @@ export default function Workout() {
         )
       })}
 
-      <Button variant="ghost" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={discard}>
+      <Button variant="ghost" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={discard} data-testid="workout.discard">
         {tr('workout.discard')}
       </Button>
 
@@ -169,14 +169,14 @@ function ExerciseCard({
   const allDone = se.sets.length > 0 && se.sets.every((x) => x.done)
   let n = 0
   return (
-    <Card className="flex flex-col gap-2" style={{ gap: 10, opacity: allDone ? 0.75 : 1 }} aria-label={name}>
+    <Card className="flex flex-col gap-2" style={{ gap: 10, opacity: allDone ? 0.75 : 1 }} aria-label={name} data-testid="workout.exercise">
       <div className="flex items-center gap-2" style={{ alignItems: 'flex-start' }}>
-        <button className="min-h-11 min-w-0 flex-1" onClick={onInfo} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }}>
+        <button className="min-h-11 min-w-0 flex-1" onClick={onInfo} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }} data-testid="workout.exercise.info">
           {se.superset && <span className="ss-tag">{t('workout.superset', { tag: se.superset })}</span>}
           <h3 style={{ display: 'inline' }}>{name}</h3>
           <div className="text-[0.85rem] text-muted-foreground">{t('workout.target', { sets: work.length, min: se.repMin, max: se.repMax, rir: (work.find((x) => x.kind === 'arbeit') ?? work[0])?.targetRir ?? 2, rest: fmt(se.restSec / 60, 1) })}</div>
         </button>
-        <Button variant="ghost" size="icon" onClick={onSwap} aria-label={t('workout.swapLabel', { name })}>
+        <Button variant="ghost" size="icon" onClick={onSwap} aria-label={t('workout.swapLabel', { name })} data-testid="workout.exercise.swap">
           <Icon name="swap" size={20} />
         </Button>
       </div>
@@ -195,10 +195,11 @@ function ExerciseCard({
       {se.sets.map((set, i) => {
         const label = set.kind === 'aufwaermen' ? t('workout.warmLetter') : set.kind === 'test' ? t('workout.testLetter') : String(++n)
         return (
-          <div key={i} className={`set-row ${set.done ? 'done' : ''}`}>
+          <div key={i} className={`set-row ${set.done ? 'done' : ''}`} data-testid="workout.set" data-set-kind={set.kind}>
             <button
               className={`set-idx ${set.kind === 'aufwaermen' ? 'warm' : set.kind === 'test' ? 'test' : ''}`}
               aria-label={t('workout.removeSet', { label })}
+              data-testid="workout.set.remove"
               title={set.kind === 'aufwaermen' ? t('workout.warmSet') : set.kind === 'test' ? t('workout.testSet') : t('workout.workSet')}
               onClick={() => {
                 if (confirmAction(t('workout.removeConfirm'))) onRemove(i)
@@ -212,13 +213,15 @@ function ExerciseCard({
               onChange={(v) => onChange(i, { weight: v })}
               label={t('workout.weightOf', { label })}
               decimal
+              testId="workout.set.weight"
             />
-            <NumInput value={set.reps} placeholder={String(set.targetReps)} onChange={(v) => onChange(i, { reps: v })} label={t('workout.repsOf', { label })} />
+            <NumInput value={set.reps} placeholder={String(set.targetReps)} onChange={(v) => onChange(i, { reps: v })} label={t('workout.repsOf', { label })} testId="workout.set.reps" />
             <span className="set-select">
               <select
                 className="set-input"
                 style={{ color: set.rir == null && !set.done ? 'var(--muted)' : undefined }}
                 aria-label={t('workout.rirOf', { label })}
+                data-testid="workout.set.rir"
                 value={set.rir ?? ''}
                 onChange={(e) => onChange(i, { rir: e.target.value === '' ? undefined : Number(e.target.value) })}
                 disabled={set.kind === 'aufwaermen'}
@@ -232,7 +235,7 @@ function ExerciseCard({
               </select>
               {set.kind !== 'aufwaermen' && <Icon name="down" size={12} stroke={2.4} />}
             </span>
-            <button className={`check ${set.done ? 'on' : ''}`} onClick={() => onDone(i)} aria-pressed={set.done} aria-label={set.done ? t('workout.uncheckSet', { label }) : t('workout.checkSet', { label })}>
+            <button className={`check ${set.done ? 'on' : ''}`} data-testid="workout.set.done" onClick={() => onDone(i)} aria-pressed={set.done} aria-label={set.done ? t('workout.uncheckSet', { label }) : t('workout.checkSet', { label })}>
               <Icon name="check" size={20} stroke={2.6} />
             </button>
           </div>
@@ -241,14 +244,14 @@ function ExerciseCard({
       {se.sets.some((x) => x.kind === 'test' && !x.done) && (
         <p className="text-xs text-muted-foreground">{t('workout.testHint', { reps: se.sets.find((x) => x.kind === 'test')?.targetReps ?? 10 })}</p>
       )}
-      <Button variant="ghost" size="sm" style={{ alignSelf: 'flex-start' }} onClick={onAdd}>
+      <Button variant="ghost" size="sm" style={{ alignSelf: 'flex-start' }} onClick={onAdd} data-testid="workout.set.add">
         <Icon name="plus" size={16} /> {t('workout.addSet')}
       </Button>
     </Card>
   )
 }
 
-function NumInput({ value, placeholder, onChange, label, decimal }: { value?: number; placeholder: string; onChange: (v: number | undefined) => void; label: string; decimal?: boolean }) {
+function NumInput({ value, placeholder, onChange, label, decimal, testId }: { value?: number; placeholder: string; onChange: (v: number | undefined) => void; label: string; decimal?: boolean; testId?: string }) {
   // null = not editing: show the stored value; while typing keep the raw text (e.g. "62,")
   const [draft, setDraft] = useState<string | null>(null)
   const shown = draft ?? (value != null ? String(value).replace('.', ',') : '')
@@ -258,6 +261,7 @@ function NumInput({ value, placeholder, onChange, label, decimal }: { value?: nu
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint="next"
       aria-label={label}
+      data-testid={testId}
       placeholder={placeholder}
       value={shown}
       onFocus={(e) => {
@@ -331,16 +335,16 @@ function RestTimer({ rest, onChange, sound, vibrate }: { rest: { end: number; to
   const m = Math.floor(left / 60)
   const sec = left % 60
   return (
-    <div className="timer-bar" role="timer" aria-live="off" aria-label={tr('workout.rest')}>
+    <div className="timer-bar" role="timer" aria-live="off" aria-label={tr('workout.rest')} data-testid="workout.timer">
       <Icon name="timer" />
       <span className="t">{left === 0 ? tr('workout.go') : `${m}:${String(sec).padStart(2, '0')}`}</span>
-      <button onClick={() => onChange({ ...rest, end: rest.end - 15000 })} aria-label={tr('workout.minus15')}>
+      <button onClick={() => onChange({ ...rest, end: rest.end - 15000 })} aria-label={tr('workout.minus15')} data-testid="workout.timer.minus15">
         −15
       </button>
-      <button onClick={() => onChange({ end: rest.end + 15000, total: rest.total + 15 })} aria-label={tr('workout.plus15')}>
+      <button onClick={() => onChange({ end: rest.end + 15000, total: rest.total + 15 })} aria-label={tr('workout.plus15')} data-testid="workout.timer.plus15">
         +15
       </button>
-      <button onClick={() => onChange(null)} aria-label={tr('workout.skipRest')}>
+      <button onClick={() => onChange(null)} aria-label={tr('workout.skipRest')} data-testid="workout.timer.skip">
         <Icon name="close" size={18} />
       </button>
       <div className="timer-progress">
@@ -374,7 +378,7 @@ export function ExerciseInfo({ ex, onClose }: { ex: Exercise | null; onClose: ()
   const { t, tk } = useT()
   const name = ex ? exerciseName(ex) : undefined
   return (
-    <Sheet open={!!ex} onClose={onClose} title={name}>
+    <Sheet open={!!ex} onClose={onClose} title={name} testId="workout.exercise.sheet">
       {ex && (
         <div className="flex flex-col gap-4">
           <ExerciseAnimation exerciseId={ex.id} label={name!} />
@@ -412,7 +416,7 @@ function SwapSheet({ exKey, onClose }: { exKey: string | null; onClose: () => vo
     ? allExercises(s).filter((e) => e.slot === se.slot && e.id !== se.exerciseId && (anyEquipment || hasEquipment(s.profile!.equipment, e)))
     : []
   return (
-    <Sheet open={!!se} onClose={onClose} title={tr('workout.swapTitle')}>
+    <Sheet open={!!se} onClose={onClose} title={tr('workout.swapTitle')} testId="workout.swap.sheet">
       <div className="flex flex-col gap-4">
         <p className="text-muted-foreground text-[0.85rem]">{tr('workout.swapIntro')}</p>
         <label className="flex min-h-11 items-center gap-2" style={{ gap: 10 }}>
@@ -471,7 +475,7 @@ function FinishContent({ onClose }: { onClose: () => void }) {
   // a forgotten session has no real duration
   const mins = isStaleSession(active.startedAt, now) ? '–' : Math.round((end - new Date(active.startedAt).getTime()) / 60000)
   return (
-    <Sheet open onClose={onClose} title={tr('workout.finishTitle')}>
+    <Sheet open onClose={onClose} title={tr('workout.finishTitle')} testId="workout.finish.sheet">
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-3 gap-2">
           <Card className="p-3 flex flex-col gap-0.5">
@@ -498,7 +502,7 @@ function FinishContent({ onClose }: { onClose: () => void }) {
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('workout.howWasIt')}</span>
           <div className="grid grid-cols-3 gap-2" style={{ gridTemplateColumns: 'repeat(5, 1fr)' }}>
             {['😫', '😕', '😐', '🙂', '🔥'].map((e, i) => (
-              <Button variant="chip" key={e} style={{ justifyContent: 'center', fontSize: '1.3rem', minHeight: 52 }} aria-pressed={rating === i + 1} aria-label={tr('workout.ratingOf', { n: i + 1 })} onClick={() => setRating(i + 1)}>
+              <Button variant="chip" key={e} style={{ justifyContent: 'center', fontSize: '1.3rem', minHeight: 52 }} aria-pressed={rating === i + 1} aria-label={tr('workout.ratingOf', { n: i + 1 })} onClick={() => setRating(i + 1)} data-testid={`workout.finish.rating.${i + 1}`}>
                 {e}
               </Button>
             ))}
@@ -506,7 +510,7 @@ function FinishContent({ onClose }: { onClose: () => void }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="notes">{tr('workout.note')}</label>
-          <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tr('workout.notePlaceholder')} />
+          <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tr('workout.notePlaceholder')} data-testid="workout.finish.notes" />
         </div>
         <Button
           className="w-full whitespace-normal text-center leading-tight py-2.5"
@@ -515,6 +519,7 @@ function FinishContent({ onClose }: { onClose: () => void }) {
             toast(tr('workout.saved'))
             nav('/')
           }}
+          data-testid="workout.finish.save"
         >
           {tr('common.save')}
         </Button>

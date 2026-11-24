@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "e2e": "playwright test",
     "anim": "node tools/anim/build.mjs",
-    "i18n:review": "GENERATE_REVIEW=1 vitest run src/domain/__tests__/i18n-review.test.ts"
+    "i18n:review": "GENERATE_REVIEW=1 vitest run src/domain/__tests__/i18n-review.test.ts",
+    "contract": "TZ=Europe/Berlin EXPORT_CONTRACT=${EXPORT_CONTRACT:-contract} vitest run src/contract/export.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

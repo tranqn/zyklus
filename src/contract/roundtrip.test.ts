@@ -1,0 +1,197 @@
+/**
+ * The contract read back: every file parses, and the golden and fixture files re-verify against
+ * the TypeScript code, as a native app would check its own implementation against them.
+ */
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+
+vi.hoisted(() => {
+  process.env.TZ = 'Europe/Berlin'
+})
+
+import { buildContract, type Files } from './build'
+import { CONTRACT_VERSION, installDeterminism } from './harness'
+
+let files: Files
+
+beforeAll(async () => {
+  installDeterminism()
+  files = await buildContract({ source: 'roundtrip' })
+}, 300_000)
+
+describe('contract round trip', () => {
+  it('carries a semantic version and its source', () => {
+    expect(files.get('VERSION')).toBe(CONTRACT_VERSION + '\n')
+    expect(CONTRACT_VERSION).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(files.get('SOURCE')).toBe('roundtrip\n')
+  })
+
+  it('lists every top-level part in its README', () => {
+    const readme = files.get('README.md')!
+    for (const part of new Set([...files.keys()].map((p) => p.split('/')[0]).filter((p) => !['VERSION', 'SOURCE', 'README.md'].includes(p)))) expect(readme, part).toContain(part)
+  })
+
+  it('every .json file parses', () => {
+    for (const [path, text] of files) if (path.endsWith('.json')) expect(() => JSON.parse(text), path).not.toThrow()
+  })
+})
+
+const read = <T = Record<string, unknown>>(path: string): T => {
+  const text = files.get(path)
+  if (text === undefined) throw new Error(`missing in the contract: ${path}`)
+  return JSON.parse(text) as T
+}
+
+describe('contract round trip: content', () => {
+  it('every exercise has name and cues in de, en and vi, with the same number of cues', () => {
+    const { exercises } = read<{ exercises: { id: string; name: Record<string, string>; cues: Record<string, string[]> }[] }>('content/exercises.json')
+    expect(exercises.length).toBeGreaterThan(50)
+    for (const e of exercises) {
+      for (const l of ['de', 'en', 'vi']) expect(e.name[l], `${e.id} ${l}`).toBeTruthy()
+      expect(e.cues.en.length, e.id).toBe(e.cues.de.length)
+      expect(e.cues.vi.length, e.id).toBe(e.cues.de.length)
+    }
+  })
+
+  it('animation mappings point at existing exercises, mobility moves and cardio activities', () => {
+    const ids = new Set(read<{ exercises: { id: string }[] }>('content/exercises.json').exercises.map((e) => e.id))
+    const moves = new Set(read<{ routines: { moves: { name: { de: string } }[] }[] }>('content/mobility.json').routines.flatMap((r) => r.moves.map((m) => m.name.de)))
+    const cardio = new Set(read<{ activities: { id: string }[] }>('content/cardio.json').activities.map((a) => a.id))
+    const anim = read<{ assets: string[]; exercise: Record<string, string>; mobilityMove: Record<string, string>; cardio: Record<string, string> }>('content/animations.json')
+    for (const [id, pattern] of Object.entries(anim.exercise)) {
+      expect(ids.has(id), id).toBe(true)
+      expect(anim.assets, pattern).toContain(pattern)
+    }
+    for (const [name, pattern] of Object.entries(anim.mobilityMove)) {
+      expect(moves.has(name), name).toBe(true)
+      expect(anim.assets, pattern).toContain(pattern)
+    }
+    expect(Object.keys(anim.cardio).sort()).toEqual([...cardio].sort())
+  })
+
+  it('every dish refers to built-in foods and has text in every language', () => {
+    const foods = new Set(read<{ foods: { id: string }[] }>('content/foods.json').foods.map((f) => f.id))
+    for (const d of read<{ dishes: { id: string; items: [string, number][]; text: Record<string, { name: string }> }[] }>('content/dishes.json').dishes) {
+      for (const [food] of d.items) expect(foods.has(food), `${d.id}: ${food}`).toBe(true)
+      for (const l of ['de', 'en', 'vi']) expect(d.text[l].name, `${d.id} ${l}`).toBeTruthy()
+    }
+  })
+})
+
+describe('contract round trip: i18n and body map', () => {
+  it('de, en and vi have the same keys, and the semantics match translate()', async () => {
+    const { translate } = await import('../i18n')
+    const de = read<Record<string, string>>('i18n/de.json')
+    for (const lang of ['en', 'vi'] as const) {
+      const other = read<Record<string, string>>(`i18n/${lang}.json`)
+      expect(Object.keys(other).sort()).toEqual(Object.keys(de).sort())
+      for (const key of Object.keys(other).slice(0, 200)) expect(translate(lang, key)).toBe(other[key].replace(/\[\[(\w+)\|([^|\]]*)\|([^\]]*)\]\]/g, (_, _v, _one, many) => many))
+    }
+    expect(files.get('i18n/SEMANTICS.md')).toMatch(/\[\[n\|one\|other\]\]/)
+  })
+
+  it('the body map has one region per muscle and view, matching src/domain/bodymap.ts', async () => {
+    const { FRONT, BACK } = await import('../domain/bodymap')
+    const map = read<{ regions: { id: string; view: string }[] }>('bodymap.json')
+    expect(map.regions.filter((r) => r.view === 'front').map((r) => r.id)).toEqual(Object.keys(FRONT))
+    expect(map.regions.filter((r) => r.view === 'back').map((r) => r.id)).toEqual(Object.keys(BACK))
+  })
+})
+
+describe('contract round trip: golden files', () => {
+  it('every case re-computes to its output with the TypeScript code', async () => {
+    const { run } = await import('./golden')
+    const golden = [...files.keys()].filter((p) => p.startsWith('golden/'))
+    expect(golden.length).toBeGreaterThanOrEqual(7)
+    let n = 0
+    for (const path of golden) {
+      const file = read<{ cases: { fn: string; name: string; now?: string; input: unknown; output: unknown }[] }>(path)
+      for (const c of file.cases) {
+        expect(run(c), `${path}: ${c.fn} ${c.name}`).toEqual(c.output)
+        n++
+      }
+    }
+    expect(n).toBeGreaterThan(300)
+  })
+})
+
+describe('contract round trip: action sequences', () => {
+  it('replaying each sequence with its literal arguments gives the same wire document after every step', async () => {
+    const { replay } = await import('./sequences')
+    const paths = [...files.keys()].filter((p) => p.startsWith('fixtures/sequences/'))
+    expect(paths.length).toBeGreaterThanOrEqual(6)
+    for (const path of paths) {
+      const seq = read<{ startNow: string; start?: Record<string, unknown>; steps: { now: string; action: string; args: unknown[]; wire: unknown }[] }>(path)
+      const again = await replay({ startNow: seq.startNow, start: seq.start, steps: seq.steps })
+      seq.steps.forEach((step, i) => expect(again[i].wire, `${path} step ${i + 1} ${step.action}`).toEqual(step.wire))
+    }
+  })
+})
+
+describe('contract round trip: social views', () => {
+  it('re-running each scenario against the server gives the same responses', async () => {
+    const { runSocial } = await import('./social')
+    const paths = [...files.keys()].filter((p) => p.startsWith('fixtures/social/'))
+    expect(paths.length).toBeGreaterThanOrEqual(2)
+    for (const path of paths) {
+      const { responses, ...scenario } = read<{ responses: unknown[] } & Parameters<typeof runSocial>[0]>(path)
+      expect(await runSocial(scenario), path).toEqual(responses)
+    }
+  })
+})
+
+describe('contract round trip: wire formats', () => {
+  it('the examples follow the documented shapes and codes', async () => {
+    const { DATA_KEYS } = await import('../store')
+    const sync = read<Record<string, { request: { headers: Record<string, string> }; response: { status: number; body: Record<string, unknown> } }>>('wire/sync.json')
+    expect(Object.keys(sync.get.response.body.data as object).sort()).toEqual(['stamps', 'state', 'tombstones', 'v'])
+    expect((sync.get.response.body.data as { v: number }).v).toBe(2)
+    for (const k of Object.keys((sync.get.response.body.data as { state: object }).state)) expect(DATA_KEYS as string[]).toContain(k)
+    expect(sync.putFirst.response.status).toBe(200)
+    expect(sync.putConflict.response).toMatchObject({ status: 409, body: { error: 'conflict', rev: 1 } })
+    expect(sync.accountMismatch.response).toMatchObject({ status: 409, body: { error: 'account_mismatch' } })
+    expect(sync.clientOutdated.response).toMatchObject({ status: 426, body: { error: 'client_outdated' } })
+    expect(sync.missingAccountHeader.response).toMatchObject({ status: 400, body: { error: 'account' } })
+    expect(sync.putFirst.request.headers).toMatchObject({ origin: 'https://mci.quocnamtran.com', 'x-zyklus-account': expect.stringMatching(/^1:\d+$/) })
+    const auth = read<{ login: { response: { headers: Record<string, string> } } }>('wire/auth.json')
+    expect(auth.login.response.headers['set-cookie']).toMatch(/^zyk_session=<token>; Max-Age=34560000; Path=\/api; HttpOnly; Secure; SameSite=Lax$/)
+    const backup = read('wire/backup.json')
+    expect(backup).toHaveProperty('syncMeta')
+    expect(backup).not.toHaveProperty('owner')
+    for (const k of ['README.md']) expect(files.get(`wire/${k}`)).toMatch(/X-Zyklus-Account/)
+  })
+})
+
+describe('contract round trip: test ids', () => {
+  it('every id of testids.json exists in the web app, and every data-testid of the app is listed', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const sources: string[] = []
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name)
+        if (e.isDirectory()) {
+          if (e.name !== 'contract' && e.name !== '__tests__') walk(p)
+        } else if (/\.tsx?$/.test(e.name)) sources.push(readFileSync(p, 'utf8'))
+      }
+    }
+    walk('src')
+    const code = sources.join('\n')
+    const { ids } = read<{ ids: { id: string }[] }>('testids.json')
+    const quoted = (id: string) => code.includes(`"${id}"`) || code.includes(`'${id}'`)
+    for (const { id } of ids) {
+      const prefix = id.split('<')[0]
+      // a fixed id: written out, or built from a template with the same parent (`tab.${tab.id}`)
+      if (prefix === id) expect(quoted(id) || code.includes('`' + id.slice(0, id.lastIndexOf('.') + 1) + '${'), id).toBe(true)
+      // a variable part: built in a template literal, or the options of a segmented control
+      else expect(code.includes('`' + prefix + '${') || quoted(prefix.replace(/\.$/, '')), id).toBe(true)
+    }
+    // the other direction: every literal data-testid / testId in the app is in the list
+    const listed = new Set(ids.map((x) => x.id))
+    const patterns = ids.filter((x) => x.id.includes('<')).map((x) => x.id.split('<')[0])
+    for (const m of code.matchAll(/(?:data-testid|testId)=(?:"([^"]+)"|\{`([^`$]+)\$\{)/g)) {
+      const literal = m[1] ?? m[2]
+      // a template prefix (`tab.${...}`) must lead to listed ids
+      expect(listed.has(literal) || [...listed].some((id) => id.startsWith(literal)) || patterns.some((p) => literal.startsWith(p)), literal).toBe(true)
+    }
+  })
+})

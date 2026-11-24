@@ -1,0 +1,39 @@
+/**
+ * Writes the shared contract for the native apps: `EXPORT_CONTRACT=<dir> pnpm contract` (default
+ * `contract/` at the repository root, which git ignores). Skipped in normal test runs; the round
+ * trip of the same files runs in every `pnpm verify` (roundtrip.test.ts).
+ */
+import { execSync } from 'node:child_process'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.hoisted(() => {
+  process.env.TZ = 'Europe/Berlin'
+})
+
+import { buildContract } from './build'
+import { installDeterminism } from './harness'
+
+function source(): string {
+  try {
+    return execSync('git describe --always --dirty --abbrev=40', { encoding: 'utf8' }).trim()
+  } catch {
+    return 'unknown'
+  }
+}
+
+describe.runIf(process.env.EXPORT_CONTRACT)('contract export', () => {
+  it('writes the contract', async () => {
+    installDeterminism()
+    const dir = resolve(process.env.EXPORT_CONTRACT!)
+    const files = await buildContract({ source: source() })
+    rmSync(dir, { recursive: true, force: true })
+    for (const [path, text] of files) {
+      const target = join(dir, path)
+      mkdirSync(dirname(target), { recursive: true })
+      writeFileSync(target, text)
+    }
+    expect(files.size).toBeGreaterThan(0)
+  }, 300_000)
+})
