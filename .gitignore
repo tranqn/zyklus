@@ -29,6 +29,9 @@ playwright-report
 .e2e-data
 tools/anim/.work
 
+# the exported contract for the native apps (pnpm contract)
+/contract/
+
 # never commit secrets or a database, whatever the working directory accumulates
 .env
 .env.*

@@ -1,0 +1,21 @@
+import { CONTRACT_VERSION, jsonFile } from './harness'
+
+/** One file of the contract: path relative to the contract root, and its text. */
+export type Files = Map<string, string>
+
+export interface BuildOptions {
+  /** git commit the contract was exported from */
+  source: string
+}
+
+/**
+ * The whole contract in memory. The export test writes it to disk; the round-trip test reads it
+ * back and checks the golden and fixture files against the TypeScript code again.
+ */
+export async function buildContract(opts: BuildOptions): Promise<Files> {
+  const files: Files = new Map()
+  const add = (path: string, content: unknown) => files.set(path, typeof content === 'string' ? content : jsonFile(content))
+  add('VERSION', CONTRACT_VERSION + '\n')
+  add('SOURCE', opts.source + '\n')
+  return files
+}
