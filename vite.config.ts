@@ -33,5 +33,5 @@ export default defineConfig({
   server: { proxy: { ...off, ...api } },
   preview: { proxy: { ...off, ...api } },
   // Playwright specs in e2e/ are not vitest tests
-  test: { include: ['src/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'] },
 })

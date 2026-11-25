@@ -50,3 +50,4 @@ docs/ux-audit/.raw/
 
 # Python bytecode (tools/anim3d)
 __pycache__/
+.web-client/
