@@ -65,6 +65,12 @@ export const account = ns({
       confirmPassword: 'Passwort zur Bestätigung',
       deleteFinal: 'Endgültig löschen',
     },
+    native: {
+      outdated: 'Diese App-Version ist veraltet. Bitte aktualisiere die App, damit sie weiter synchronisiert.',
+      throttled: 'Die Synchronisierung wurde kurz gebremst. Sie wird automatisch fortgesetzt.',
+      signedInOffline: 'Angemeldet, aber ohne Verbindung. Änderungen werden gesendet, sobald du wieder online bist.',
+      vaultLocked: 'Der sichere Speicher ist gesperrt, bis du dein Gerät entsperrst. Danach bist du wieder angemeldet.',
+    },
     apiError: {
       generic: 'Etwas ist schiefgelaufen. Versuch es erneut.',
       offline: 'Keine Verbindung. Prüfe dein Internet.',
@@ -152,6 +158,12 @@ export const account = ns({
       confirmPassword: 'Password to confirm',
       deleteFinal: 'Delete permanently',
     },
+    native: {
+      outdated: 'This version of the app is out of date. Please update the app to keep syncing.',
+      throttled: 'Syncing was slowed down for a moment. It will continue automatically.',
+      signedInOffline: 'Signed in, but offline. Changes are sent as soon as you are back online.',
+      vaultLocked: 'Secure storage stays locked until you unlock your device. After that you are signed in again.',
+    },
     apiError: {
       generic: 'Something went wrong. Please try again.',
       offline: 'No connection. Check your internet.',
@@ -238,6 +250,12 @@ export const account = ns({
       deleteText: 'Tài khoản và toàn bộ dữ liệu đã lưu sẽ bị xóa ngay lập tức và vĩnh viễn, kể cả trên thiết bị này. Hãy xuất dữ liệu trước nếu bạn muốn giữ lại.',
       confirmPassword: 'Nhập mật khẩu để xác nhận',
       deleteFinal: 'Xóa vĩnh viễn',
+    },
+    native: {
+      outdated: 'Phiên bản ứng dụng này đã cũ. Vui lòng cập nhật ứng dụng để tiếp tục đồng bộ.',
+      throttled: 'Việc đồng bộ vừa bị làm chậm lại. Nó sẽ tự động tiếp tục.',
+      signedInOffline: 'Đã đăng nhập nhưng đang ngoại tuyến. Thay đổi sẽ được gửi ngay khi có mạng trở lại.',
+      vaultLocked: 'Kho lưu trữ an toàn vẫn bị khóa cho đến khi bạn mở khóa thiết bị. Sau đó bạn sẽ được đăng nhập lại.',
     },
     apiError: {
       generic: 'Đã có lỗi xảy ra. Vui lòng thử lại.',

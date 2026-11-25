@@ -24,6 +24,16 @@ describe('dictionaries', () => {
   it('no translation is empty', () => {
     for (const ns of Object.values(MESSAGES)) for (const lang of ['de', 'en', 'vi'] as const) for (const k of keys(ns[lang])) expect(k.length).toBeGreaterThan(0)
   })
+  it('has the texts only the native apps show, in every language, without em-dashes', () => {
+    const native = ['today.noPlan', 'account.native.outdated', 'account.native.throttled', 'account.native.signedInOffline', 'account.native.vaultLocked', 'shell.anim.playing', 'shell.anim.paused']
+    for (const lang of ['de', 'en', 'vi'] as const)
+      for (const key of native) {
+        const text = translate(lang, key)
+        expect(text, `${lang} ${key}`).not.toBe(key)
+        expect(text, `${lang} ${key}`).not.toContain('\u2014')
+      }
+    expect(translate('de', 'account.native.outdated')).toContain('aktualisiere die App')
+  })
   it('interpolates variables and plurals', () => {
     expect(translate('de', 'program.note.test', { reps: 10 })).toContain('ca. 10 Wdh.')
     expect(translate('vi', 'program.note.test', { reps: 8 })).toContain('khoảng 8 lần')
