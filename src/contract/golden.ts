@@ -7,7 +7,7 @@ import { generateMesocycle, type GenerateOptions } from '../domain/planner'
 import { applyTestResult, buildSession, cyclePosition, e1rm, nextTarget, warmups, type BuildArgs } from '../domain/progression'
 import type { CheckIn, Equipment, Goal, Level, Location, Macros, Mesocycle, Profile, Program, SessionExercise, WorkoutSession } from '../domain/types'
 import { addDays, daysBetween, startOfWeek, today, weekdayIndex } from '../domain/util'
-import { merge, normalize, track, type MergeOptions, type Stamps, type SyncDoc } from '../sync/merge'
+import { canon, merge, normalize, track, type MergeOptions, type Stamps, type SyncDoc } from '../sync/merge'
 import { CLOCK, pinned, wire } from './harness'
 
 /*
@@ -22,6 +22,16 @@ export interface GoldenCase {
   now?: string
   input: unknown
   output?: unknown
+}
+/**
+ * What a `track` call stamped, for a native `track` that cannot compare object references:
+ * scalar keys whose `s:<key>` stamp moved and, per collection, the ids whose `i:<collection>:<id>`
+ * stamp moved. Derived from the real TypeScript output (see changeSet); ids that vanished are not
+ * listed, they are the tombstones.
+ */
+export interface ChangeSet {
+  scalars: string[]
+  items: Record<string, string[]>
 }
 export interface GoldenFile {
   description: string
@@ -69,7 +79,8 @@ export const FNS: Record<string, Fn> = {
   pausedDays: (i: { frozen?: string[]; mode?: string; modeSince?: string; today: string }) => pausedDays(i.frozen, i.mode, i.modeSince, i.today),
   achievementLevel: (i: { id: Parameters<typeof achievementLevel>[0]; value: number }) => achievementLevel(i.id, i.value),
   merge: (i: { local: SyncDoc; remote: SyncDoc; options?: MergeOptions }) => merge(i.local, i.remote, i.options),
-  track: (i: { prev: Record<string, unknown>; next: Record<string, unknown>; meta: { stamps: Stamps; tombstones: Stamps }; now: number; skip?: string[] }) => track(i.prev, i.next, i.meta, i.now, i.skip),
+  track: (i: { prev: Record<string, unknown>; next: Record<string, unknown>; meta: { stamps: Stamps; tombstones: Stamps }; now: number; skip?: string[]; changes?: ChangeSet }) => track(i.prev, i.next, i.meta, i.now, i.skip),
+  canon: (i: { raw: string }) => canon(JSON.parse(i.raw)),
   normalize: (i: { state: Record<string, unknown>; stamps?: Stamps }) => normalize(i.state, i.stamps),
   day: () => ({ today: today(), weekday: weekdayIndex(today()), weekStart: startOfWeek(today()), localHour: new Date().getHours(), utcDay: dayStr(Math.floor(Date.now() / 86_400_000)) }),
   addDays: (i: { date: string; n: number }) => addDays(i.date, i.n),
@@ -83,6 +94,22 @@ export function run(c: GoldenCase): unknown {
   const fn = FNS[c.fn]
   if (!fn) throw new Error(`unknown golden function ${c.fn}`)
   return pinned(() => wire(fn(c.input as never)), c.now ?? CLOCK) ?? null
+}
+
+/** The change set of one `track` result: the stamps that differ between the input meta and the output. */
+export function changeSet(meta: { stamps: Stamps }, out: { stamps: Stamps } | null): ChangeSet {
+  const set: ChangeSet = { scalars: [], items: {} }
+  for (const [k, v] of Object.entries(out?.stamps ?? {})) {
+    if (meta.stamps[k] === v) continue
+    if (k.startsWith('s:')) set.scalars.push(k.slice(2))
+    else if (k.startsWith('i:')) {
+      // `i:<collection>:<id>`: collection names have no colon, ids may
+      const cut = k.indexOf(':', 2)
+      ;(set.items[k.slice(2, cut)] ??= []).push(k.slice(cut + 1))
+    }
+  }
+  set.scalars.sort()
+  return { scalars: set.scalars, items: Object.fromEntries(Object.keys(set.items).sort().map((c) => [c, set.items[c].sort()])) }
 }
 
 const TRAINING_DAYS: Record<number, number[]> = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] }
@@ -297,6 +324,45 @@ function syncCases(): GoldenCase[] {
     { fn: 'normalize', name: 'slot with booking keeps its entries only', input: { state: { mealPlan: [slot('b2')], foods: [entry('x1', 'b1'), entry('y1', 'b2'), food('free')] } } },
     { fn: 'normalize', name: 'pruned slot: newest booking wins', input: { state: { mealPlan: [], foods: [entry('x1', 'b1'), entry('y1', 'b2')] }, stamps: { 'i:foods:x1': 9, 'i:foods:y1': 7 } } },
     { fn: 'normalize', name: 'pruned slot, equal stamps: larger booking id wins', input: { state: { mealPlan: [], foods: [entry('x1', 'b1'), entry('y1', 'b2')] }, stamps: { 'i:foods:x1': 5, 'i:foods:y1': 5 } } },
+    ...canonCases(),
+  ]
+}
+
+/** Raw JSON texts, written exactly as a client might store them: the exporter must not normalize them. */
+function canonCases(): GoldenCase[] {
+  const raw = (name: string, text: string): GoldenCase => ({ fn: 'canon', name, input: { raw: text } })
+  return [
+    raw('negative zero is written as 0', '-0'),
+    raw('negative zero inside a structure', '{"a":-0,"b":[-0,0,-0.0]}'),
+    raw('2^53 - 1', '9007199254740991'),
+    raw('2^53', '9007199254740992'),
+    raw('2^53 + 1 is read as 2^53', '9007199254740993'),
+    raw('2^53 + 2', '9007199254740994'),
+    raw('shortest decimal of 0.1 + 0.2', '0.30000000000000004'),
+    raw('75.0, 75 and 7.5e1 are one value', '[75.0,75,7.5e1,75e0,0.75E2]'),
+    raw('smallest subnormal', '5e-324'),
+    raw('largest double', '1.7976931348623157e308'),
+    raw('1e-6 stays decimal', '1e-6'),
+    raw('1e-7 gets an exponent', '1e-7'),
+    raw('1.5e-7 gets an exponent', '1.5e-7'),
+    raw('1e20 is written out', '1e20'),
+    raw('1e21 gets an exponent', '1e21'),
+    raw('123456789012345680000 (just below 1e21)', '123456789012345680000'),
+    raw('long digits are rounded to the double', '[0.1,1.0000000000000002,100.00000000000001,4.35,0.000001234,12345678901234567890]'),
+    raw('numeric-looking keys sort as strings', '{"b":1,"10":2,"2":3,"1":4,"01":5,"-1":6,"a":7}'),
+    raw('keys sort by UTF-16 code units, not code points', '{"\\uffff":1,"\\ud83d\\ude00":2,"a":3,"\\ue000":4}'),
+    raw('non-BMP key written literally', '{"😀":1,"é":2,"z":3}'),
+    raw('non-BMP value', '"a😀b"'),
+    raw('lone high surrogate', '"\\ud800"'),
+    raw('lone low surrogate', '"x\\udc00y"'),
+    raw('surrogate pair is kept, a reversed pair is two lone surrogates', '["\\ud83d\\ude00","\\ude00\\ud83d"]'),
+    raw('lone surrogate as a key', '{"\\ud800":1,"a":2}'),
+    raw('control characters are escaped', '"\\u0000\\u0001\\b\\t\\n\\u000b\\f\\r\\u001f"'),
+    raw('quote, backslash, DEL and line separators', '"\\"\\\\\\u007f\\u2028\\u2029/"'),
+    raw('control characters in a key', '{"a\\nb":1,"a\\u0000b":2}'),
+    raw('nested arrays with null slots', '[[1,null],[null,[null,{"a":null}]],{"a":[null,null],"b":null}]'),
+    raw('empty containers and whitespace', ' { "b" : [ ] , "a" : { } } '),
+    raw('literals', '[true,false,null]'),
   ]
 }
 
@@ -327,9 +393,16 @@ export function goldenFiles(): Record<string, GoldenFile> {
     'golden/nutrition.json': { description: 'targets, goalRate, suggestAdjustment, weightTrend, weeklyRate, parseMealText (de/en/vi), totals.', cases: nutritionCases() },
     'golden/meals.json': { description: 'Meal planner: rng (mulberry32, 32-bit unsigned arithmetic), hashSeed, planDays, suggestDishes, shoppingList.', cases: mealCases() },
     'golden/flames.json': { description: 'Flames replay (server/src/shared/flames.ts): activityLog, computeFlames, pausedDays, achievementLevel. Day numbers are UTC days.', cases: flameCases() },
-    'golden/sync.json': { description: 'merge (deterministic last-writer-wins with tombstones), track (hybrid logical clock), normalize (one booking per meal slot).', cases: syncCases() },
+    'golden/sync.json': { description: 'merge (deterministic last-writer-wins with tombstones), track (hybrid logical clock; input.changes is the change set: scalar keys and item ids whose stamp moved), normalize (one booking per meal slot), canon (canonical JSON of raw JSON texts: input.raw is parsed with JSON.parse, output is the canonical string).', cases: syncCases() },
     'golden/days.json': { description: 'Day boundaries in Europe/Berlin: local date at midnight, DST changes, week change (weeks start on Monday), date arithmetic.', cases: dayCases() },
   }
-  for (const f of Object.values(files)) for (const c of f.cases) c.output = run(c)
+  for (const f of Object.values(files))
+    for (const c of f.cases) {
+      c.output = run(c)
+      if (c.fn === 'track') {
+        const input = c.input as { meta: { stamps: Stamps }; changes?: ChangeSet }
+        input.changes = changeSet(input.meta, c.output as { stamps: Stamps } | null)
+      }
+    }
   return files
 }

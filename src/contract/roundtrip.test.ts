@@ -117,6 +117,42 @@ describe('contract round trip: golden files', () => {
   })
 })
 
+describe('contract round trip: sync goldens', () => {
+  it('every track case carries the change set derived from the stamps that moved', async () => {
+    const { changeSet } = await import('./golden')
+    const { cases } = read<{ cases: { fn: string; name: string; input: { meta: { stamps: Record<string, number> }; changes?: unknown }; output: { stamps: Record<string, number> } | null }[] }>('golden/sync.json')
+    const track = cases.filter((c) => c.fn === 'track')
+    expect(track).toHaveLength(5)
+    for (const c of track) expect(c.input.changes, c.name).toEqual(changeSet(c.input.meta, c.output))
+    expect(track[0].input.changes).toEqual({ scalars: ['profile'], items: { foods: ['a', 'c'] } })
+    expect(track[4].input.changes).toEqual({ scalars: [], items: {} })
+  })
+
+  it('canon cases take raw JSON text and are not normalized by the exporter', async () => {
+    const { canon } = await import('../sync/merge')
+    const { cases } = read<{ cases: { fn: string; name: string; input: { raw: string }; output: string }[] }>('golden/sync.json')
+    const c = (name: string) => cases.find((x) => x.fn === 'canon' && x.name === name)!
+    expect(cases.filter((x) => x.fn === 'canon').length).toBeGreaterThanOrEqual(25)
+    for (const x of cases.filter((y) => y.fn === 'canon')) {
+      expect(typeof x.input.raw, x.name).toBe('string')
+      expect(x.output, x.name).toBe(canon(JSON.parse(x.input.raw)))
+    }
+    expect(c('negative zero is written as 0').input.raw).toBe('-0')
+    expect(c('negative zero is written as 0').output).toBe('0')
+    expect(c('2^53 + 1 is read as 2^53').input.raw).toBe('9007199254740993')
+    expect(c('2^53 + 1 is read as 2^53').output).toBe('9007199254740992')
+    expect(c('shortest decimal of 0.1 + 0.2').output).toBe('0.30000000000000004')
+    expect(c('smallest subnormal').output).toBe('5e-324')
+    expect(c('1e-6 stays decimal').output).toBe('0.000001')
+    expect(c('1e-7 gets an exponent').output).toBe('1e-7')
+    expect(c('1e20 is written out').output).toBe('100000000000000000000')
+    expect(c('1e21 gets an exponent').output).toBe('1e+21')
+    expect(c('123456789012345680000 (just below 1e21)').output).toBe('123456789012345680000')
+    expect(c('lone high surrogate').output).toBe('"\\ud800"')
+    expect(c('keys sort by UTF-16 code units, not code points').output).toBe('{"a":3,"😀":2,"\ue000":4,"\uffff":1}')
+  })
+})
+
 describe('contract round trip: action sequences', () => {
   it('replaying each sequence with its literal arguments gives the same wire document after every step', async () => {
     const { replay } = await import('./sequences')
