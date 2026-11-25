@@ -4,7 +4,7 @@
  * trip of the same files runs in every `pnpm verify` (roundtrip.test.ts).
  */
 import { execSync } from 'node:child_process'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -12,7 +12,7 @@ vi.hoisted(() => {
   process.env.TZ = 'Europe/Berlin'
 })
 
-import { buildContract } from './build'
+import { buildContract, buildContractBinaries } from './build'
 import { installDeterminism } from './harness'
 
 function source(): string {
@@ -35,5 +35,14 @@ describe.runIf(process.env.EXPORT_CONTRACT)('contract export', () => {
       writeFileSync(target, text)
     }
     expect(files.size).toBeGreaterThan(0)
+    // binary part: copied, then compared byte for byte with the source
+    const binaries = buildContractBinaries()
+    for (const [path, source] of binaries) {
+      const target = join(dir, path)
+      mkdirSync(dirname(target), { recursive: true })
+      copyFileSync(source, target)
+      expect(readFileSync(target).equals(readFileSync(source)), path).toBe(true)
+    }
+    expect(readdirSync(join(dir, 'anim3d')).sort()).toEqual([...binaries.keys()].map((p) => p.slice('anim3d/'.length)).sort())
   }, 300_000)
 })

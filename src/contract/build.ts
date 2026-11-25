@@ -2,6 +2,7 @@ import { bodymapFile } from './bodymap'
 import { contentFiles } from './content'
 import { goldenFiles } from './golden'
 import { i18nFiles } from './i18n'
+import { clipFiles } from './anim3d'
 import { CLOCK, CONTRACT_VERSION, jsonFile, TIME_ZONE } from './harness'
 import { sequenceFiles } from './sequences'
 import { socialFiles } from './social'
@@ -38,6 +39,14 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   return files
 }
 
+/**
+ * The binary part of the contract: contract path -> source file. The 3D clips (anim3d/) are far
+ * too large and not text, so the export copies these files instead of carrying them in `Files`.
+ */
+export function buildContractBinaries(): Map<string, string> {
+  return clipFiles()
+}
+
 function overview(): string {
   return `# Zyklus contract ${CONTRACT_VERSION}
 
@@ -55,6 +64,7 @@ changes the wire format or a rule.
 | \`fixtures/sequences/\` | store actions and the wire document after each step (weight, meso-completed with observed values, ...) |
 | \`fixtures/read/\` | read cases: a sparse version 1 sync document and the first version 2 document after the TS merge |
 | \`fixtures/social/\` | expected friend and challenge views of the server |
+| \`anim3d/\` | the 3D clip files, binary: for every pattern in \`clips\` (content/animations.json) and both themes (light, dark) \`<pattern>-<theme>.mp4\` (H.264, Android), \`<pattern>-<theme>.hevc.mp4\` (HEVC, iOS) and \`<pattern>-<theme>.jpg\` (poster), copied byte for byte from public/anim3d |
 | \`testids.json\` | accessibility ids shared by Playwright, the native apps and Maestro |
 
 ## Reproducing the golden files and fixtures

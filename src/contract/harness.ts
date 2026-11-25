@@ -8,7 +8,7 @@ import { vi } from 'vitest'
  */
 
 /** Semantic version of the contract. Major: a breaking change of the wire format or a rule. */
-export const CONTRACT_VERSION = '1.0.0'
+export const CONTRACT_VERSION = '1.1.0'
 export const TIME_ZONE = 'Europe/Berlin'
 /** The default clock: Monday 2026-11-02, 12:00 in Berlin. */
 export const CLOCK = '2026-11-02T11:00:00.000Z'

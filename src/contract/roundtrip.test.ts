@@ -30,6 +30,10 @@ describe('contract round trip', () => {
     for (const part of new Set([...files.keys()].map((p) => p.split('/')[0]).filter((p) => !['VERSION', 'SOURCE', 'README.md'].includes(p)))) expect(readme, part).toContain(part)
   })
 
+  it('lists the binary part in its README', () => {
+    expect(files.get('README.md')).toContain('anim3d/')
+  })
+
   it('every .json file parses', () => {
     for (const [path, text] of files) if (path.endsWith('.json')) expect(() => JSON.parse(text), path).not.toThrow()
   })
@@ -77,6 +81,24 @@ describe('contract round trip: content', () => {
       for (const [food] of d.items) expect(foods.has(food), `${d.id}: ${food}`).toBe(true)
       for (const l of ['de', 'en', 'vi']) expect(d.text[l].name, `${d.id} ${l}`).toBeTruthy()
     }
+  })
+})
+
+describe('contract round trip: 3D clips', () => {
+  it('anim3d/ holds exactly the files derived from clips: both themes, .mp4, .hevc.mp4 and .jpg, nothing else', async () => {
+    const { clipFiles, unlistedClipFiles } = await import('./anim3d')
+    const { clips } = read<{ clips: Record<string, string> }>('content/animations.json')
+    const patterns = Object.keys(clips)
+    expect(patterns.length).toBeGreaterThan(100)
+    const expected = patterns.flatMap((p) => ['light', 'dark'].flatMap((theme) => ['.mp4', '.hevc.mp4', '.jpg'].map((ext) => `anim3d/${p}-${theme}${ext}`))).sort()
+    expect(expected).toHaveLength(patterns.length * 6)
+    expect([...clipFiles().keys()].sort()).toEqual(expected)
+    // public/anim3d has no clip that `clips` does not know (a stale file would ship unnoticed)
+    expect(unlistedClipFiles()).toEqual([])
+  })
+
+  it('the clip files are not part of the text files', () => {
+    expect([...files.keys()].filter((p) => p.startsWith('anim3d/'))).toEqual([])
   })
 })
 
