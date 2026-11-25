@@ -1,9 +1,11 @@
 import { vi } from 'vitest'
 import { EXERCISES } from '../domain/exercises'
-import { buildSession } from '../domain/progression'
-import type { State } from '../store'
+import { generateMesocycle } from '../domain/planner'
+import { buildSession, cyclePosition } from '../domain/progression'
+import { DATA_KEYS, emptyState, type State } from '../store'
+import { merge, type Stamps, type SyncDoc } from '../sync/merge'
 import { asideUids, CLOCK, resetUids, setClock, wire } from './harness'
-import { profile } from './golden'
+import { finished, profile } from './golden'
 
 /*
  * Store action sequences replayed with the real store and the real tracker subscription
@@ -27,6 +29,8 @@ interface SequenceDef {
   /** state the device already has (not tracked: it is the starting point) */
   start?: Partial<State>
   steps: StepDef[]
+  /** read after every step from the wire state (a read fixture: what a screen derives from the document) */
+  observe?: (state: Record<string, unknown>) => unknown
 }
 
 export interface Step {
@@ -36,6 +40,8 @@ export interface Step {
   note?: string
   /** what the device would upload after this step: { v: 2, state, stamps, tombstones } */
   wire?: unknown
+  /** only in sequences with an observation (meso-completed) */
+  observed?: unknown
 }
 export interface Sequence {
   description: string
@@ -100,6 +106,16 @@ export async function replay(def: { startNow: string; start?: Partial<State>; st
   }
   return out
 }
+
+const T0 = Date.parse(CLOCK)
+
+/** The earliest finished session of a meso, built outside the sequence (side uids). */
+const olderSession = (meso: NonNullable<State['meso']>) =>
+  asideUids(() => ({
+    ...finished(buildSession({ meso, day: meso.days[0], week: 0, level: 'fortgeschritten', library: LIB, history: [], warmupSets: false }), '2026-10-30T12:00:00.000Z'),
+    date: '2026-10-30',
+    startedAt: '2026-10-30T11:00:00.000Z',
+  }))
 
 const LIB = new Map(EXERCISES.map((e) => [e.id, e]))
 
@@ -214,6 +230,45 @@ function definitions(): Record<string, SequenceDef> {
         { now: at(2), action: 'setKcalAdjustment', args: [-100] },
       ],
     },
+    weight: {
+      description:
+        'Body weight as the web does it: logWeight replaces the entry of that day with {date, kg} (unknown fields of that entry are lost), sorts by date and copies profile with the new weightKg only when the day is the latest; the same value again still stamps entry and profile anew; removeWeight leaves profile alone and writes a tombstone; re-adding stamps above the tombstone. The last steps run with the clock behind the stamps (hybrid logical clock: previous + 1). A step without a date logs for the local day of its clock.',
+      start: {
+        profile: profile({ weightKg: 80 }),
+        weights: [{ date: '2026-10-30', kg: 81, note: 'unknown field' } as never],
+        syncMeta: { stamps: {}, tombstones: {} },
+      },
+      steps: [
+        { now: at(0), action: 'logWeight', note: 'today, the latest day: profile.weightKg follows', args: [80.4] },
+        { now: at(1), action: 'logWeight', note: 'the same value again: new stamps for the entry and for profile', args: [80.4] },
+        { now: at(2), action: 'logWeight', note: 'backdated onto an existing day: the entry is replaced by {date, kg}, profile stays', args: [79.8, '2026-10-30'] },
+        { now: at(3), action: 'logWeight', note: 'backdated, new day between the two: sorted by date, profile stays', args: [80, '2026-10-31'] },
+        { now: at(4), action: 'removeWeight', note: 'tombstone for the latest day, profile keeps 80.4', args: ['2026-11-02'] },
+        { now: at(5), action: 'logWeight', note: 're-added: the stamp is above the tombstone, the day is the latest again', args: [80.2] },
+        { now: at(-60), action: 'logWeight', note: 'clock one hour behind every stamp: stamps are previous + 1', args: [80.6] },
+        { now: at(-59), action: 'removeWeight', note: 'lagging clock: tombstone is item stamp + 1', args: ['2026-10-31'] },
+        { now: at(-58), action: 'logWeight', note: 'lagging clock: re-added above the tombstone', args: [80.1, '2026-10-31'] },
+      ],
+    },
+    'meso-completed': {
+      description:
+        'Finishing the last session of a meso sets meso.completed; deleting an older session afterwards makes cyclePosition unfinished again, but completed stays true (it is stored, never recomputed). `observed` after each step: meso.completed and cyclePosition of the wire state.',
+      start: (() => {
+        const meso = asideUids(() => generateMesocycle(profile({ daysPerWeek: 2 })))
+        meso.weeks = 1
+        return { profile: profile({ daysPerWeek: 2 }), meso, sessions: [olderSession(meso)], syncMeta: { stamps: {}, tombstones: {} } }
+      })(),
+      observe: (state) => {
+        const meso = state.meso as NonNullable<State['meso']>
+        return { completed: meso.completed, cyclePosition: cyclePosition(meso, state.sessions as State['sessions']) }
+      },
+      steps: [
+        { now: at(0), action: 'startSession', args: (s) => [buildSession({ meso: s.meso!, day: s.meso!.days[1], week: 0, level: 'fortgeschritten', library: LIB, history: s.sessions, warmupSets: false })] },
+        { now: at(1), action: 'updateSet', args: (s) => [s.active!.exercises[0].key, 0, { weight: 50, reps: 12, rir: 2, done: true }] },
+        { now: at(30), action: 'finishSession', note: 'the second of two sessions in one week: the cycle is finished, completed becomes true', args: [] },
+        { now: at(31), action: 'deleteSession', note: 'the older session is deleted: cyclePosition is no longer finished, meso.completed stays true', args: (s) => [s.sessions[0].id] },
+      ],
+    },
     collections: {
       description: 'Every collection and the scalar keys, each through its store action.',
       steps: [
@@ -248,9 +303,63 @@ function definitions(): Record<string, SequenceDef> {
   }
 }
 
-/** fixtures/sequences/*.json */
-export async function sequenceFiles(): Promise<Record<string, Sequence>> {
-  const out: Record<string, Sequence> = {}
+/** A fresh device's document, as toDoc() of sync/engine.ts builds it from an empty store. */
+const freshDoc = (): SyncDoc => ({ v: 2, state: Object.fromEntries(DATA_KEYS.map((k) => [k, emptyState()[k]])), stamps: {}, tombstones: {} })
+
+export interface LegacyReadFixture {
+  description: string
+  /** what the server holds: version 1, several data keys missing */
+  remote: SyncDoc
+  /** a fresh empty device (the store state before the first pull) */
+  local: SyncDoc
+  /** how sync/engine.ts pullNow merges at revision 0 */
+  options: { preferRemote: true }
+  /** the first version 2 document: merge(local, remote, options) as JSON */
+  expected: SyncDoc
+  /** sorted keys of expected.state (the key set matters: collections are [], scalars missing on both sides stay absent) */
+  expectedStateKeys: string[]
+  /** data keys that exist in neither document (absent in expected.state) */
+  absentKeys: string[]
+}
+
+/** fixtures/read/legacy-v1.json: a sparse version 1 document and the first v2 document after the TS merge. */
+function legacyV1(): LegacyReadFixture {
+  const T = T0 - 86_400_000
+  const remote: SyncDoc = {
+    v: 1,
+    state: {
+      version: 1,
+      profile: profile({ weightKg: 79, createdAt: '2026-10-01' }),
+      foods: [{ id: 'f1', date: '2026-10-20', meal: 'mittag', name: 'Reis', grams: 150, per100, futureField: { x: [1, null] } }],
+      weights: [
+        { date: '2026-10-18', kg: 80 },
+        { date: '2026-10-25', kg: 79 },
+      ],
+      settings: { warmupSets: false, language: 'vi', futureSetting: 1 },
+      kcalAdjustment: -100,
+    },
+    stamps: { 's:profile': T, 's:kcalAdjustment': T, 'i:foods:f1': T, 'i:weights:2026-10-18': T, 'i:weights:2026-10-25': T + 1 },
+    tombstones: { 'weights:2026-10-01': T + 2 } as Stamps,
+  }
+  const local = freshDoc()
+  const options = { preferRemote: true } as const
+  const expected = wire(merge(local, remote, options))
+  const all = DATA_KEYS as string[]
+  return {
+    description:
+      'A sparse version 1 document (missing sessions, meso, mealPlan, recipes, ... and more) and the first version 2 document a fresh device produces from it: merge(fresh empty local, remote, { preferRemote: true }) as sync/engine.ts pullNow does at revision 0. Collections missing on both sides come out as [], scalars missing on both sides stay absent, the account values beat the fresh defaults (settings, kcalAdjustment), unknown fields inside kept entries and settings survive.',
+    remote: wire(remote),
+    local: wire(local),
+    options,
+    expected,
+    expectedStateKeys: Object.keys(expected.state).sort(),
+    absentKeys: all.filter((k) => !(k in expected.state)).sort(),
+  }
+}
+
+/** fixtures/sequences/*.json and fixtures/read/*.json */
+export async function sequenceFiles(): Promise<Record<string, Sequence | LegacyReadFixture>> {
+  const out: Record<string, Sequence | LegacyReadFixture> = {}
   for (const [name, def] of Object.entries(definitions())) {
     const startNow = def.steps[0].now
     const result = await replay({ startNow, start: def.start, steps: def.steps })
@@ -258,8 +367,16 @@ export async function sequenceFiles(): Promise<Record<string, Sequence>> {
       description: def.description,
       startNow,
       start: def.start && wire(def.start),
-      steps: def.steps.map((s, i) => ({ now: s.now, action: s.action, args: result[i].args, ...(s.note ? { note: s.note } : {}), wire: result[i].wire })),
+      steps: def.steps.map((s, i) => ({
+        now: s.now,
+        action: s.action,
+        args: result[i].args,
+        ...(s.note ? { note: s.note } : {}),
+        wire: result[i].wire,
+        ...(def.observe ? { observed: wire(def.observe((result[i].wire as SyncDoc).state)) } : {}),
+      })),
     }
   }
+  out['fixtures/read/legacy-v1.json'] = legacyV1()
   return out
 }

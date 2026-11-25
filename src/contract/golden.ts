@@ -133,7 +133,7 @@ export const profile = (p: Partial<Profile> = {}): Profile => ({
 })
 
 /** A finished copy of a built session: every set done as planned (test sets at 60 kg x 10). */
-function finished(s: WorkoutSession, finishedAt: string, over = 0): WorkoutSession {
+export function finished(s: WorkoutSession, finishedAt: string, over = 0): WorkoutSession {
   return {
     ...s,
     finishedAt,

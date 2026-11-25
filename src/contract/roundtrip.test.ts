@@ -166,6 +166,56 @@ describe('contract round trip: action sequences', () => {
   })
 })
 
+describe('contract round trip: weight and read fixtures', () => {
+  type Doc = { v: number; state: Record<string, unknown>; stamps: Record<string, number>; tombstones: Record<string, number> }
+  it('the weight sequence covers profile, same value, backdating, delete and re-add, and a lagging clock', () => {
+    const seq = read<{ steps: { now: string; action: string; args: unknown[]; wire: Doc }[] }>('fixtures/sequences/weight.json')
+    const [log, again, back, between, remove, readd, lag, lagRemove, lagReadd] = seq.steps
+    const entry = (d: Doc, date: string) => (d.state.weights as { date: string; kg: number }[]).find((w) => w.date === date)
+    expect(seq.steps.map((s) => s.action)).toEqual(['logWeight', 'logWeight', 'logWeight', 'logWeight', 'removeWeight', 'logWeight', 'logWeight', 'removeWeight', 'logWeight'])
+    expect((log.wire.state.profile as { weightKg: number }).weightKg).toBe(80.4)
+    expect(again.wire.stamps['i:weights:2026-11-02']).toBeGreaterThan(log.wire.stamps['i:weights:2026-11-02'])
+    expect(again.wire.stamps['s:profile']).toBeGreaterThan(log.wire.stamps['s:profile'])
+    expect(entry(back.wire, '2026-10-30')).toEqual({ date: '2026-10-30', kg: 79.8 })
+    expect((back.wire.state.profile as { weightKg: number }).weightKg).toBe(80.4)
+    expect((between.wire.state.weights as { date: string }[]).map((w) => w.date)).toEqual(['2026-10-30', '2026-10-31', '2026-11-02'])
+    expect(remove.wire.tombstones['weights:2026-11-02']).toBeGreaterThan(between.wire.stamps['i:weights:2026-11-02'])
+    expect((remove.wire.state.profile as { weightKg: number }).weightKg).toBe(80.4)
+    expect(readd.wire.stamps['i:weights:2026-11-02']).toBeGreaterThan(remove.wire.tombstones['weights:2026-11-02'])
+    expect(Date.parse(lag.now)).toBeLessThan(readd.wire.stamps['i:weights:2026-11-02'])
+    expect(lag.wire.stamps['i:weights:2026-11-02']).toBe(readd.wire.stamps['i:weights:2026-11-02'] + 1)
+    expect(lagRemove.wire.tombstones['weights:2026-10-31']).toBe(between.wire.stamps['i:weights:2026-10-31'] + 1)
+    expect(lagReadd.wire.stamps['i:weights:2026-10-31']).toBe(lagRemove.wire.tombstones['weights:2026-10-31'] + 1)
+  })
+
+  it('the sparse version 1 document merges into the recorded first version 2 document', async () => {
+    const { merge } = await import('../sync/merge')
+    const { DATA_KEYS } = await import('../store')
+    const f = read<{ remote: Doc; local: Doc; options: { preferRemote: boolean }; expected: Doc; expectedStateKeys: string[]; absentKeys: string[] }>('fixtures/read/legacy-v1.json')
+    expect(f.remote.v).toBe(1)
+    expect(Object.keys(f.remote.state).length).toBeLessThan(DATA_KEYS.length - 5)
+    const merged = merge(f.local as never, f.remote as never, f.options)
+    expect(JSON.parse(JSON.stringify(merged))).toEqual(f.expected)
+    expect(f.expected.v).toBe(2)
+    expect(Object.keys(f.expected.state).sort()).toEqual(f.expectedStateKeys)
+    expect([...f.expectedStateKeys, ...f.absentKeys].sort()).toEqual([...DATA_KEYS].sort())
+    // account values beat the fresh defaults; collections missing on both sides are []
+    expect(f.expected.state.kcalAdjustment).toBe(-100)
+    expect(f.expected.state.sessions).toEqual([])
+    expect(f.expected.state).not.toHaveProperty('meso')
+  })
+
+  it('meso.completed stays true after an older session is deleted, while the cycle position is unfinished', () => {
+    const seq = read<{ steps: { action: string; observed: { completed: boolean; cyclePosition: { done: number; finished: boolean } } }[] }>('fixtures/sequences/meso-completed.json')
+    const [start, set, finish, del] = seq.steps
+    expect(start.observed.completed).toBe(false)
+    expect(set.observed.completed).toBe(false)
+    expect(finish.observed).toMatchObject({ completed: true, cyclePosition: { done: 2, finished: true } })
+    expect(del.action).toBe('deleteSession')
+    expect(del.observed).toMatchObject({ completed: true, cyclePosition: { done: 1, finished: false } })
+  })
+})
+
 describe('contract round trip: social views', () => {
   it('re-running each scenario against the server gives the same responses', async () => {
     const { runSocial } = await import('./social')

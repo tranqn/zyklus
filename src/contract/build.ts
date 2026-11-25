@@ -52,7 +52,8 @@ changes the wire format or a rule.
 | \`i18n/\` | every UI text in de/en/vi (flat keys), legacy name mapping, SEMANTICS.md |
 | \`bodymap.json\` | body map geometry with one region per muscle and view |
 | \`golden/\` | input and output of the real functions (planner, progression, nutrition, meals, flames, sync, days) |
-| \`fixtures/sequences/\` | store actions and the wire document after each step |
+| \`fixtures/sequences/\` | store actions and the wire document after each step (weight, meso-completed with observed values, ...) |
+| \`fixtures/read/\` | read cases: a sparse version 1 sync document and the first version 2 document after the TS merge |
 | \`fixtures/social/\` | expected friend and challenge views of the server |
 | \`testids.json\` | accessibility ids shared by Playwright, the native apps and Maestro |
 
