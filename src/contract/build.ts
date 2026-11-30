@@ -1,5 +1,6 @@
 import { bodymapFile } from './bodymap'
 import { contentFiles } from './content'
+import { defaultsFile } from './defaults'
 import { goldenFiles } from './golden'
 import { i18nFiles } from './i18n'
 import { clipFiles } from './anim3d'
@@ -30,6 +31,7 @@ export async function buildContract(opts: BuildOptions): Promise<Files> {
   add('SOURCE', opts.source + '\n')
   for (const [path, v] of Object.entries(await wireFiles(DATA_KEYS))) add(path, v)
   for (const [path, v] of Object.entries(contentFiles())) add(path, v)
+  add('content/defaults.json', defaultsFile())
   for (const [path, v] of Object.entries(i18nFiles())) add(path, v)
   add('bodymap.json', bodymapFile())
   for (const [path, v] of Object.entries(goldenFiles())) add(path, v)
@@ -57,7 +59,7 @@ changes the wire format or a rule.
 | Path | Contents |
 |---|---|
 | \`wire/\` | the sync document, local backup and account export: rules (README.md) and real examples |
-| \`content/\` | built-in exercises, foods, dishes, programs, mobility, cardio, animation mapping (Lottie + 3D clip versions), legal texts |
+| \`content/\` | built-in exercises, foods, dishes, programs, mobility, cardio, animation mapping (Lottie + 3D clip versions), legal texts, fresh-account defaults (defaults.json) |
 | \`i18n/\` | every UI text in de/en/vi (flat keys), legacy name mapping, SEMANTICS.md |
 | \`bodymap.json\` | body map geometry with one region per muscle and view |
 | \`golden/\` | input and output of the real functions (planner, progression, nutrition, meals, flames, sync, days) |

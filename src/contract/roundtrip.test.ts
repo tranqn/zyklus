@@ -210,6 +210,22 @@ describe('contract round trip: weight and read fixtures', () => {
     expect(lagReadd.wire.stamps['i:weights:2026-10-31']).toBe(lagRemove.wire.tombstones['weights:2026-10-31'] + 1)
   })
 
+  it('content/defaults.json is the fresh-account state of the TS store, on the wire', async () => {
+    const { canon } = await import('../sync/merge')
+    const { DATA_KEYS, emptyState } = await import('../store')
+    const f = read<{ dataKeys: string[]; state: Record<string, unknown>; canon: string }>('content/defaults.json')
+    expect(f.dataKeys).toEqual([...DATA_KEYS])
+    const all = emptyState() as unknown as Record<string, unknown>
+    const expected = JSON.parse(JSON.stringify(Object.fromEntries(DATA_KEYS.map((k) => [k, all[k]]))))
+    expect(f.state).toEqual(expected)
+    expect(f.canon).toBe(canon(f.state))
+    // every data key with a default is present; profile, meso and active start undefined
+    for (const k of ['profile', 'meso', 'active']) expect(f.state).not.toHaveProperty(k)
+    // the legacy fixture's fresh local side starts from the same defaults
+    const legacy = read<{ local: { state: Record<string, unknown> } }>('fixtures/read/legacy-v1.json')
+    for (const [k, v] of Object.entries(f.state)) if (k in legacy.local.state) expect(legacy.local.state[k], k).toEqual(v)
+  })
+
   it('the sparse version 1 document merges into the recorded first version 2 document', async () => {
     const { merge } = await import('../sync/merge')
     const { DATA_KEYS } = await import('../store')
