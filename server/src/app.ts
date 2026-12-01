@@ -38,14 +38,15 @@ export function createApp({ db, cfg, mail, now = Date.now, sleep = (ms) => new P
 
   const limits = {
     register: new RateLimiter(cfg.registerLimit, 60 * 60 * 1000, now),
-    loginIp: new RateLimiter(20, 15 * 60 * 1000, now),
-    loginEmail: new RateLimiter(5, 15 * 60 * 1000, now),
-    forgotIp: new RateLimiter(10, 60 * 60 * 1000, now),
+    // cfg.limits raises these for end-to-end tests only; production runs with the values here
+    loginIp: new RateLimiter(cfg.limits?.loginIp ?? 20, 15 * 60 * 1000, now),
+    loginEmail: new RateLimiter(cfg.limits?.loginEmail ?? 5, 15 * 60 * 1000, now),
+    forgotIp: new RateLimiter(cfg.limits?.forgotIp ?? 10, 60 * 60 * 1000, now),
     forgotEmail: new RateLimiter(3, 60 * 60 * 1000, now),
-    resend: new RateLimiter(3, 60 * 60 * 1000, now),
+    resend: new RateLimiter(cfg.limits?.resend ?? 3, 60 * 60 * 1000, now),
     // every scrypt check costs ~200 ms and 32 MiB, so the routes that verify a password
     // outside of login need a cap of their own
-    password: new RateLimiter(10, 15 * 60 * 1000, now),
+    password: new RateLimiter(cfg.limits?.password ?? 10, 15 * 60 * 1000, now),
     // token redemption is safe through 256-bit tokens alone; this only keeps the log quiet
     tokenIp: new RateLimiter(60, 60 * 60 * 1000, now),
     // a sync writes up to 5 MB and rebuilds the summary; generous for a client, finite for abuse

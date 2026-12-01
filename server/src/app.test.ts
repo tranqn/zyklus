@@ -150,6 +150,13 @@ describe('registration and login', () => {
     // 20 scrypt checks are the point of the exercise, so this one needs longer than the default
   }, 30_000)
 
+  it('takes the login limit from the config when one is set (end-to-end runs raise it)', async () => {
+    app = createApp({ db, cfg: { ...cfg, limits: { loginIp: 2 } }, mail: async (m) => void mails.push(m), now: () => clock, sleep: async () => {} }).app
+    await register()
+    for (let i = 0; i < 2; i++) await call('POST', '/auth/login', { body: { email: 'nam@example.test', password: 'falsch-falsch' } })
+    expect((await call('POST', '/auth/login', { body: { email: 'nam@example.test', password: 'langes-passwort-1' } })).status).toBe(429)
+  })
+
   it('limits registrations per IP', async () => {
     for (let i = 0; i < 5; i++) await register(`u${i}@example.test`)
     expect((await register('u9@example.test')).status).toBe(429)
