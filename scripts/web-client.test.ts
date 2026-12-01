@@ -3,7 +3,7 @@
  * oracle commands `expect pull` and `expect <action>`. The network commands are exercised by the
  * native integration tests against a running server (specs/001-walking-skeleton, T041).
  */
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -152,6 +152,36 @@ describe('web-client state directory', () => {
       globalThis.fetch = real
     }
   })
+
+  it('refuses a session or data without server.json: nobody knows which server the cookie came from', () => {
+    for (const file of ['cookies.json', 'localstorage.json']) {
+      const old = join(dir, file.replace('.json', ''))
+      mkdirSync(old, { mode: 0o700 })
+      writeFileSync(join(old, file), file === 'cookies.json' ? '{"zyk_session":"abc"}' : '{}')
+      expect(() => installShim({ dir: old, server: 'http://127.0.0.1:9999' }), file).toThrow(new RegExp(`holds ${file} but no server.json`))
+      expect(statSync(join(old, file)).isFile()).toBe(true)
+      // an explicit --bind-existing binds it to this server, from then on like any other
+      installShim({ dir: old, server: 'http://127.0.0.1:9999', bindExisting: true }).restore()
+      expect(JSON.parse(readFileSync(join(old, 'server.json'), 'utf8'))).toEqual({ server: 'http://127.0.0.1:9999' })
+      installShim({ dir: old, server: 'http://127.0.0.1:9999' }).restore()
+    }
+    expect(parseArgs(['seed', '--bind-existing', 'x']).flags).toEqual({ 'bind-existing': true })
+  })
+
+  it('refuses an existing directory that group or others can write to, instead of changing its mode', () => {
+    for (const m of [0o770, 0o707, 0o777]) {
+      const open = join(dir, `open-${m.toString(8)}`)
+      mkdirSync(open)
+      chmodSync(open, m)
+      expect(() => installShim({ dir: open, server: 'http://127.0.0.1:9999' })).toThrow(/writable by group or others/)
+      expect(mode(open)).toBe(m)
+    }
+    // readable but not writable for others is accepted (its files are 0600 anyway)
+    const readable = join(dir, 'readable')
+    mkdirSync(readable)
+    chmodSync(readable, 0o755)
+    expect(() => installShim({ dir: readable, server: 'http://127.0.0.1:9999' }).restore()).not.toThrow()
+  })
 })
 
 describe('web-client results', () => {
@@ -167,12 +197,21 @@ describe('web-client results', () => {
     const shim = installShim({ now: T })
     try {
       const c = await loadClient()
-      expect(() => assertFresh(c.useStore.getState() as never)).not.toThrow()
+      const fresh = () => assertFresh(c.useStore.getState() as never, c.emptyState() as never, c.DATA_KEYS)
+      expect(fresh).not.toThrow()
       c.useStore.getState().addFood({ date: '2026-11-02', meal: 'mittag', name: 'Reis', grams: 100, per100: { kcal: 1, protein: 1, carbs: 1, fat: 1 } })
-      expect(() => assertFresh(c.useStore.getState() as never)).toThrow(/already holds data/)
+      expect(fresh).toThrow(/already holds data \(foods\)/)
       c.useStore.getState().reset()
       c.useStore.setState({ profile: profile as never })
-      expect(() => assertFresh(c.useStore.getState() as never)).toThrow(/already holds data/)
+      expect(fresh).toThrow(/already holds data \(profile\)/)
+      // scalars count too: the seed would overwrite them without a trace
+      c.useStore.getState().reset()
+      expect(fresh).not.toThrow()
+      c.useStore.getState().updateSettings({ language: 'en' })
+      expect(fresh).toThrow(/already holds data \(settings\)/)
+      c.useStore.getState().reset()
+      c.useStore.getState().setKcalAdjustment(-100)
+      expect(fresh).toThrow(/already holds data \(kcalAdjustment\)/)
     } finally {
       shim.restore()
     }

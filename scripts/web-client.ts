@@ -22,17 +22,18 @@
  *                                   The server refuses it (426) once it holds a version 2 document.
  *
  * Options: --dir <state dir> (default .web-client, holds localstorage.json, cookies.json and server.json; owner-only
- * access, bound to the first --server it was used with), --server <url>
+ * access, bound to the first --server it was used with; a group- or world-writable one is refused, and so is one
+ * that holds a session or data but no server.json unless --bind-existing binds it to --server), --server <url>
  * (default http://localhost:8787), --origin <url> (default http://localhost:4173, sent as Origin and used as
  * location.origin), --now <ms> (fixed clock), --email/--password (sign in first if there is no session).
  * The time zone is Europe/Berlin like the contract (the launcher sets it). `expect` and `apply` with ids
  * (uid) are not reproducible: use actions without generated ids for the oracle (logWeight, removeWeight, ...).
  */
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildSession } from '../src/domain/progression'
 import { EXERCISES } from '../src/domain/exercises'
-import { canon, COLLECTIONS, merge, type SyncDoc } from '../src/sync/merge'
+import { canon, merge, type SyncDoc } from '../src/sync/merge'
 
 export type Json = Record<string, unknown>
 
@@ -46,7 +47,7 @@ export interface Args {
 }
 
 /** Flags that are only on or off: they never take the next token (`apply logWeight --local 80`). */
-const SWITCHES = new Set(['local', 'remote'])
+const SWITCHES = new Set(['local', 'remote', 'bind-existing'])
 
 /** `<command> [positional...] [--flag value | --flag]`; a flag takes the next token unless that is another flag or the flag is a switch. */
 export function parseArgs(argv: string[]): Args {
@@ -137,6 +138,8 @@ export interface ShimOptions {
   server?: string
   /** fixed clock (ms); undefined = real time */
   now?: number
+  /** bind a state dir that holds a session or data but no server.json to `server` (--bind-existing) */
+  bindExisting?: boolean
 }
 export interface Shim {
   storage: MemoryStorage
@@ -149,19 +152,30 @@ export interface Shim {
 /**
  * The state directory holds the session cookie and the data of one account on one server. The jar
  * keeps names and values only, so the directory itself is bound to the server it was first used with
- * (server.json): another --server is refused instead of being sent that server's cookie.
+ * (server.json): another --server is refused instead of being sent that server's cookie. A directory
+ * from before server.json existed (a session or data, no binding) is refused too: nobody knows which
+ * server its cookie came from. --bind-existing binds it to this one.
  */
-function bindStateDir(dir: string, server: string) {
+function bindStateDir(dir: string, server: string, bindExisting = false) {
   const fresh = !existsSync(dir)
-  mkdirSync(dir, { recursive: true, mode: 0o700 })
-  const held = ['cookies.json', 'localstorage.json', 'server.json'].some((f) => existsSync(join(dir, f)))
-  if (fresh || held) chmodSync(dir, 0o700)
+  if (fresh) mkdirSync(dir, { recursive: true, mode: 0o700 })
+  else {
+    const st = statSync(dir)
+    if (!st.isDirectory()) throw new Error(`state dir ${dir} is not a directory`)
+    // others could swap the session or the data in it: refused, not repaired
+    if (st.mode & 0o022) throw new Error(`state dir ${dir} is writable by group or others (mode ${(st.mode & 0o777).toString(8)}): use a directory only you can write to`)
+  }
   const path = join(dir, 'server.json')
+  const held = ['cookies.json', 'localstorage.json'].filter((f) => existsSync(join(dir, f)))
+  if (fresh || held.length || existsSync(path)) chmodSync(dir, 0o700)
   const normal = new URL(server).href.replace(/\/$/, '')
   if (existsSync(path)) {
     const bound = (readJson(path) as { server?: string }).server
     if (bound !== normal) throw new Error(`state dir ${dir} belongs to ${bound}: use another --dir for ${normal}`)
-  } else writePrivate(path, JSON.stringify({ server: normal }) + '\n')
+  } else {
+    if (held.length && !bindExisting) throw new Error(`state dir ${dir} holds ${held.join(' and ')} but no server.json, so the server they belong to is unknown: delete them and sign in again, or pass --bind-existing to bind them to ${normal}`)
+    writePrivate(path, JSON.stringify({ server: normal }) + '\n')
+  }
 }
 
 type GlobalName = 'localStorage' | 'location' | 'document' | 'window' | 'Date' | 'fetch'
@@ -170,7 +184,7 @@ type GlobalName = 'localStorage' | 'location' | 'document' | 'window' | 'Date' |
 export function installShim(opts: ShimOptions = {}): Shim {
   const origin = opts.origin ?? 'http://localhost:4173'
   const server = (opts.server ?? 'http://localhost:8787').replace(/\/$/, '')
-  if (opts.dir) bindStateDir(opts.dir, server)
+  if (opts.dir) bindStateDir(opts.dir, server, opts.bindExisting)
   const storage = new MemoryStorage(opts.dir ? join(opts.dir, 'localstorage.json') : undefined)
   const jarPath = opts.dir ? join(opts.dir, 'cookies.json') : undefined
   const jar: Record<string, string> = jarPath && existsSync(jarPath) ? (readJson(jarPath) as Record<string, string>) : {}
@@ -383,9 +397,13 @@ export function seedSteps(): SeedStep[] {
   ]
 }
 
-/** The seed assumes an empty account (it edits and removes entries by position): anything else is refused. */
-export function assertFresh(s: Json) {
-  const held = [...(['profile', 'meso', 'active'] as const).filter((k) => s[k] !== undefined), ...Object.keys(COLLECTIONS).filter((k) => Array.isArray(s[k]) && (s[k] as unknown[]).length > 0)]
+/**
+ * The seed assumes an empty account (it edits and removes entries by position, and its scalar steps
+ * would silently overwrite settings, kcalAdjustment, ...): every data key must still equal the
+ * fresh state (`emptyState()`), anything else is refused.
+ */
+export function assertFresh(s: Json, fresh: Json, keys: readonly string[]) {
+  const held = keys.filter((k) => canon(s[k]) !== canon(fresh[k]))
   if (held.length) throw new Error(`the account already holds data (${held.join(', ')}): seed only runs on a fresh account`)
 }
 
@@ -472,7 +490,7 @@ export async function run(argv: string[]): Promise<Json> {
     return { ...(await expectAction(action, rest.map(parseValue), doc, now)) }
   }
 
-  const shim = installShim({ dir: str(flags.dir, 'dir') ?? '.web-client', origin: str(flags.origin, 'origin'), server: str(flags.server, 'server'), now })
+  const shim = installShim({ dir: str(flags.dir, 'dir') ?? '.web-client', origin: str(flags.origin, 'origin'), server: str(flags.server, 'server'), now, bindExisting: flags['bind-existing'] === true })
   let stop: (() => void) | undefined
   try {
     const c = await loadClient()
@@ -504,7 +522,7 @@ export async function run(argv: string[]): Promise<Json> {
         // what the account holds now, not what this directory last saw
         await c.syncNow()
         if (!syncOk({ status: c.useSync.getState().status, bound: c.isBound() })) return report()
-        assertFresh(c.useStore.getState() as unknown as Json)
+        assertFresh(c.useStore.getState() as unknown as Json, c.emptyState() as unknown as Json, c.DATA_KEYS)
         runSeed(c)
         await c.syncNow()
         return report()
