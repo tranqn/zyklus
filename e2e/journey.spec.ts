@@ -543,6 +543,8 @@ test('workout: swap an exercise, remove a set, rest timer, discard', async ({ pa
 
   // swap the first exercise for an alternative of the same movement pattern
   const card = () => page.locator('[data-slot="card"]').first()
+  // the URL changes before the training cards replace the cards of "Heute" ("Diese Woche"): wait for a swap button first
+  await expect(card().getByRole('button', { name: / tauschen$/ })).toBeVisible()
   const name = (await card().getByRole('heading', { level: 3 }).innerText()).trim()
   await card().getByRole('button', { name: `${name} tauschen` }).click()
   await expect(page.getByRole('dialog', { name: 'Übung tauschen' })).toBeVisible()
