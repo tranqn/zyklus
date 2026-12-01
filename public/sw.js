@@ -33,8 +33,13 @@ async function clipResponse(req) {
     }
     // a missing file (the server may answer with index.html and 200) goes to the page as it is
     if (full.status !== 200 || isHtml(full)) return full
-    await cache.put(req.url, full.clone())
-    await pruneAnim(cache, new Request(req.url))
+    // best effort: a full storage only costs the offline copy, the clip still plays
+    try {
+      await cache.put(req.url, full.clone())
+      await pruneAnim(cache, new Request(req.url))
+    } catch {
+      /* not stored */
+    }
     res = full
   }
   const range = req.headers.get('range')
@@ -86,17 +91,29 @@ async function lazyChunks(cache, entry) {
   return [...urls].filter((u) => !entry.includes(u))
 }
 
+/** A file installing needs: fetched fresh, and the SPA fallback (index.html for a missing file) refused. */
+async function required(url, html = false) {
+  const res = await fetch(url, { cache: 'reload' })
+  if (!res.ok || isHtml(res) !== html) throw new Error(`precache: ${url} ${res.status}`)
+  return res
+}
+
 async function precache() {
   const cache = await caches.open(CACHE)
-  await cache.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])
-  // best effort: the shell above is what installing needs, a missing chunk only costs the offline start
-  const res = await fetch('./index.html', { cache: 'reload' }).catch(() => undefined)
-  if (!res?.ok) return
-  const entry = await entryAssets(await res.text())
-  await Promise.all(entry.map((u) => cache.add(u).catch(() => undefined)))
+  // The shell and the entry bundle it points to are installed together or not at all: everything
+  // is fetched first and only then written, the HTML last. If any of it fails, installing fails,
+  // and the working worker keeps its cache (activate would delete the old one).
+  const shell = await required('./index.html', true)
+  const entry = await entryAssets(await shell.clone().text())
+  const files = await Promise.all(entry.map(async (u) => [u, await required(u)]))
+  for (const [u, res] of files) await cache.put(u, res)
+  await cache.put('./', shell.clone())
+  await cache.put('./index.html', shell)
+  // best effort from here: the app starts without them, a missing one only costs that file offline
+  await Promise.all(['./manifest.webmanifest', './icon.svg'].map((u) => required(u).then((res) => cache.put(u, res)).catch(() => undefined)))
   // the pages are fetched by the app at idle time, which on a first visit can be before this worker
   // controls the page: then they never pass through the fetch handler, so they are cached here too
-  await Promise.all((await lazyChunks(cache, entry)).map((u) => cache.add(u).catch(() => undefined)))
+  await Promise.all((await lazyChunks(cache, entry)).map((u) => required(u).then((res) => cache.put(u, res)).catch(() => undefined)))
 }
 
 self.addEventListener('install', (e) => {
@@ -130,7 +147,10 @@ self.addEventListener('fetch', (e) => {
             // the server answers a missing file with index.html and 200: never cache that
             if (res.ok && !isHtml(res)) {
               const copy = res.clone()
-              caches.open(CACHE).then((c) => c.put(e.request, copy).then(() => (anim ? pruneAnim(c, e.request) : pruneAssets(c))))
+              caches
+                .open(CACHE)
+                .then((c) => c.put(e.request, copy).then(() => (anim ? pruneAnim(c, e.request) : pruneAssets(c))))
+                .catch(() => undefined)
             }
             return res
           }),
@@ -144,7 +164,10 @@ self.addEventListener('fetch', (e) => {
         // only navigations may be HTML; anything else that comes back as HTML is the SPA fallback
         if (res.ok && (navigate || !isHtml(res))) {
           const copy = res.clone()
-          caches.open(CACHE).then((c) => c.put(e.request, copy))
+          caches
+            .open(CACHE)
+            .then((c) => c.put(e.request, copy))
+            .catch(() => undefined)
         }
         return res
       })
