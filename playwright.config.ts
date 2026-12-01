@@ -10,6 +10,14 @@ import { API_PORT, DATA_DIR, OUT_DIR, WEB_PORT } from './e2e/env.ts'
  */
 const LIMITS = { REGISTER_LIMIT_PER_HOUR: '1000', LOGIN_IP_LIMIT: '1000', FORGOT_IP_LIMIT: '1000', RESEND_LIMIT: '1000', PASSWORD_LIMIT: '1000' }
 
+/*
+ * GitHub's Linux runners have no GPU: WebKitGTK paints every pixel in software, and at the iPhone's 3x (2x on the SE)
+ * a frame takes seconds, so clicks never see a stable element (CI runs 46689666871, 46757283634; see
+ * docs/review-2026-12-web.md). There the WebKit projects keep their viewport, touch and user agent but draw at 1x.
+ * On macOS (and in real Safari) nothing changes.
+ */
+const linuxWebKit = process.platform === 'linux' ? { deviceScaleFactor: 1 } : {}
+
 export default defineConfig({
   testDir: 'e2e',
   // UX findings of the run are folded into docs/ux-audit/findings.json (see e2e/ux.ts)
@@ -38,8 +46,8 @@ export default defineConfig({
     // Vietnamese users get the full app in Vietnamese (browser language vi-VN)
     { name: 'vi', use: { ...devices['Pixel 7'], locale: 'vi-VN' }, testMatch: /vi\.spec/ },
     // Safari engine: the iPhone is where the PWA is most likely to break (viewport units, safe areas, media)
-    { name: 'webkit-iphone', use: { ...devices['iPhone 15'] }, testMatch: /journey|smoke/ },
-    { name: 'webkit-se', use: { ...devices['iPhone SE'] }, testMatch: /journey/ },
+    { name: 'webkit-iphone', use: { ...devices['iPhone 15'], ...linuxWebKit }, testMatch: /journey|smoke/ },
+    { name: 'webkit-se', use: { ...devices['iPhone SE'], ...linuxWebKit }, testMatch: /journey/ },
     { name: 'vi-small', use: { ...devices['iPhone SE'], browserName: 'chromium', locale: 'vi-VN', viewport: { width: 320, height: 568 } }, testMatch: /vi\.spec/, grep: /overflow/ },
   ],
   webServer: [
