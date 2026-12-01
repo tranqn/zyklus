@@ -271,7 +271,7 @@ test('every main route renders without console errors', async ({ page }) => {
 })
 
 test('account: register, data syncs to a second device, logout clears it', async ({ browser }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(Math.max(60_000, test.info().project.timeout))
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`
   const password = 'ein-langes-test-passwort'
 
@@ -347,7 +347,7 @@ test('settings: data from before an account switch can be restored or discarded'
 })
 
 test('test ids: sign-up, onboarding, a food entry and a workout through the shared vocabulary', async ({ page }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(Math.max(60_000, test.info().project.timeout))
   const id = (x: string) => page.getByTestId(x)
   const email = `e2e-ids-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`
   await page.goto('/')

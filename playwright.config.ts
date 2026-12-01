@@ -17,6 +17,8 @@ const LIMITS = { REGISTER_LIMIT_PER_HOUR: '1000', LOGIN_IP_LIMIT: '1000', FORGOT
  * On macOS (and in real Safari) nothing changes.
  */
 const linuxWebKit = process.platform === 'linux' ? { deviceScaleFactor: 1 } : {}
+/** Even at 1x a WebKitGTK frame stays slow there; the longest flows (two devices) need more than the default time. */
+const linuxWebKitTimeout = process.platform === 'linux' ? { timeout: 120_000 } : {}
 
 export default defineConfig({
   testDir: 'e2e',
@@ -46,8 +48,8 @@ export default defineConfig({
     // Vietnamese users get the full app in Vietnamese (browser language vi-VN)
     { name: 'vi', use: { ...devices['Pixel 7'], locale: 'vi-VN' }, testMatch: /vi\.spec/ },
     // Safari engine: the iPhone is where the PWA is most likely to break (viewport units, safe areas, media)
-    { name: 'webkit-iphone', use: { ...devices['iPhone 15'], ...linuxWebKit }, testMatch: /journey|smoke/ },
-    { name: 'webkit-se', use: { ...devices['iPhone SE'], ...linuxWebKit }, testMatch: /journey/ },
+    { name: 'webkit-iphone', use: { ...devices['iPhone 15'], ...linuxWebKit }, ...linuxWebKitTimeout, testMatch: /journey|smoke/ },
+    { name: 'webkit-se', use: { ...devices['iPhone SE'], ...linuxWebKit }, ...linuxWebKitTimeout, testMatch: /journey/ },
     { name: 'vi-small', use: { ...devices['iPhone SE'], browserName: 'chromium', locale: 'vi-VN', viewport: { width: 320, height: 568 } }, testMatch: /vi\.spec/, grep: /overflow/ },
   ],
   webServer: [

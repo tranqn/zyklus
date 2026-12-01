@@ -269,7 +269,7 @@ test.describe('nutrition with Open Food Facts', () => {
   test.use({ serviceWorkers: 'block' })
 
   test('nutrition: Open Food Facts search, barcode, own food, edit, delete, like yesterday, micronutrients', async ({ page }, info) => {
-    test.setTimeout(60_000)
+    test.setTimeout(Math.max(60_000, test.info().project.timeout))
     await onboard(page)
     await page.getByRole('link', { name: 'Ernährung' }).click()
     await audit(page, 'ernaehrung', ux(info.project.name))
@@ -358,7 +358,7 @@ test.describe('nutrition with Open Food Facts', () => {
 // ---------------------------------------------------------------------------------------------
 
 test('progress: weight, measurements, strength, calendar, history, body map, meso review', async ({ page }, info) => {
-  test.setTimeout(60_000)
+  test.setTimeout(Math.max(60_000, test.info().project.timeout))
   await onboard(page)
 
   // one finished workout with a test set gives the strength, history and review screens something to show
@@ -464,7 +464,7 @@ test('progress: weight, measurements, strength, calendar, history, body map, mes
 // ---------------------------------------------------------------------------------------------
 
 test('plan: slot editor, add from the library, own exercise, exclude, regenerate', async ({ page }, info) => {
-  test.setTimeout(60_000)
+  test.setTimeout(Math.max(60_000, test.info().project.timeout))
   await onboard(page)
   await page.getByRole('link', { name: 'Plan' }).click()
   await audit(page, 'plan', ux(info.project.name))
@@ -534,7 +534,7 @@ test('plan: slot editor, add from the library, own exercise, exclude, regenerate
 })
 
 test('workout: swap an exercise, remove a set, rest timer, discard', async ({ page }, info) => {
-  test.setTimeout(60_000)
+  test.setTimeout(Math.max(60_000, test.info().project.timeout))
   const errors = watchConsole(page)
   await onboard(page)
   await page.getByRole('button', { name: 'Training starten' }).click()
@@ -596,7 +596,7 @@ test('workout: swap an exercise, remove a set, rest timer, discard', async ({ pa
 // ---------------------------------------------------------------------------------------------
 
 test('more: vacation and sick mode, knowledge page, every setting', async ({ page }, info) => {
-  test.setTimeout(90_000)
+  test.setTimeout(Math.max(90_000, test.info().project.timeout))
   await onboard(page)
   const settings = () => page.evaluate(() => JSON.parse(localStorage.getItem('zyklus-v1') ?? '{}').state)
 
@@ -724,7 +724,7 @@ async function anotherPhone(browser: Browser): Promise<{ page: Page; context: Br
 }
 
 test('friends: invite link, name card, enter a code, remove, challenges, join by link, replay after sign-in', async ({ page: a, browser }, info) => {
-  test.setTimeout(120_000)
+  test.setTimeout(Math.max(120_000, test.info().project.timeout))
   await stubShare(a)
   await onboard(a)
   await a.goto('/#/freunde')
