@@ -63,21 +63,26 @@ export async function ownAddress(context: BrowserContext) {
   const ip = `10.${(process.pid % 250) + 1}.${Math.floor(ipCounter / 250) % 250}.${(ipCounter++ % 250) + 1}`
   // extra headers rather than a route: WebKit ignores a header override in route.continue()
   await context.setExtraHTTPHeaders({ 'x-forwarded-for': ip })
-  await withoutBackdropBlurOnLinuxWebKit(context)
+  await lighterPaintingOnLinuxWebKit(context)
 }
 
 /**
  * CI runners have no GPU, so WebKitGTK paints `backdrop-filter` in software. Screens with many glass buttons then take
  * 10 to 45 s per frame and no click ever sees a stable element (CI run 46689666871, docs/review-2026-12-web.md).
- * Only there the blur is switched off; layout, viewport units, video and the PWA are still tested in WebKit, and no
- * test asserts on the blur itself. WebKit on macOS and real Safari keep it.
+ * The full-screen colour fields behind everything (`body::before`, 36 s drift) and the scroll-driven glass sheen on
+ * `:root` repaint the whole page every frame, which costs the same there (CI run 46750987345: sheets and dialogs).
+ * Only there the blur and these two decorative animations are switched off; layout, viewport units, video, the
+ * exercise animations and the PWA are still tested in WebKit, and no test asserts on them. WebKit on macOS and real
+ * Safari keep everything.
  */
-async function withoutBackdropBlurOnLinuxWebKit(context: BrowserContext) {
+async function lighterPaintingOnLinuxWebKit(context: BrowserContext) {
   if (process.platform !== 'linux' || context.browser()?.browserType().name() !== 'webkit') return
   await context.addInitScript(() => {
     const add = () => {
       const style = document.createElement('style')
-      style.textContent = '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'
+      style.textContent =
+        '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
+        ':root,body::before{animation:none!important}'
       document.documentElement.appendChild(style)
     }
     if (document.documentElement) add()
