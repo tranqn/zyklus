@@ -3,7 +3,7 @@
  * oracle commands `expect pull` and `expect <action>`. The network commands are exercised by the
  * native integration tests against a running server (specs/001-walking-skeleton, T041).
  */
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ vi.hoisted(() => {
 })
 
 import { canon, merge, type SyncDoc } from '../src/sync/merge'
-import { docOf, expectAction, expectPull, installShim, loadClient, MemoryStorage, parseArgs, parseValue, run, seedSteps } from './web-client'
+import { assertFresh, docOf, expectAction, expectPull, installShim, loadClient, main, MemoryStorage, parseArgs, parseValue, run, seedSteps, syncOk } from './web-client'
 
 beforeEach(() => {
   // every call needs its own store and engine: both keep module state
@@ -31,6 +31,11 @@ describe('web-client arguments', () => {
       positional: ['logWeight', '80.4'],
       flags: { base: 'f.json', now: '123', local: true, dir: 'x' },
     })
+  })
+
+  it('a switch never takes the next token: --local and --remote are only on or off', () => {
+    expect(parseArgs(['apply', 'logWeight', '--local', '80.4', '2026-11-02'])).toEqual({ command: 'apply', positional: ['logWeight', '80.4', '2026-11-02'], flags: { local: true } })
+    expect(parseArgs(['dump-canon', '--remote', 'x'])).toEqual({ command: 'dump-canon', positional: ['x'], flags: { remote: true } })
   })
 
   it('reads action arguments as JSON, else as plain strings', () => {
@@ -99,6 +104,101 @@ describe('web-client shim', () => {
     } finally {
       shim.restore()
       globalThis.fetch = real
+    }
+  })
+})
+
+describe('web-client state directory', () => {
+  let dir: string
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'web-client-'))
+  })
+  afterEach(() => rmSync(dir, { recursive: true, force: true }))
+  const mode = (p: string) => statSync(p).mode & 0o777
+
+  it('keeps the session cookie and the data readable by the owner only', async () => {
+    const real = globalThis.fetch
+    globalThis.fetch = (async () => new Response('{}', { headers: { 'set-cookie': 'zyk_session=abc; Path=/api' } })) as typeof fetch
+    const state = join(dir, 'state')
+    const shim = installShim({ dir: state, server: 'http://127.0.0.1:9999' })
+    try {
+      await fetch('/api/auth/me')
+      localStorage.setItem('k', 'v')
+      expect(mode(state)).toBe(0o700)
+      expect(mode(join(state, 'cookies.json'))).toBe(0o600)
+      expect(mode(join(state, 'localstorage.json'))).toBe(0o600)
+    } finally {
+      shim.restore()
+      globalThis.fetch = real
+    }
+  })
+
+  it('belongs to one server: another --server is refused, so its cookie never goes elsewhere', async () => {
+    const calls: Headers[] = []
+    const real = globalThis.fetch
+    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+      calls.push(new Headers(init.headers))
+      return new Response('{}', { headers: { 'set-cookie': 'zyk_session=abc; Path=/api' } })
+    }) as typeof fetch
+    try {
+      const a = installShim({ dir, server: 'http://127.0.0.1:9999/' })
+      await fetch('/api/auth/me')
+      a.restore()
+      expect(() => installShim({ dir, server: 'https://other.example.test' })).toThrow(/belongs to http:\/\/127\.0\.0\.1:9999/)
+      expect(calls).toHaveLength(1)
+      // the same server again is fine
+      installShim({ dir, server: 'http://127.0.0.1:9999' }).restore()
+    } finally {
+      globalThis.fetch = real
+    }
+  })
+})
+
+describe('web-client results', () => {
+  it('a command that promises a sync succeeds only when the bound account synced', () => {
+    expect(syncOk({ status: 'ok', bound: true })).toBe(true)
+    expect(syncOk({ status: 'offline', bound: true })).toBe(false)
+    expect(syncOk({ status: 'idle', bound: false })).toBe(false)
+    expect(syncOk({ status: 'ok', bound: false })).toBe(false)
+    expect(syncOk({ status: 'error', bound: true })).toBe(false)
+  })
+
+  it('seed refuses an account that already holds data', async () => {
+    const shim = installShim({ now: T })
+    try {
+      const c = await loadClient()
+      expect(() => assertFresh(c.useStore.getState() as never)).not.toThrow()
+      c.useStore.getState().addFood({ date: '2026-11-02', meal: 'mittag', name: 'Reis', grams: 100, per100: { kcal: 1, protein: 1, carbs: 1, fat: 1 } })
+      expect(() => assertFresh(c.useStore.getState() as never)).toThrow(/already holds data/)
+      c.useStore.getState().reset()
+      c.useStore.setState({ profile: profile as never })
+      expect(() => assertFresh(c.useStore.getState() as never)).toThrow(/already holds data/)
+    } finally {
+      shim.restore()
+    }
+  })
+
+  it('main returns only after stdout took the whole line, so process.exit cannot cut it off', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'web-client-'))
+    let release: (() => void) | undefined
+    const written: string[] = []
+    const spy = vi.spyOn(process.stdout, 'write').mockImplementation(((chunk: string, cb?: () => void) => {
+      written.push(chunk)
+      release = cb
+      return false
+    }) as never)
+    try {
+      let done = false
+      const p = main(['apply', 'setKcalAdjustment', '100', '--local', '--dir', dir]).then((code) => ((done = true), code))
+      await vi.waitFor(() => expect(written).toHaveLength(1))
+      await new Promise((r) => setTimeout(r, 20))
+      expect(done).toBe(false)
+      release!()
+      expect(await p).toBe(0)
+      expect(JSON.parse(written[0]).ok).toBe(true)
+    } finally {
+      spy.mockRestore()
+      rmSync(dir, { recursive: true, force: true })
     }
   })
 })

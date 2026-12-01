@@ -5,9 +5,11 @@
  *
  *   pnpm web-client <command> [args] [options]
  *
- * Commands (every command prints one JSON line on stdout):
+ * Commands (every command prints one JSON line on stdout; exit 0 only if `ok`, and for commands that sync
+ * `ok` means the signed-in account's data reached the server):
  *   login <email> <password>        sign in through the engine (adopts the account, first pull)
- *   seed                            apply the built-in seed (all data keys) through real store actions and sync
+ *   seed                            apply the built-in seed (all data keys) through real store actions and sync;
+ *                                   only on a fresh account (no profile, plan or entries after a first sync)
  *   sync                            pull, merge, push if needed (the engine's syncNow)
  *   apply <action> [args...]        run one store action (args: JSON, else string) and sync; --local skips the sync
  *   expect <action> [args...]       PURE, no network, no files: apply the action in TS to the server document
@@ -19,17 +21,18 @@
  *                                   logs in raw, so no version 2 document is pushed first); default: a sparse one.
  *                                   The server refuses it (426) once it holds a version 2 document.
  *
- * Options: --dir <state dir> (default .web-client, holds localstorage.json and cookies.json), --server <url>
+ * Options: --dir <state dir> (default .web-client, holds localstorage.json, cookies.json and server.json; owner-only
+ * access, bound to the first --server it was used with), --server <url>
  * (default http://localhost:8787), --origin <url> (default http://localhost:4173, sent as Origin and used as
  * location.origin), --now <ms> (fixed clock), --email/--password (sign in first if there is no session).
  * The time zone is Europe/Berlin like the contract (the launcher sets it). `expect` and `apply` with ids
  * (uid) are not reproducible: use actions without generated ids for the oracle (logWeight, removeWeight, ...).
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildSession } from '../src/domain/progression'
 import { EXERCISES } from '../src/domain/exercises'
-import { canon, merge, type SyncDoc } from '../src/sync/merge'
+import { canon, COLLECTIONS, merge, type SyncDoc } from '../src/sync/merge'
 
 export type Json = Record<string, unknown>
 
@@ -42,7 +45,10 @@ export interface Args {
   flags: Record<string, string | true>
 }
 
-/** `<command> [positional...] [--flag value | --flag]`; a flag takes the next token unless that is another flag. */
+/** Flags that are only on or off: they never take the next token (`apply logWeight --local 80`). */
+const SWITCHES = new Set(['local', 'remote'])
+
+/** `<command> [positional...] [--flag value | --flag]`; a flag takes the next token unless that is another flag or the flag is a switch. */
 export function parseArgs(argv: string[]): Args {
   const [command = '', ...rest] = argv
   const positional: string[] = []
@@ -55,7 +61,7 @@ export function parseArgs(argv: string[]): Args {
     }
     const eq = t.indexOf('=')
     if (eq > 0) flags[t.slice(2, eq)] = t.slice(eq + 1)
-    else if (rest[i + 1] !== undefined && !rest[i + 1].startsWith('--')) flags[t.slice(2)] = rest[++i]
+    else if (!SWITCHES.has(t.slice(2)) && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--')) flags[t.slice(2)] = rest[++i]
     else flags[t.slice(2)] = true
   }
   return { command, positional, flags }
@@ -82,6 +88,12 @@ export function docOf(raw: unknown): SyncDoc {
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'))
 
+/** Session token and account data: written readable by the owner only, whatever the umask. */
+function writePrivate(path: string, text: string) {
+  writeFileSync(path, text, { mode: 0o600 })
+  chmodSync(path, 0o600)
+}
+
 // ---------------------------------------------------------------------------------------------
 // shim: localStorage (a file), cookies (a file), clock, window/document/location, fetch
 
@@ -96,7 +108,7 @@ export class MemoryStorage {
   private flush() {
     if (!this.path) return
     const tmp = `${this.path}.tmp`
-    writeFileSync(tmp, JSON.stringify(Object.fromEntries(this.m), null, 1))
+    writePrivate(tmp, JSON.stringify(Object.fromEntries(this.m), null, 1))
     renameSync(tmp, this.path)
   }
   getItem = (k: string) => this.m.get(k) ?? null
@@ -134,17 +146,35 @@ export interface Shim {
   restore(): void
 }
 
+/**
+ * The state directory holds the session cookie and the data of one account on one server. The jar
+ * keeps names and values only, so the directory itself is bound to the server it was first used with
+ * (server.json): another --server is refused instead of being sent that server's cookie.
+ */
+function bindStateDir(dir: string, server: string) {
+  const fresh = !existsSync(dir)
+  mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const held = ['cookies.json', 'localstorage.json', 'server.json'].some((f) => existsSync(join(dir, f)))
+  if (fresh || held) chmodSync(dir, 0o700)
+  const path = join(dir, 'server.json')
+  const normal = new URL(server).href.replace(/\/$/, '')
+  if (existsSync(path)) {
+    const bound = (readJson(path) as { server?: string }).server
+    if (bound !== normal) throw new Error(`state dir ${dir} belongs to ${bound}: use another --dir for ${normal}`)
+  } else writePrivate(path, JSON.stringify({ server: normal }) + '\n')
+}
+
 type GlobalName = 'localStorage' | 'location' | 'document' | 'window' | 'Date' | 'fetch'
 
 /** Replace globals, remember the originals; restore() puts them back (the tests share one process). */
 export function installShim(opts: ShimOptions = {}): Shim {
   const origin = opts.origin ?? 'http://localhost:4173'
   const server = (opts.server ?? 'http://localhost:8787').replace(/\/$/, '')
-  if (opts.dir) mkdirSync(opts.dir, { recursive: true })
+  if (opts.dir) bindStateDir(opts.dir, server)
   const storage = new MemoryStorage(opts.dir ? join(opts.dir, 'localstorage.json') : undefined)
   const jarPath = opts.dir ? join(opts.dir, 'cookies.json') : undefined
   const jar: Record<string, string> = jarPath && existsSync(jarPath) ? (readJson(jarPath) as Record<string, string>) : {}
-  const saveJar = () => jarPath && writeFileSync(jarPath, JSON.stringify(jar, null, 1))
+  const saveJar = () => jarPath && writePrivate(jarPath, JSON.stringify(jar, null, 1))
   const clock: { now?: number } = { now: opts.now }
 
   const RealDate = globalThis.Date
@@ -353,6 +383,18 @@ export function seedSteps(): SeedStep[] {
   ]
 }
 
+/** The seed assumes an empty account (it edits and removes entries by position): anything else is refused. */
+export function assertFresh(s: Json) {
+  const held = [...(['profile', 'meso', 'active'] as const).filter((k) => s[k] !== undefined), ...Object.keys(COLLECTIONS).filter((k) => Array.isArray(s[k]) && (s[k] as unknown[]).length > 0)]
+  if (held.length) throw new Error(`the account already holds data (${held.join(', ')}): seed only runs on a fresh account`)
+}
+
+/**
+ * Did a command that promises a sync reach the server? Only a finished sync ('ok') of data bound
+ * to the signed-in account counts: offline, an expired session (user gone, 'idle') or an error do not.
+ */
+export const syncOk = ({ status, bound }: { status: string; bound: boolean }) => status === 'ok' && bound
+
 function runSeed(c: Client) {
   for (const [action, args] of seedSteps()) callAction(c, action, args(c.useStore.getState() as unknown as S))
 }
@@ -438,10 +480,11 @@ export async function run(argv: string[]): Promise<Json> {
     const signedIn = () => !!c.useSync.getState().user
     const email = str(flags.email, 'email')
     const password = str(flags.password, 'password')
-    const report = (extra: Json = {}): Json => {
+    /** `synced`: the command promises an upload, so ok needs a finished sync of the bound account */
+    const report = (extra: Json = {}, synced = true): Json => {
       const sync = c.useSync.getState()
       const doc = toDoc(c)
-      return { ok: sync.status !== 'error', status: sync.status, ...(sync.error ? { error: sync.error } : {}), rev: (c.useStore.getState() as { rev?: number }).rev ?? 0, canon: canon(wire(doc)), ...extra }
+      return { ok: synced ? syncOk({ status: sync.status, bound: c.isBound() }) : sync.status !== 'error', status: sync.status, ...(sync.error ? { error: sync.error } : {}), rev: (c.useStore.getState() as { rev?: number }).rev ?? 0, canon: canon(wire(doc)), ...extra }
     }
     const session = async () => {
       if (!signedIn() && email && password) await c.login(email, password)
@@ -458,6 +501,10 @@ export async function run(argv: string[]): Promise<Json> {
       }
       case 'seed':
         await session()
+        // what the account holds now, not what this directory last saw
+        await c.syncNow()
+        if (!syncOk({ status: c.useSync.getState().status, bound: c.isBound() })) return report()
+        assertFresh(c.useStore.getState() as unknown as Json)
         runSeed(c)
         await c.syncNow()
         return report()
@@ -471,10 +518,10 @@ export async function run(argv: string[]): Promise<Json> {
         if (!flags.local) await session()
         callAction(c, action, rest.map(parseValue))
         if (!flags.local) await c.syncNow()
-        return report()
+        return report({}, !flags.local)
       }
       case 'dump-canon': {
-        if (!flags.remote) return report()
+        if (!flags.remote) return report({}, false)
         const account = await rawAccount(c, email, password)
         const res = await raw(account, 'GET', '/state')
         const data = res.body.data
@@ -503,10 +550,14 @@ export async function run(argv: string[]): Promise<Json> {
 export async function main(argv: string[]): Promise<number> {
   try {
     const result = await run(argv)
-    process.stdout.write(JSON.stringify(result) + '\n')
+    // the launcher calls process.exit(): a pipe on macOS is written asynchronously, so wait until
+    // the whole line went out, or a large document reaches the reader cut off
+    await write(process.stdout, JSON.stringify(result) + '\n')
     return result.ok === false ? 1 : 0
   } catch (e) {
-    process.stderr.write(`web-client: ${e instanceof Error ? e.message : String(e)}\n`)
+    await write(process.stderr, `web-client: ${e instanceof Error ? e.message : String(e)}\n`)
     return 2
   }
 }
+
+const write = (stream: NodeJS.WriteStream, text: string) => new Promise<void>((resolve) => stream.write(text, () => resolve()))
