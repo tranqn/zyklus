@@ -38,6 +38,9 @@ async function accepting(page: Page, action: () => Promise<void>) {
   await action()
 }
 
+/** the sign-in form's draft (tab, e-mail, consent) in sessionStorage; signing in in any way deletes it */
+const authDraft = (page: Page) => page.evaluate(() => sessionStorage.getItem('zyklus-auth-draft'))
+
 const storedProfile = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('zyklus-v1') ?? '{}').state?.profile ?? null)
 
 // ---------------------------------------------------------------------------------------------
@@ -95,8 +98,11 @@ test.describe('auth', () => {
     await page.getByRole('button', { name: 'Link erneut senden' }).click()
     await expect(page.getByRole('heading', { name: 'Schau in dein Postfach' })).toBeVisible()
     // the new mail carries a working link
+    expect(await authDraft(page)).toContain(email)
     await page.goto(await mailLink(page, email, 'verify', since))
     await expect(page.getByRole('heading', { name: 'E-Mail bestätigt' })).toBeVisible()
+    // confirming signs in, so the typed address is not kept for this tab any longer
+    expect(await authDraft(page)).toBeNull()
     await page.getByRole('button', { name: 'Zur App' }).click()
     await expect(page.getByLabel('Wie dürfen wir dich nennen? (optional)')).toBeVisible()
 
@@ -119,6 +125,7 @@ test.describe('auth', () => {
     await expect(page.getByRole('dialog').getByText(/eine Stunde gültig/)).toBeVisible()
     await page.getByRole('dialog').getByRole('button', { name: 'Okay' }).click()
 
+    expect(await authDraft(page)).not.toBeNull()
     await page.goto(await mailLink(page, email, 'reset', since))
     await expect(page.getByRole('heading', { name: 'Neues Passwort' })).toBeVisible()
     await audit(page, 'konto-passwort', ux(info.project.name))
@@ -131,6 +138,7 @@ test.describe('auth', () => {
     await page.getByRole('button', { name: 'Passwort speichern' }).click()
     // the reset signs the account in again and its data comes back
     await expect(page.getByRole('heading', { name: /Testi/ })).toBeVisible()
+    expect(await authDraft(page)).toBeNull()
 
     // the old password is gone, the new one works on another device
     const other = await browser.newPage()

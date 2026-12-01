@@ -25,6 +25,7 @@ function readDraft(): { mode: 'login' | 'register'; email: string; consent: bool
   }
 }
 
+/** Every way of signing in ends the draft (the privacy policy promises it): the form, the confirmation link and the reset. */
 function clearDraft() {
   try {
     sessionStorage.removeItem(DRAFT)
@@ -245,7 +246,10 @@ export function VerifyPage() {
     if (started.current) return
     started.current = true
     verifyEmail(token)
-      .then(() => setState('ok'))
+      .then(() => {
+        clearDraft()
+        setState('ok')
+      })
       .catch((e) => {
         setState('error')
         setError(message(e))
@@ -307,6 +311,7 @@ export function ResetPage() {
             setError('')
             try {
               await resetPassword(token, pw)
+              clearDraft()
               toast(tr('account.passwordChangedIn'))
               nav('/', { replace: true })
             } catch (err) {
