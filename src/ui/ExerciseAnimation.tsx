@@ -79,6 +79,27 @@ function ExerciseClip({ clip, label, size = 320, onError }: { clip: string; labe
     else v.pause()
   }, [playing, dark, clip])
   const base = clipBase(clip, dark)
+  // WebKit does not always fire `error` at a failed <source>: a video that is left without any
+  // source to load (NETWORK_NO_SOURCE, nothing loaded) counts as failed too. Seen twice in a row,
+  // so the moment the resource selection starts (it passes through that state) does not count.
+  const failed = useRef(onError)
+  useEffect(() => {
+    failed.current = onError
+  })
+  useEffect(() => {
+    const el = video.current
+    if (!el) return
+    let seen = 0
+    const id = window.setInterval(() => {
+      if (el.readyState > 0) return window.clearInterval(id)
+      seen = el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ? seen + 1 : 0
+      if (seen >= 2) {
+        window.clearInterval(id)
+        failed.current()
+      }
+    }, 500)
+    return () => window.clearInterval(id)
+  }, [base])
   const v = `?v=${clipVersion(clip)}`
   return (
     <figure style={{ margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
