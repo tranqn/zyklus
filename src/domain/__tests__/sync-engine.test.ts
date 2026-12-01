@@ -638,6 +638,32 @@ describe('sync engine: a planned meal is booked as a unit', () => {
   })
 })
 
+describe('sync engine: deleting all data', () => {
+  it('a device whose clock runs behind still deletes profile, plan and entries everywhere', async () => {
+    const acc = server.add('a@example.test')
+    const a = await device()
+    await a.engine.login('a@example.test', 'pw')
+    a.store.setState({ profile: { name: 'Konto', daysPerWeek: 3, weightKg: 80 } as never })
+    a.s.addFood(meal('Apfel'))
+    await a.sync()
+    const b = await device()
+    await b.engine.login('a@example.test', 'pw')
+    expect(b.s.profile).toBeDefined()
+    // b's clock is an hour behind the one that stamped the profile and the entry
+    vi.setSystemTime(T0 - 3_600_000)
+    b.s.reset()
+    await b.sync()
+    expect(b.s.profile).toBeUndefined()
+    expect(b.s.foods).toEqual([])
+    const stored = server.doc(acc)!.data
+    expect(stored.state.profile).toBeUndefined()
+    expect(stored.state.foods).toEqual([])
+    await a.sync()
+    expect(a.s.profile).toBeUndefined()
+    expect(a.s.foods).toEqual([])
+  })
+})
+
 describe('sync engine: restoring a backup', () => {
   /** the backup file, as SettingsPage exportData writes it */
   const backupOf = async (d: Awaited<ReturnType<typeof device>>) => JSON.stringify((await import('../../store')).backupOf(d.store.getState()))

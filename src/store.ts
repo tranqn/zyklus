@@ -522,8 +522,10 @@ export const useStore = create<State & Actions>()(
       reset() {
         // "delete all data" includes data kept from before an account switch
         discardStash()
-        // `initial` has no profile, meso or active: set() merges, so they are named to be cleared
-        set({ ...initial, profile: undefined, meso: undefined, active: undefined })
+        // `initial` has no profile, meso or active: set() merges, so they are named to be cleared.
+        // syncMeta stays (as in importData): the sync tracker stamps every cleared value and item
+        // above its current stamp, so the deletion wins on every device even if this clock lags.
+        set({ ...initial, syncMeta: get().syncMeta, profile: undefined, meso: undefined, active: undefined })
       },
     }),
     {
