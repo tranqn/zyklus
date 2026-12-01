@@ -67,12 +67,19 @@ bestätigt. Wo es ging, kam der Test zuerst und war rot.
   `RESEND_LIMIT`, `PASSWORD_LIMIT` heben die Kapazität an (Fenster unverändert), gesetzt nur im
   E2E-Webserver. Ohne Variable gelten die eingebauten Werte; ungültige Werte verhindern den Start.
 
+- Vertrag 1.3.1 (2b6ca91): assets ohne `index`, Datenschutzsatz zum Anmeldeentwurf.
+- Nachprüfung (Claude, a30ad70..2b6ca91): Auth-Limit-Overrides werden mit NODE_ENV=production abgelehnt,
+  REGISTER_LIMIT_PER_HOUR wird wie die übrigen Limits geprüft (config.test.ts).
+
 ## Offen
+
+- sw.js: Der Navigations-Handler ersetzt die gecachte Offline-Hülle auch dann, wenn ihr Bundle noch nicht im
+  Cache liegt (bestand schon vorher, Nachprüfung Claude). Folge-Fix.
+- playwright.config.ts: `outputDir` und `docs/ux-audit/shots` sind zwischen parallelen Läufen noch geteilt.
+- scripts/web-client.ts: alte Zustandsordner ohne server.json werden still an den neuen Server gebunden.
 
 - build.py direkt aufgerufen (ohne batch.py) kann weiter alte Frames hinterlassen. Den Fix in
   build.py mit der nächsten Pipeline-Änderung bündeln, die ohnehin alles neu rendert.
-- Vertragsinhalt hat sich geändert (assets ohne `index`, Datenschutztext). CONTRACT_VERSION ist
-  noch 1.3.0; ein Patch 1.3.1 vor dem nächsten Export ist zu entscheiden.
 - Native Apps: „Alle Daten löschen“ muss dort ebenfalls die Stempel behalten (Vertragsregel ist
   schon beschrieben, ein eigener Golden-Fall fehlt).
 - Retries in CI hängen Rohbefunde des fehlgeschlagenen Versuchs mit an (zählt doppelt, ersetzt

@@ -27,15 +27,20 @@ const LIMIT_ENV: Record<LimitName, string> = {
   password: 'PASSWORD_LIMIT',
 }
 
-/** Only the overrides that are set; a value that is not a positive whole number stops the start. */
+/** `undefined` when unset; a value that is not a positive whole number stops the start. */
+function positiveInt(key: string, raw: string | undefined): number | undefined {
+  if (raw === undefined) return undefined
+  const n = Number(raw)
+  if (raw.trim() === '' || !Number.isInteger(n) || n < 1) throw new Error(`config: ${key} must be a positive whole number`)
+  return n
+}
+
+/** Only the overrides that are set. */
 function limitOverrides(env: Record<string, string | undefined>): Partial<Record<LimitName, number>> {
   const out: Partial<Record<LimitName, number>> = {}
   for (const [name, key] of Object.entries(LIMIT_ENV) as [LimitName, string][]) {
-    const raw = env[key]
-    if (raw === undefined) continue
-    const n = Number(raw)
-    if (raw.trim() === '' || !Number.isInteger(n) || n < 1) throw new Error(`config: ${key} must be a positive whole number`)
-    out[name] = n
+    const n = positiveInt(key, env[key])
+    if (n !== undefined) out[name] = n
   }
   return out
 }
@@ -51,6 +56,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     const missing = (['APP_ORIGIN', 'SMTP_HOST', 'MAIL_FROM'] as const).filter((k) => !env[k])
     if (missing.length) throw new Error(`config: ${missing.join(', ')} must be set when NODE_ENV=production`)
     if (!env.APP_ORIGIN!.startsWith('https://')) throw new Error('config: APP_ORIGIN must be https in production')
+    // The auth limit overrides exist for the end-to-end suite only; in production they would quietly widen brute-force windows.
+    const overrides = Object.values(LIMIT_ENV).filter((k) => env[k] !== undefined)
+    if (overrides.length) throw new Error(`config: ${overrides.join(', ')} must not be set when NODE_ENV=production`)
   }
   const appOrigin = env.APP_ORIGIN ?? 'http://localhost:5173'
   return {
@@ -68,7 +76,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
         }
       : undefined,
     mailFrom: env.MAIL_FROM ?? 'Zyklus <noreply@localhost>',
-    registerLimit: Number(env.REGISTER_LIMIT_PER_HOUR ?? 5),
+    registerLimit: positiveInt('REGISTER_LIMIT_PER_HOUR', env.REGISTER_LIMIT_PER_HOUR) ?? 5,
     limits: limitOverrides(env),
   }
 }

@@ -15,4 +15,16 @@ describe('config: rate limit overrides (end-to-end tests only)', () => {
   it('refuses a value that is not a positive whole number instead of disabling the limit', () => {
     for (const v of ['0', '-1', 'abc', '1.5', '']) expect(() => loadConfig({ LOGIN_IP_LIMIT: v }), v).toThrow(/LOGIN_IP_LIMIT/)
   })
+
+  it('refuses the overrides in production, where they would widen brute-force windows', () => {
+    const prod = { NODE_ENV: 'production', APP_ORIGIN: 'https://example.test', SMTP_HOST: 'smtp.example.test', MAIL_FROM: 'Z <z@example.test>' }
+    expect(() => loadConfig(prod)).not.toThrow()
+    expect(() => loadConfig({ ...prod, LOGIN_EMAIL_LIMIT: '1000' })).toThrow(/LOGIN_EMAIL_LIMIT must not be set/)
+  })
+
+  it('checks the register limit the same way instead of turning it off on a typo', () => {
+    expect(loadConfig({}).registerLimit).toBe(5)
+    expect(loadConfig({ REGISTER_LIMIT_PER_HOUR: '1000' }).registerLimit).toBe(1000)
+    expect(() => loadConfig({ REGISTER_LIMIT_PER_HOUR: '5/h' })).toThrow(/REGISTER_LIMIT_PER_HOUR/)
+  })
 })
