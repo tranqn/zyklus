@@ -141,7 +141,7 @@ test.describe('auth', () => {
     expect(await authDraft(page)).toBeNull()
 
     // the old password is gone, the new one works on another device
-    const other = await browser.newPage()
+    const { page: other } = await anotherPhone(browser)
     await other.goto('/')
     await login(other, email)
     await expect(other.getByRole('alert')).toHaveText('E-Mail oder Passwort ist falsch.')
@@ -178,7 +178,7 @@ test.describe('auth', () => {
     expect(JSON.stringify(exported)).toContain('Testi')
 
     // the new password signs in on a second device, the old one does not
-    const other = await browser.newPage()
+    const { page: other } = await anotherPhone(browser)
     await other.goto('/')
     await login(other, email, password)
     await expect(other.getByRole('alert')).toHaveText('E-Mail oder Passwort ist falsch.')
