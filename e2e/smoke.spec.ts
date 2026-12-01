@@ -275,7 +275,13 @@ test('account: register, data syncs to a second device, logout clears it', async
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`
   const password = 'ein-langes-test-passwort'
 
-  const phone = await browser.newPage()
+  // browser.newPage() would skip the project settings (device, reduced motion) and the per-context set-up
+  const device = async () => {
+    const ctx = await browser.newContext(test.info().project.use)
+    await ownAddress(ctx)
+    return ctx.newPage()
+  }
+  const phone = await device()
   await signUp(phone, email, password)
   await onboard(phone, false)
   // signing up goes through the confirmation link now, so the reminder banner must be gone
@@ -289,7 +295,7 @@ test('account: register, data syncs to a second device, logout clears it', async
   await expect(phone.getByText('Synchronisiert', { exact: true })).toBeVisible({ timeout: 10_000 })
 
   // a second device signs in and gets the same plan and the cardio entry
-  const laptop = await browser.newPage()
+  const laptop = await device()
   await laptop.goto('/')
   await laptop.getByLabel('E-Mail').fill(email)
   await laptop.getByLabel('Passwort').fill(password)
