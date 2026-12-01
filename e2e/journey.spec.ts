@@ -940,6 +940,43 @@ test.describe('animations with motion', () => {
     await expect(page.getByRole('dialog').getByRole('heading', { name: 'Ausführung' })).toBeVisible()
   })
 
+  test('a clip-only pattern keeps its poster when the clip cannot play, and says so when the poster is missing too', async ({ page }) => {
+    // cardio has no 2D animation: the still poster stands in, no Lottie file is asked for
+    await page.route(/\/anim3d\/.*\.mp4/, (route) => route.fulfill({ status: 404, body: 'not found' }))
+    const lottie: string[] = []
+    page.on('request', (r) => r.url().includes('/anim/') && lottie.push(r.url()))
+    await onboard(page)
+    await page.goto('/#/cardio')
+    const poster = page.getByRole('img', { name: /^Animation:/ })
+    await expect(poster).toHaveAttribute('data-state', 'poster')
+    await expect.poll(() => poster.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    expect(lottie).toEqual([])
+    await page.route(/\/anim3d\/.*\.jpg/, (route) => route.fulfill({ status: 404, body: 'not found' }))
+    await page.reload()
+    await expect(page.getByRole('img', { name: 'Animation gerade nicht verfügbar' })).toHaveAttribute('data-state', 'failed')
+    expect(lottie).toEqual([])
+  })
+
+  test('a clip whose autoplay the browser declines shows Play, and a tap starts it', async ({ page, browserName }) => {
+    test.skip(browserName !== 'webkit', "Playwright's Chromium cannot decode the clip and shows the 2D animation")
+    await page.addInitScript(() => {
+      const w = window as unknown as { __decline: boolean }
+      w.__decline = true
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () {
+        return w.__decline ? Promise.reject(new DOMException('autoplay declined', 'NotAllowedError')) : play.call(this)
+      }
+    })
+    await onboard(page)
+    await page.goto('/#/cardio')
+    const video = page.locator('video')
+    await expect(video).toHaveAttribute('data-state', 'paused')
+    await page.evaluate(() => ((window as unknown as { __decline: boolean }).__decline = false))
+    await page.getByRole('button', { name: 'Animation abspielen' }).click()
+    await expect(video).toHaveAttribute('data-state', 'playing')
+    await expect.poll(() => video.evaluate((v) => !(v as HTMLVideoElement).paused)).toBe(true)
+  })
+
   test('the squat plays as a 3D clip when one exists, else as the 2D animation', async ({ page, browserName }) => {
     await onboard(page)
     // the back squat is not in a beginner plan, so add it
