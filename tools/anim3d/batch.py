@@ -9,6 +9,7 @@ every finished clip with its hash, so the app requests `<clip>-<theme>.mp4?v=<ha
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -36,8 +37,14 @@ def digest(name, theme):
     return hashlib.sha1(pipeline + spec + theme.encode()).hexdigest()[:10]
 
 
+def complete(n, t):
+    """All three outputs of a clip are there and not empty: H.264, HEVC and the poster."""
+    paths = [os.path.join(OUT, f"{n}-{t}{ext}") for ext in (".mp4", ".hevc.mp4", ".jpg")]
+    return all(os.path.exists(p) and os.path.getsize(p) > 0 for p in paths)
+
+
 todo = [(n, t) for n in (only or sorted(EXERCISES)) for t in themes
-        if manifest.get(f"{n}-{t}") != digest(n, t) or not os.path.exists(os.path.join(OUT, f"{n}-{t}.mp4"))]
+        if manifest.get(f"{n}-{t}") != digest(n, t) or not complete(n, t)]
 print(f"{len(todo)} clips to render" + (" (dry run)" if dry else ""))
 if dry:
     for n, t in todo:
@@ -45,33 +52,53 @@ if dry:
     sys.exit(0)
 
 
+def clear_frames(n, t):
+    """build.py writes frames 0..END-1 only; encode.sh reads every numbered frame. Without this the
+    frames of an earlier, longer render would end up at the end of the new clip."""
+    work = os.path.join(HERE, ".work", f"{n}-{t}")
+    if os.path.isdir(work):
+        for f in os.listdir(work):
+            if re.fullmatch(r"\d{4}\.png", f):
+                os.remove(os.path.join(work, f))
+
+
 def render(item):
+    """One clip: render and encode. Never raises: a failure is a failed item, the batch goes on."""
     n, t = item
-    log = subprocess.run(["blender", "-b", "--factory-startup", "-P", os.path.join(HERE, "build.py"), "--", n, "--theme", t],
-                         capture_output=True, text=True)
-    checks = [line for line in log.stdout.splitlines() if line.startswith("CHECK")]
-    ok = log.returncode == 0 and any(line.startswith("RENDERED") for line in log.stdout.splitlines())
-    if ok:
-        subprocess.run([os.path.join(HERE, "encode.sh"), n, t], check=True, capture_output=True)
-    return n, t, ok, checks, log.stderr[-800:] if not ok else ""
+    try:
+        clear_frames(n, t)
+        log = subprocess.run(["blender", "-b", "--factory-startup", "-P", os.path.join(HERE, "build.py"), "--", n, "--theme", t],
+                             capture_output=True, text=True)
+        checks = [line for line in log.stdout.splitlines() if line.startswith("CHECK")]
+        if log.returncode != 0 or not any(line.startswith("RENDERED") for line in log.stdout.splitlines()):
+            return n, t, False, False, checks, log.stderr[-800:]
+        enc = subprocess.run([os.path.join(HERE, "encode.sh"), n, t], capture_output=True, text=True)
+        if enc.returncode != 0:
+            return n, t, False, True, checks, "encode.sh: " + (enc.stderr or enc.stdout)[-800:]
+        return n, t, True, False, checks, ""
+    except Exception as e:  # noqa: BLE001 - reported per clip, the versions are still written
+        return n, t, False, False, [], repr(e)
 
 
 failed = []
 with ThreadPoolExecutor(max_workers=jobs) as pool:
-    for n, t, ok, checks, err in pool.map(render, todo):
+    for n, t, ok, encode_failed, checks, err in pool.map(render, todo):
         status = "ok" if ok else "FEHLER"
         print(f"{status:6} {n}-{t}  {checks[-1] if checks else ''}")
         if ok:
             manifest[f"{n}-{t}"] = digest(n, t)
-            json.dump(manifest, open(manifest_path, "w"), indent=1, sort_keys=True)
         else:
             failed.append((n, t, err))
+            # a failed encode may have overwritten part of the old files: the clip is not finished
+            if encode_failed:
+                manifest.pop(f"{n}-{t}", None)
+        json.dump(manifest, open(manifest_path, "w"), indent=1, sort_keys=True)
 
 # clips available in every theme, with one combined hash for the URL
 done = {}
 for n in sorted(EXERCISES):
     hs = [manifest.get(f"{n}-{t}") for t in ("light", "dark")]
-    if all(hs) and all(os.path.exists(os.path.join(OUT, f"{n}-{t}.mp4")) for t in ("light", "dark")):
+    if all(hs) and all(complete(n, t) for t in ("light", "dark")):
         done[n] = hashlib.sha1("".join(hs).encode()).hexdigest()[:8]
 body = "\n".join(f"  {k}: '{v}'," for k, v in done.items())
 with open(os.path.join(REPO, "src", "domain", "clipVersions.ts"), "w") as fh:
