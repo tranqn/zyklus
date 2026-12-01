@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { AUDIT_DIR, RAW_DIR, type RawFinding } from './ux.ts'
+import { AUDIT_DIR, completedRuns, MATRIX_RUNS, RAW_DIR, type RawFinding } from './ux.ts'
 
 interface Group {
   type: string
@@ -17,11 +17,13 @@ interface Group {
 /**
  * Folds the raw findings of all workers into docs/ux-audit/findings.json: one entry per
  * (type, screen, element), listing the theme-language-width combinations it was seen in.
- * Only a run that included the full matrix (ux-audit.spec.ts) replaces the file, so running a
- * single spec cannot wipe the committed audit.
+ * Only a run in which every matrix test of ux-audit.spec.ts completed replaces the file (also when
+ * it found nothing), so a single spec, a filtered language or a failed matrix test cannot replace
+ * the committed audit with a partial one.
  */
 export default function globalTeardown() {
-  if (!existsSync(RAW_DIR)) return
+  const done = completedRuns()
+  if (!MATRIX_RUNS.every((r) => done.includes(r))) return
   const raw: RawFinding[] = readdirSync(RAW_DIR)
     .filter((f) => f.endsWith('.jsonl'))
     .flatMap((f) =>
@@ -30,7 +32,6 @@ export default function globalTeardown() {
         .filter(Boolean)
         .map((l) => JSON.parse(l) as RawFinding),
     )
-  if (!raw.some((r) => r.source === 'matrix')) return
 
   const groups = new Map<string, Group>()
   for (const r of raw) {

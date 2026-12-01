@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
+import { join } from 'node:path'
+import { DATA_DIR } from './env.ts'
 
 /**
  * Registration no longer signs the account in: the confirmation link does. Without SMTP the API
- * writes every mail as one JSON line into its data directory (DATA_DIR=.e2e-data, see
- * playwright.config.ts), so a test can pick the link out of it the way a person picks it out of
+ * writes every mail as one JSON line into its data directory (DATA_DIR, .e2e-data by default, see
+ * e2e/env.ts), so a test can pick the link out of it the way a person picks it out of
  * their inbox: by reading the URL in the mail text, not by rebuilding it from a token.
  */
 export type MailKind = 'verify' | 'reset'
@@ -18,8 +20,10 @@ interface Mail {
   text: string
 }
 
+const MAILS = join(DATA_DIR, 'mails.log')
+
 function readMails(): Mail[] {
-  return readFileSync('.e2e-data/mails.log', 'utf8')
+  return readFileSync(MAILS, 'utf8')
     .trim()
     .split('\n')
     .map((line) => JSON.parse(line) as Mail)
@@ -45,7 +49,7 @@ export async function mailLink(page: Page, email: string, kind: MailKind = 'veri
     }
     await page.waitForTimeout(100)
   }
-  throw new Error(`no ${kind} mail for ${want} in .e2e-data/mails.log`)
+  throw new Error(`no ${kind} mail for ${want} in ${MAILS}`)
 }
 
 export function confirmationLink(page: Page, email: string): Promise<string> {

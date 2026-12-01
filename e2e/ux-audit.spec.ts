@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test'
 import { expect, onboard, test, uniqueEmail, PASSWORD } from './helpers.ts'
 import { LABELS, type AuditLang } from './labels.ts'
-import { audit, auditSheet, watchConsole, type Console } from './ux.ts'
+import { audit, AUDIT_LANGS, auditSheet, markComplete, watchConsole, type Console } from './ux.ts'
 
 /**
  * UX audit: every route and every sheet/dialog the app has, in light and dark, in German, English
@@ -10,7 +10,7 @@ import { audit, auditSheet, watchConsole, type Console } from './ux.ts'
  * that every screen could be reached, so the audit cannot quietly shrink.
  */
 
-const LANGS: AuditLang[] = ['de', 'en', 'vi']
+const LANGS: readonly AuditLang[] = AUDIT_LANGS
 const WIDTHS = [320, 390]
 const THEMES = ['light', 'dark'] as const
 const HEIGHT = 800
@@ -185,6 +185,7 @@ for (const lang of LANGS) {
         await visit(page, TRAINING, l, opts)
       }
     }
+    markComplete(`all-screens-${lang}`)
   })
 
   test(`ux audit: signed out, ${lang}`, async ({ page }, info) => {
@@ -212,11 +213,13 @@ for (const lang of LANGS) {
         await page.locator('input[type="password"]').fill(PASSWORD)
         await page.getByRole('checkbox').check()
         await page.locator('form button[type="submit"]').click()
-        await expect(page.locator('h1')).toContainText(/.+/)
-        await page.locator('div.page button').last().waitFor()
+        // the form has a heading and buttons too: only this control proves the mailbox screen is up
+        const back = page.getByTestId('auth.check.back')
+        await back.waitFor()
         await audit(page, 'konto-pruefen', opts)
-        await page.locator('div.page button').last().click()
+        await back.click()
       }
     }
+    markComplete(`signed-out-${lang}`)
   })
 }

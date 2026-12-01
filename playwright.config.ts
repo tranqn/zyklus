@@ -1,8 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
+// ports are configurable so two suites can run side by side; each run on its own ports also gets
+// its own database, mailbox and build (e2e/env.ts). The defaults are unchanged.
+import { API_PORT, DATA_DIR, OUT_DIR, WEB_PORT } from './e2e/env.ts'
 
-// ports are configurable so two suites can run side by side; the defaults are unchanged
-const API_PORT = process.env.E2E_API_PORT ?? '8787'
-const WEB_PORT = process.env.E2E_WEB_PORT ?? '4173'
+/**
+ * The auth rate limits, raised for this run only (server/src/config.ts): a parallel suite signs in,
+ * resends and resets far more often from one machine than a person does. Production keeps the
+ * built-in values; the tests that are about the limits run against the API in server/src/app.test.ts.
+ */
+const LIMITS = { REGISTER_LIMIT_PER_HOUR: '1000', LOGIN_IP_LIMIT: '1000', LOGIN_EMAIL_LIMIT: '1000', FORGOT_IP_LIMIT: '1000', RESEND_LIMIT: '1000', PASSWORD_LIMIT: '1000' }
 
 export default defineConfig({
   testDir: 'e2e',
@@ -39,14 +45,14 @@ export default defineConfig({
   webServer: [
     {
       // fresh database per run; mails are printed to the log instead of sent
-      command: 'rm -rf .e2e-data && node server/src/index.ts',
-      env: { PORT: API_PORT, APP_ORIGIN: `http://localhost:${WEB_PORT}`, DATA_DIR: '.e2e-data', REGISTER_LIMIT_PER_HOUR: '1000' },
+      command: `rm -rf ${DATA_DIR} && node server/src/index.ts`,
+      env: { PORT: API_PORT, APP_ORIGIN: `http://localhost:${WEB_PORT}`, DATA_DIR, ...LIMITS },
       url: `http://localhost:${API_PORT}/api/health`,
       reuseExistingServer: false,
       timeout: 30_000,
     },
     {
-      command: `pnpm build && pnpm preview --port ${WEB_PORT} --strictPort`,
+      command: `pnpm build --outDir ${OUT_DIR} && pnpm preview --outDir ${OUT_DIR} --port ${WEB_PORT} --strictPort`,
       env: { API_PROXY_PORT: API_PORT },
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: !process.env.CI,

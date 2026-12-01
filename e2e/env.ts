@@ -1,0 +1,11 @@
+/**
+ * Ports and directories of one end-to-end run. The defaults are unchanged; a run on other ports
+ * (E2E_API_PORT, E2E_WEB_PORT) also gets a database, mailbox and build of its own, so two suites
+ * can run side by side in one checkout without deleting each other's data or bundle.
+ */
+export const API_PORT = process.env.E2E_API_PORT ?? '8787'
+export const WEB_PORT = process.env.E2E_WEB_PORT ?? '4173'
+/** the API's DATA_DIR: SQLite database and mails.log (the mailbox the tests read) */
+export const DATA_DIR = API_PORT === '8787' ? '.e2e-data' : `.e2e-data-${API_PORT}`
+/** where the app is built and previewed from */
+export const OUT_DIR = WEB_PORT === '4173' ? 'dist' : `dist-e2e-${WEB_PORT}`

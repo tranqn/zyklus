@@ -1,6 +1,7 @@
-import { appendFileSync, mkdirSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
+import { API_PORT } from './env.ts'
 
 /**
  * UX measurements for the audit in docs/ux-audit. Nothing here fails a test: every finding is
@@ -42,8 +43,23 @@ interface Hit {
 }
 
 export const AUDIT_DIR = 'docs/ux-audit'
-export const RAW_DIR = join(AUDIT_DIR, '.raw')
+/** raw findings of this run; a run on its own ports (e2e/env.ts) keeps its own */
+export const RAW_DIR = join(AUDIT_DIR, API_PORT === '8787' ? '.raw' : `.raw-${API_PORT}`)
 export const SHOTS_DIR = join(AUDIT_DIR, 'shots')
+
+/** The matrix of ux-audit.spec.ts: every language, signed in (all screens) and signed out. */
+export const AUDIT_LANGS = ['de', 'en', 'vi'] as const
+export const MATRIX_RUNS: string[] = AUDIT_LANGS.flatMap((l) => [`all-screens-${l}`, `signed-out-${l}`])
+const DONE_DIR = join(RAW_DIR, 'done')
+/**
+ * A matrix test reached its end. The teardown publishes findings.json only when every run of the
+ * matrix completed, whether or not it found anything; findings alone say nothing about coverage.
+ */
+export function markComplete(run: string) {
+  mkdirSync(DONE_DIR, { recursive: true })
+  writeFileSync(join(DONE_DIR, run), '')
+}
+export const completedRuns = (): string[] => (existsSync(DONE_DIR) ? readdirSync(DONE_DIR) : [])
 
 /** Console errors and page errors since the last call of `drain()`. */
 export function watchConsole(page: Page) {
