@@ -1,7 +1,8 @@
 /*
  * The shared vocabulary of accessibility ids: data-testid in the web app (Playwright), accessibility
  * identifiers in the native apps (XCUITest, Espresso) and Maestro flows. `<x>` is a variable part;
- * "repeated" ids occur once per row, select them by index in document order.
+ * "repeated" ids occur once per row, select them by index in document order. "native" ids exist only in the
+ * native apps (the web app has no such element); every other id also exists in the web app (roundtrip.test.ts).
  */
 
 export interface TestId {
@@ -9,9 +10,13 @@ export interface TestId {
   screen: string
   what: string
   repeated?: boolean
+  native?: boolean
 }
 
 const t = (screen: string, list: [id: string, what: string, repeated?: boolean][]): TestId[] => list.map(([id, what, repeated]) => ({ id, screen, what, ...(repeated ? { repeated } : {}) }))
+
+/** Ids that only the native apps have. */
+const n = (screen: string, list: [id: string, what: string, repeated?: boolean][]): TestId[] => t(screen, list).map((x) => ({ ...x, native: true }))
 
 export const TEST_IDS: TestId[] = [
   ...t('shell', [
@@ -119,6 +124,37 @@ export const TEST_IDS: TestId[] = [
     ['nutrition.add.barcode', 'barcode digits field'],
     ['nutrition.add.barcode.submit', 'look the barcode up'],
   ]),
+  ...n('today', [
+    ['home.name', 'greeting with the name (native apps)'],
+    ['today.branch', 'today card: the plan branch text (native apps)'],
+    ['today.sessions', 'tile: finished sessions (native apps)'],
+    ['today.weight', 'tile: current weight; a button that opens the weight sheet (native apps)'],
+    ['today.sync', 'sync status line (native apps)'],
+    ['today.notice', 'confirmation text, for example after saving the weight (native apps)'],
+    ['today.error', 'error text of the today screen (native apps)'],
+  ]),
+  ...n('weight', [
+    ['weight.title', 'weight sheet: title (native apps)'],
+    ['weight.input', 'weight sheet: weight field in kg (native apps)'],
+    ['weight.decrease', 'weight sheet: 0.1 kg less (native apps)'],
+    ['weight.increase', 'weight sheet: 0.1 kg more (native apps)'],
+    ['weight.error', 'weight sheet: error text (native apps)'],
+    ['weight.save', 'weight sheet: save (native apps)'],
+    ['weight.cancel', 'weight sheet: cancel (native apps)'],
+    ['weight.keyboard.done', 'weight sheet: close the keyboard (iOS toolbar)'],
+  ]),
+  ...n('clip', [
+    ['clip.player', 'exercise clip player (native apps)'],
+    ['clip.poster', 'still frame until the first video frame (Android)'],
+    ['clip.unavailable', 'shown when the clip cannot be played (native apps)'],
+    ['clip.demo.open', 'open the clip demo, available without an account (native apps)'],
+    ['clip.demo.close', 'close the clip demo (native apps)'],
+    ['clip.file', 'clip demo: file name (native apps)'],
+    ['clip.timing', 'clip demo: time to the first frame (native apps)'],
+  ]),
+  ...n('vault', [
+    ['vault.locked', 'the vault is locked: message instead of the app (native apps)'],
+  ]),
   ...t('more', [
     ['more.menu.<route>', 'menu entry: konto, erfolge, freunde, mobility, cardio, einstellungen, modus, wissen'],
   ]),
@@ -150,6 +186,18 @@ export const TEST_IDS: TestId[] = [
     ['account.logout.clear', 'sign out and remove the data from the device'],
     ['account.logout.keep', 'sign out, keep the data'],
     ['account.delete', 'delete the account'],
+  ]),
+  ...n('auth', [
+    ['auth.error', 'error text under the form (native apps)'],
+  ]),
+  ...n('settings', [
+    ['settings.stash.discard.confirm', 'confirm discarding previous device data (native apps)'],
+    ['settings.stash.discard.cancel', 'keep the previous device data (native apps, Android dialog)'],
+  ]),
+  ...n('account', [
+    ['account.logout.cancel', 'close the sign-out choice (native apps, Android dialog)'],
+    ['account.logout.confirm', 'confirm removing the data from the device (native apps, Android dialog)'],
+    ['account.logout.confirm.cancel', 'cancel removing the data (native apps, Android dialog)'],
   ]),
 ]
 

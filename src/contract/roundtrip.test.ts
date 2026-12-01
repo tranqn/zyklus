@@ -303,7 +303,8 @@ describe('contract round trip: test ids', () => {
     }
     walk('src')
     const code = sources.join('\n')
-    const { ids } = read<{ ids: { id: string }[] }>('testids.json')
+    const { ids: all } = read<{ ids: { id: string; native?: boolean }[] }>('testids.json')
+    const ids = all.filter((x) => !x.native)
     const quoted = (id: string) => code.includes(`"${id}"`) || code.includes(`'${id}'`)
     for (const { id } of ids) {
       const prefix = id.split('<')[0]
@@ -312,9 +313,10 @@ describe('contract round trip: test ids', () => {
       // a variable part: built in a template literal, or the options of a segmented control
       else expect(code.includes('`' + prefix + '${') || quoted(prefix.replace(/\.$/, '')), id).toBe(true)
     }
+    // native-only ids exist in the native apps (their own tests check the apps)
     // the other direction: every literal data-testid / testId in the app is in the list
-    const listed = new Set(ids.map((x) => x.id))
-    const patterns = ids.filter((x) => x.id.includes('<')).map((x) => x.id.split('<')[0])
+    const listed = new Set(all.map((x) => x.id))
+    const patterns = all.filter((x) => x.id.includes('<')).map((x) => x.id.split('<')[0])
     for (const m of code.matchAll(/(?:data-testid|testId)=(?:"([^"]+)"|\{`([^`$]+)\$\{)/g)) {
       const literal = m[1] ?? m[2]
       // a template prefix (`tab.${...}`) must lead to listed ids
