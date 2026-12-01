@@ -63,7 +63,7 @@ bestätigt. Wo es ging, kam der Test zuerst und war rot.
 - **anim3d (505f2ac).** Der Frame-Fix steht in batch.py, nicht in build.py/encode.sh: deren Bytes
   gehen in den Pipeline-Hash ein, jede Änderung dort macht alle Clips veraltet und lässt den
   nächsten Batch alles neu rendern.
-- **Ratenlimits (4c3db32, 19a9d4e).** `LOGIN_IP_LIMIT`, `LOGIN_EMAIL_LIMIT`, `FORGOT_IP_LIMIT`,
+- **Ratenlimits (4c3db32, 19a9d4e).** `LOGIN_IP_LIMIT`, `FORGOT_IP_LIMIT`,
   `RESEND_LIMIT`, `PASSWORD_LIMIT` heben die Kapazität an (Fenster unverändert), gesetzt nur im
   E2E-Webserver. Ohne Variable gelten die eingebauten Werte; ungültige Werte verhindern den Start.
 
@@ -71,12 +71,36 @@ bestätigt. Wo es ging, kam der Test zuerst und war rot.
 - Nachprüfung (Claude, a30ad70..2b6ca91): Auth-Limit-Overrides werden mit NODE_ENV=production abgelehnt,
   REGISTER_LIMIT_PER_HOUR wird wie die übrigen Limits geprüft (config.test.ts).
 
+## Zweite Codex-Prüfung (a30ad70..c2e4c30)
+
+| # | Befund | Urteil | Beleg | Fix |
+|---|---|---|---|---|
+| 1 | sw.js: weitergeleitete Hülle unter `./` | TEILWEISE | Produktion nicht betroffen: Caddy `file_server` mit `try_files` liefert `/index.html` mit 200 (geprüft per HEAD gegen mci.quocnamtran.com). Andere Hosts leiten um; dann scheitert die Offline-Navigation | 855f4a5 (Hülle ohne Weiterleitung neu gebaut, Test vorher rot) |
+| 2 | Anmelde-Entwurf bleibt nach Bestätigung/Reset | BESTÄTIGT | `clearDraft()` nur in `AuthScreen.submit`; E2E zeigte den Entwurf nach beiden Wegen | 58d5ada (E2E vorher rot) |
+| 3 | e2e/env.ts: Ports ungeprüft in rm-rf-Pfaden | BESTÄTIGT | `E2E_API_PORT=../x` ergab `.e2e-data-../x` | b1167db |
+| 4 | web-client: Ordner ohne server.json still gebunden | BESTÄTIGT | cookies.json ohne server.json wurde an den neuen `--server` gebunden und das Cookie dorthin geschickt | d77d85f (`--bind-existing` als ausdrücklicher Weg) |
+| 5 | web-client: chmod auf fremdem `--dir` | BESTÄTIGT | gruppen-/weltbeschreibbarer Ordner wurde per chmod repariert | d77d85f (abgelehnt, Modus bleibt) |
+| 6 | web-client: assertFresh ohne Skalare | BESTÄTIGT | settings.language, kcalAdjustment blieben unbemerkt | d77d85f (alle DATA_KEYS gegen emptyState(); gegen echten Server: seed auf frischem Konto ok, danach abgelehnt) |
+| 7 | LOGIN_EMAIL_LIMIT wirkungslos | BESTÄTIGT | `/auth/login` ignoriert `take()`, die Verzögerung kommt aus `count()` | 8f70fea (entfernt, Verhalten unverändert) |
+
+## CI: alle 60 Fehler in den WebKit-Projekten (Lauf 46689666871)
+
+Ursache aus den Traces: WebKitGTK auf dem GPU-losen Ubuntu-Runner malt Seiten mit vielen
+`glass-lens`-Elementen außerhalb einer Karte (je zwei `backdrop-filter`-Ebenen) extrem langsam.
+Alle 120 Traces hängen im Onboarding; zwischen zwei Screencast-Frames liegen bis zu 24 s, Playwrights
+Stabilitätsprüfung (zwei gleiche Animation-Frames) kommt nicht durch. Die Zeit wächst mit der Zahl
+der Linsen (Ziel 4, Level 3: 5 bis 38 s; Ort fast keine: 1,7 s; Tage 12 Chips: über 45 s) und mit
+der Pixelzahl (iPhone 15, DPR 3: um 20 s je Frame; iPhone SE, DPR 2: um 9 s). Lokal (macOS, GPU)
+und in Chromium tritt das nicht auf. Vorschlag zur Entscheidung, nichts umgesetzt (siehe Offen).
+
 ## Offen
 
 - sw.js: Der Navigations-Handler ersetzt die gecachte Offline-Hülle auch dann, wenn ihr Bundle noch nicht im
   Cache liegt (bestand schon vorher, Nachprüfung Claude). Folge-Fix.
 - playwright.config.ts: `outputDir` und `docs/ux-audit/shots` sind zwischen parallelen Läufen noch geteilt.
-- scripts/web-client.ts: alte Zustandsordner ohne server.json werden still an den neuen Server gebunden.
+- CI WebKit: Entscheidung offen zwischen (a) `backdrop-filter` nur für WebKit unter Linux im
+  Test-Fixture abschalten, (b) WebKit-Projekte auf einem macOS-Runner, (c) WebKit in CI vorerst
+  aus der Matrix. Bis dahin ist CI rot.
 
 - build.py direkt aufgerufen (ohne batch.py) kann weiter alte Frames hinterlassen. Den Fix in
   build.py mit der nächsten Pipeline-Änderung bündeln, die ohnehin alles neu rendert.
@@ -95,3 +119,11 @@ bestätigt. Wo es ging, kam der Test zuerst und war rot.
   ea33a6f) und einmal „friends: invite link …“ auf webkit-iphone (Code-Feld nach `goto` leer,
   isoliert 8 von 8 grün; nicht angefasst, beobachten).
 - `docs/ux-audit/findings.json` nach den Läufen zurückgesetzt (nur Zeitstempel und Reihenfolge).
+
+Nach der zweiten Codex-Prüfung (855f4a5..8f70fea):
+
+- `pnpm verify`: grün (258 Tests, 2 übersprungen). `pnpm --dir server test`: 48 bestanden.
+- `pnpm e2e` voll auf 8797/4183 (macOS): 124 bestanden, 1 übersprungen, 1 Zeitüberschreitung
+  („change the password … delete the account“ auf mobile, beim Warten auf „Das Passwort stimmt nicht.“,
+  Rechner unter Last, Load um 20). Isoliert 3 von 3 grün; auf small und beiden WebKit-Projekten im
+  selben Lauf grün.
