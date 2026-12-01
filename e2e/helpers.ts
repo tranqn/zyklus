@@ -63,6 +63,26 @@ export async function ownAddress(context: BrowserContext) {
   const ip = `10.${(process.pid % 250) + 1}.${Math.floor(ipCounter / 250) % 250}.${(ipCounter++ % 250) + 1}`
   // extra headers rather than a route: WebKit ignores a header override in route.continue()
   await context.setExtraHTTPHeaders({ 'x-forwarded-for': ip })
+  await withoutBackdropBlurOnLinuxWebKit(context)
+}
+
+/**
+ * CI runners have no GPU, so WebKitGTK paints `backdrop-filter` in software. Screens with many glass buttons then take
+ * 10 to 45 s per frame and no click ever sees a stable element (CI run 46689666871, docs/review-2026-12-web.md).
+ * Only there the blur is switched off; layout, viewport units, video and the PWA are still tested in WebKit, and no
+ * test asserts on the blur itself. WebKit on macOS and real Safari keep it.
+ */
+async function withoutBackdropBlurOnLinuxWebKit(context: BrowserContext) {
+  if (process.platform !== 'linux' || context.browser()?.browserType().name() !== 'webkit') return
+  await context.addInitScript(() => {
+    const add = () => {
+      const style = document.createElement('style')
+      style.textContent = '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'
+      document.documentElement.appendChild(style)
+    }
+    if (document.documentElement) add()
+    else document.addEventListener('DOMContentLoaded', add, { once: true })
+  })
 }
 
 /** `test` whose contexts each count as a separate client for the API's rate limits. */

@@ -1,4 +1,4 @@
-import { expect, expectAnimation, onboard, signUp, test } from './helpers.ts'
+import { expect, expectAnimation, onboard, ownAddress, signUp, test } from './helpers.ts'
 import { confirmationLink } from './mailbox.ts'
 
 test('onboarding: the age can be typed, not only stepped', async ({ page }) => {
@@ -127,6 +127,7 @@ test('friends: invite link, see the flame of the friend, shared goal challenge',
 
   // B opens A's link, accepts and lights the flame with cardio
   const ctx = await browser.newContext(test.info().project.use)
+  await ownAddress(ctx)
   const b = await ctx.newPage()
   await onboard(b)
   await b.goto(`/#/einladung/${code}`)
