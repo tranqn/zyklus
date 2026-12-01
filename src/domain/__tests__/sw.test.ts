@@ -119,6 +119,23 @@ describe('service worker: install', () => {
     expect(w.caches['zyklus-v4']?.entries.has(`${ORIGIN}/index.html`) ?? false).toBe(false)
   })
 
+  it('keeps the shell without the redirect when the host redirects /index.html to /', async () => {
+    // a redirected response cannot answer a navigation, so an offline start would fail
+    const redirected = () => {
+      const res = html()
+      Object.defineProperty(res, 'redirected', { value: true })
+      return res
+    }
+    const w = worker(site({ '/index.html': redirected }))
+    await w.install()
+    for (const path of ['/', '/index.html']) {
+      const kept = w.caches['zyklus-v4'].entries.get(`${ORIGIN}${path}`)!
+      expect(kept.redirected, path).toBe(false)
+      expect(await kept.clone().text(), path).toBe(HTML)
+      expect(kept.headers.get('content-type'), path).toBe('text/html')
+    }
+  })
+
   it('a missing lazy chunk only costs that chunk', async () => {
     const w = worker(site({ '/assets/Plan-x.js': () => new Response('', { status: 404 }) }))
     await w.install()

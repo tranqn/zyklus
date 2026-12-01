@@ -98,12 +98,22 @@ async function required(url, html = false) {
   return res
 }
 
+/**
+ * A response that followed a redirect cannot answer a navigation (its redirect mode is manual), so
+ * an offline start from it would fail. Hosts that canonicalise /index.html to / answer the shell
+ * that way: the copy that is kept is rebuilt from the body, without the redirect.
+ */
+async function unredirected(res) {
+  if (!res.redirected) return res
+  return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers })
+}
+
 async function precache() {
   const cache = await caches.open(CACHE)
   // The shell and the entry bundle it points to are installed together or not at all: everything
   // is fetched first and only then written, the HTML last. If any of it fails, installing fails,
   // and the working worker keeps its cache (activate would delete the old one).
-  const shell = await required('./index.html', true)
+  const shell = await unredirected(await required('./index.html', true))
   const entry = await entryAssets(await shell.clone().text())
   const files = await Promise.all(entry.map(async (u) => [u, await required(u)]))
   for (const [u, res] of files) await cache.put(u, res)
