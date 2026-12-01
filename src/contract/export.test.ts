@@ -13,6 +13,7 @@ vi.hoisted(() => {
 })
 
 import { buildContract, buildContractBinaries } from './build'
+import { checkExportDestination } from './destination'
 import { installDeterminism } from './harness'
 
 function source(): string {
@@ -27,7 +28,11 @@ describe.runIf(process.env.EXPORT_CONTRACT)('contract export', () => {
   it('writes the contract', async () => {
     installDeterminism()
     const dir = resolve(process.env.EXPORT_CONTRACT!)
+    // everything is built and checked before the destination is touched, and only an earlier
+    // export (or nothing) is ever deleted there
+    checkExportDestination(dir)
     const files = await buildContract({ source: source() })
+    const binaries = buildContractBinaries()
     rmSync(dir, { recursive: true, force: true })
     for (const [path, text] of files) {
       const target = join(dir, path)
@@ -36,7 +41,6 @@ describe.runIf(process.env.EXPORT_CONTRACT)('contract export', () => {
     }
     expect(files.size).toBeGreaterThan(0)
     // binary part: copied, then compared byte for byte with the source
-    const binaries = buildContractBinaries()
     for (const [path, source] of binaries) {
       const target = join(dir, path)
       mkdirSync(dirname(target), { recursive: true })
