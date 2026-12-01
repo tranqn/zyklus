@@ -1,6 +1,6 @@
-import { readdirSync } from 'node:fs'
 import { CARDIO, MOBILITY, routineSeconds } from '../domain/activities'
 import { ANIMATION, CARDIO_ANIMATION, MOBILITY_ANIMATION } from '../domain/animations'
+import { ANIM_VERSION } from '../domain/animVersions'
 import { CLIP_VERSION } from '../domain/clipVersions'
 import { EQUIPMENT_LABEL, EXERCISES, GYM_EQUIPMENT, HOME_EQUIPMENT_CHOICES, MUSCLE_LABEL, SLOT_LABEL } from '../domain/exercises'
 import { FOODS } from '../domain/foods'
@@ -69,7 +69,8 @@ export function contentFiles(): Record<string, unknown> {
     activities: CARDIO,
   }
 
-  const assets = new Set(readdirSync('public/anim').filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')))
+  // the Lottie files the app requests (animVersions.ts, written by tools/anim/build.mjs); public/anim/index.json is a catalog, not one
+  const assets = new Set(Object.keys(ANIM_VERSION))
   const animations = {
     note: 'Movement patterns. 2D: Lottie files in public/anim (tools/anim/build.mjs); "assets" lists the patterns that have one. 3D: Blender clips in public/anim3d (tools/anim3d); "clips" maps every pattern that has one to its content hash. Each clip is <pattern>-<light|dark>.mp4 (H.264), <pattern>-<light|dark>.hevc.mp4 (HEVC) and <pattern>-<light|dark>.jpg (poster), requested as anim3d/<file>?v=<hash>. A pattern with a clip plays the clip, else its Lottie file; some patterns exist only as clips. Mobility moves are keyed by their German name, cardio activities by id. A missing mapping means: show the written cues only.',
     assets: [...assets].sort(),

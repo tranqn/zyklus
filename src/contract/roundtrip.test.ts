@@ -2,6 +2,7 @@
  * The contract read back: every file parses, and the golden and fixture files re-verify against
  * the TypeScript code, as a native app would check its own implementation against them.
  */
+import { existsSync } from 'node:fs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
@@ -73,6 +74,9 @@ describe('contract round trip: content', () => {
     expect(Object.keys(anim.cardio).sort()).toEqual([...cardio].sort())
     for (const pattern of Object.values(anim.cardio)) expect(pattern in anim.clips, pattern).toBe(true)
     for (const hash of Object.values(anim.clips)) expect(hash).toMatch(/^[0-9a-f]{8}$/)
+    // assets are playable Lottie files only: the catalog public/anim/index.json is none
+    expect(anim.assets).not.toContain('index')
+    for (const pattern of anim.assets) expect(existsSync(`public/anim/${pattern}.json`), pattern).toBe(true)
   })
 
   it('every dish refers to built-in foods and has text in every language', () => {
