@@ -15,4 +15,10 @@ describe('privacy notice of the native apps', () => {
     // the web notice itself is untouched
     expect(JSON.stringify(web)).toMatch(/localStorage/)
   })
+
+  it.each(LANGS)('%s: the web notice names the sign-in draft in sessionStorage, the native one does not', (lang) => {
+    const section5 = (doc: (typeof LEGAL_DOCS)[typeof lang]['datenschutz']) => JSON.stringify(doc.sections.find((s) => s.title.startsWith('5.')))
+    expect(section5(LEGAL_DOCS[lang].datenschutz)).toMatch(/sessionStorage/)
+    expect(JSON.stringify(NATIVE_PRIVACY[lang])).not.toMatch(/sessionStorage/)
+  })
 })
