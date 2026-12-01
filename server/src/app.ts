@@ -40,7 +40,9 @@ export function createApp({ db, cfg, mail, now = Date.now, sleep = (ms) => new P
     register: new RateLimiter(cfg.registerLimit, 60 * 60 * 1000, now),
     // cfg.limits raises these for end-to-end tests only; production runs with the values here
     loginIp: new RateLimiter(cfg.limits?.loginIp ?? 20, 15 * 60 * 1000, now),
-    loginEmail: new RateLimiter(cfg.limits?.loginEmail ?? 5, 15 * 60 * 1000, now),
+    // wrong passwords per address: only the count is read (it sets the delay in /auth/login), the
+    // address is never locked, so there is no limit to raise
+    loginEmail: new RateLimiter(Number.POSITIVE_INFINITY, 15 * 60 * 1000, now),
     forgotIp: new RateLimiter(cfg.limits?.forgotIp ?? 10, 60 * 60 * 1000, now),
     forgotEmail: new RateLimiter(3, 60 * 60 * 1000, now),
     resend: new RateLimiter(cfg.limits?.resend ?? 3, 60 * 60 * 1000, now),

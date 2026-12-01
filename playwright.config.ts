@@ -8,7 +8,7 @@ import { API_PORT, DATA_DIR, OUT_DIR, WEB_PORT } from './e2e/env.ts'
  * resends and resets far more often from one machine than a person does. Production keeps the
  * built-in values; the tests that are about the limits run against the API in server/src/app.test.ts.
  */
-const LIMITS = { REGISTER_LIMIT_PER_HOUR: '1000', LOGIN_IP_LIMIT: '1000', LOGIN_EMAIL_LIMIT: '1000', FORGOT_IP_LIMIT: '1000', RESEND_LIMIT: '1000', PASSWORD_LIMIT: '1000' }
+const LIMITS = { REGISTER_LIMIT_PER_HOUR: '1000', LOGIN_IP_LIMIT: '1000', FORGOT_IP_LIMIT: '1000', RESEND_LIMIT: '1000', PASSWORD_LIMIT: '1000' }
 
 export default defineConfig({
   testDir: 'e2e',

@@ -17,11 +17,10 @@ export interface Config {
   limits?: Partial<Record<LimitName, number>>
 }
 
-export type LimitName = 'loginIp' | 'loginEmail' | 'forgotIp' | 'resend' | 'password'
+export type LimitName = 'loginIp' | 'forgotIp' | 'resend' | 'password'
 
 const LIMIT_ENV: Record<LimitName, string> = {
   loginIp: 'LOGIN_IP_LIMIT',
-  loginEmail: 'LOGIN_EMAIL_LIMIT',
   forgotIp: 'FORGOT_IP_LIMIT',
   resend: 'RESEND_LIMIT',
   password: 'PASSWORD_LIMIT',
