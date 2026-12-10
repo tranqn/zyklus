@@ -8,6 +8,8 @@ import { allExercises, exerciseMap, useStore } from '../store'
 import { Icon, Sheet } from '../ui/kit'
 import { confirmAction, toast } from '../ui/notify'
 import { ExerciseAnimation } from '../ui/ExerciseAnimation'
+import { ExerciseIcon } from '../ui/ExerciseIcon'
+import { currentGroup, exerciseGroups, restAfterSet } from '../domain/workoutFlow'
 import { t as tr, useT } from '../i18n'
 import { exerciseCues, exerciseName } from '../i18n/content/exercises'
 import { noteText, sessionDayName } from '../i18n/display'
@@ -29,6 +31,7 @@ export default function Workout() {
   useT()
   useWakeLock(!!active)
   const now = useNow(60_000)
+  const [focusOn, setFocus] = useFocusMode(active?.id)
 
   if (!active) return <Navigate to="/" replace />
 
@@ -61,15 +64,41 @@ export default function Workout() {
       return
     }
     s.updateSet(se.key, idx, patch)
-    // superset: rest only after the second exercise of the pair
-    const partner = se.superset ? active.exercises.find((e) => e.superset === se.superset && e.key !== se.key) : undefined
-    const partnerFirst = partner && active.exercises.indexOf(partner) > active.exercises.indexOf(se)
-    const secs = set.kind === 'aufwaermen' ? 60 : partnerFirst ? 0 : se.restSec
+    // every checked set rests (restAfterSet: the slot's rest time, 60 s after a warm-up, superset pairs rest after the second)
+    const secs = restAfterSet(active.exercises, se, idx)
     if (secs > 0) setRest({ end: nowMs() + secs * 1000, total: secs })
   }
 
+  const card = (se: SessionExercise) => {
+    const ex = lib.get(se.exerciseId)
+    if (!ex) return null
+    return (
+      <ExerciseCard
+        key={se.key}
+        se={se}
+        ex={ex}
+        onInfo={() => setInfo(ex)}
+        onSwap={() => setSwapKey(se.key)}
+        onDone={(i) => onSetDone(se, i)}
+        onChange={(i, patch) => s.updateSet(se.key, i, patch)}
+        onAdd={() => s.addSet(se.key)}
+        onRemove={(i) => s.removeSet(se.key, i)}
+      />
+    )
+  }
+  const groups = exerciseGroups(active.exercises.filter((e) => lib.has(e.exerciseId)))
+  const groupNow = currentGroup(groups)
+  const restBar = rest && <RestTimer rest={rest} onChange={setRest} sound={s.settings.restTimerSound} vibrate={s.settings.restTimerVibrate} />
+  const sheets = (
+    <>
+      <ExerciseInfo ex={info} onClose={() => setInfo(null)} />
+      <SwapSheet exKey={swapKey} onClose={() => setSwapKey(null)} />
+    </>
+  )
+
   return (
-    <div className="page" style={{ paddingBottom: 'calc(120px + var(--safe-b))' }}>
+    <>
+    <div className="page" style={{ paddingBottom: 'calc(120px + var(--safe-b))' }} inert={focusOn || undefined}>
       <div className="flex items-center justify-between gap-2 sticky-bar" style={{ position: 'sticky', top: 0, zIndex: 10, margin: '-16px -16px 0', padding: 'calc(8px + var(--safe-t)) 16px 8px' }}>
         <Button variant="secondary" size="icon" onClick={() => nav('/')} aria-label={tr('workout.backOverview')}>
           <Icon name="back" />
@@ -86,6 +115,19 @@ export default function Workout() {
       </div>
       <div className="bar" aria-hidden="true">
         <div style={{ width: `${totalWork ? (doneWork / totalWork) * 100 : 0}%`, background: 'var(--ok)' }} />
+      </div>
+
+      {/* a plain glass box, not a Card: the first Card of this page is the first exercise (data-slot="card") */}
+      <div className="glass-card flex items-center justify-between gap-3 rounded-[var(--radius)] p-4 text-card-foreground">
+        {!stale && (
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-muted-foreground">{tr('workout.mainTimer')}</div>
+            <MainTimer since={active.startedAt} testId={focusOn ? undefined : 'workout.mainTimer'} className="block text-[1.9rem] font-extrabold leading-none tabular-nums" />
+          </div>
+        )}
+        <Button className="ml-auto" onClick={() => setFocus(true)} data-testid="workout.focus.start">
+          <Icon name="bolt" size={18} /> {tr('workout.focusStart')}
+        </Button>
       </div>
 
       {stale && (
@@ -112,32 +154,155 @@ export default function Workout() {
         </div>
       )}
 
-      {active.exercises.map((se) => {
-        const ex = lib.get(se.exerciseId)
-        if (!ex) return null
-        return (
-          <ExerciseCard
-            key={se.key}
-            se={se}
-            ex={ex}
-            onInfo={() => setInfo(ex)}
-            onSwap={() => setSwapKey(se.key)}
-            onDone={(i) => onSetDone(se, i)}
-            onChange={(i, patch) => s.updateSet(se.key, i, patch)}
-            onAdd={() => s.addSet(se.key)}
-            onRemove={(i) => s.removeSet(se.key, i)}
-          />
-        )
-      })}
+      {active.exercises.map((se) => card(se))}
 
       <Button variant="ghost" className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={discard} data-testid="workout.discard">
         {tr('workout.discard')}
       </Button>
 
-      {rest && <RestTimer rest={rest} onChange={setRest} sound={s.settings.restTimerSound} vibrate={s.settings.restTimerVibrate} />}
-      <ExerciseInfo ex={info} onClose={() => setInfo(null)} />
-      <SwapSheet exKey={swapKey} onClose={() => setSwapKey(null)} />
+      {!focusOn && restBar}
+      {!focusOn && sheets}
       <FinishSheet open={finishOpen} onClose={() => setFinishOpen(false)} />
+    </div>
+    {focusOn && (
+      <FocusMode since={active.startedAt} groups={groups} groupNow={groupNow} card={card} onExit={() => setFocus(false)}>
+        {restBar}
+        {sheets}
+      </FocusMode>
+    )}
+    </>
+  )
+}
+
+const FOCUS_KEY = 'zyklus-focus'
+
+/** Focus mode is local UI state only: it is remembered (as the id of the running session) so a reload keeps it. */
+function useFocusMode(sessionId: string | undefined): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => {
+    try {
+      return !!sessionId && localStorage.getItem(FOCUS_KEY) === sessionId
+    } catch {
+      return false
+    }
+  })
+  const set = (v: boolean) => {
+    setOn(v)
+    try {
+      if (v && sessionId) localStorage.setItem(FOCUS_KEY, sessionId)
+      else localStorage.removeItem(FOCUS_KEY)
+    } catch {
+      /* storage blocked: focus mode then lasts until the page closes */
+    }
+  }
+  return [on, set]
+}
+
+/** The running time of the session. */
+function MainTimer({ since, testId, className }: { since: string; testId?: string; className?: string }) {
+  return (
+    <span role="timer" aria-label={tr('workout.mainTimer')} aria-live="off" data-testid={testId} className={className}>
+      <Elapsed since={since} />
+    </span>
+  )
+}
+
+/** Says the minutes of workout time politely, once a minute (the timer itself stays silent). */
+function MinuteAnnouncer({ since }: { since: string }) {
+  const now = useNow(5000)
+  const mins = Math.floor(Math.max(0, now - new Date(since).getTime()) / 60000)
+  return (
+    <span className="sr-only" aria-live="polite">
+      {mins > 0 ? tr('workout.minutesAnnounce', { n: mins }) : ''}
+    </span>
+  )
+}
+
+/**
+ * Focus mode: a darkened, softly blurred backdrop and only the current group (a superset pair, or one exercise) large in
+ * the middle. The group is the first one with unfinished sets, so it moves on by itself when the last set is checked.
+ * The main timer and the rest timer (the children) stay on top. A modal dialog: the page behind is inert, Tab stays inside,
+ * Escape or the browser's back leave.
+ */
+function FocusMode({ since, groups, groupNow, card, onExit, children }: { since: string; groups: SessionExercise[][]; groupNow: number | null; card: (se: SessionExercise) => React.ReactNode; onExit: () => void; children: React.ReactNode }) {
+  const root = useRef<HTMLDivElement>(null)
+  const exit = useRef(onExit)
+  useEffect(() => {
+    exit.current = onExit
+  })
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null
+    root.current?.focus()
+    // the browser's back leaves focus mode (one history entry for it)
+    try {
+      if (!history.state?.zyklusFocus) history.pushState({ ...history.state, zyklusFocus: true }, '')
+    } catch {
+      /* no history access */
+    }
+    const pop = () => exit.current()
+    window.addEventListener('popstate', pop)
+    return () => {
+      window.removeEventListener('popstate', pop)
+      prev?.focus?.()
+    }
+  }, [])
+  const leave = () => {
+    try {
+      if (history.state?.zyklusFocus) return history.back()
+    } catch {
+      /* fall through */
+    }
+    exit.current()
+  }
+  // on the document: focus may have been lost to the body (the button that was focused went away with its timer)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        // a sheet or dialog on top closes itself first
+        if (document.querySelector('[data-slot="sheet-content"]')) return
+        e.preventDefault()
+        leave()
+        return
+      }
+      const el = root.current
+      if (e.key !== 'Tab' || !el) return
+      const items = [...el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])')].filter((x) => x.offsetParent !== null)
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const at = document.activeElement
+      if (!el.contains(at) || at === el) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      } else if (e.shiftKey && at === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && at === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  })
+  const shown = groupNow == null ? null : groups[groupNow]
+  return (
+    <div ref={root} className="focus-overlay" role="dialog" aria-modal="true" aria-label={tr('workout.focusLabel')} tabIndex={-1} data-testid="workout.focus">
+      <div className="focus-top">
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-muted-foreground">{groupNow == null ? tr('workout.focusLabel') : tr('workout.focusGroup', { n: groupNow + 1, total: groups.length })}</div>
+          <MainTimer since={since} testId="workout.mainTimer" className="block text-[1.9rem] font-extrabold leading-none tabular-nums" />
+        </div>
+        <Button variant="secondary" onClick={leave} style={{ ['--glass-fill' as string]: 'rgb(44 41 70 / 0.96)', color: '#f4f5ff' }} data-testid="workout.focus.exit">
+          <Icon name="close" size={18} /> {tr('workout.focusExit')}
+        </Button>
+      </div>
+      <div className="focus-stage" data-testid="workout.focus.stage">
+        <div className="focus-group">
+          {shown ? shown.map((se) => card(se)) : <p className="empty-state" style={{ fontWeight: 700 }}>{tr('workout.focusAllDone')}</p>}
+        </div>
+      </div>
+      <MinuteAnnouncer since={since} />
+      {children}
     </div>
   )
 }
@@ -171,10 +336,15 @@ function ExerciseCard({
   return (
     <Card className="flex flex-col gap-2" style={{ gap: 10, opacity: allDone ? 0.75 : 1 }} aria-label={name} data-testid="workout.exercise">
       <div className="flex items-center gap-2" style={{ alignItems: 'flex-start' }}>
-        <button className="min-h-11 min-w-0 flex-1" onClick={onInfo} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }} data-testid="workout.exercise.info">
+        <button className="flex min-h-11 min-w-0 flex-1 items-start gap-3" onClick={onInfo} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }} data-testid="workout.exercise.info">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[12px]" style={{ background: 'var(--surface-2)' }} data-testid="workout.exercise.icon">
+            <ExerciseIcon exerciseId={se.exerciseId} size={30} />
+          </span>
+          <span className="min-w-0 flex-1">
           {se.superset && <span className="ss-tag">{t('workout.superset', { tag: se.superset })}</span>}
           <h3 style={{ display: 'inline' }}>{name}</h3>
           <div className="text-[0.85rem] text-muted-foreground">{t('workout.target', { sets: work.length, min: se.repMin, max: se.repMax, rir: (work.find((x) => x.kind === 'arbeit') ?? work[0])?.targetRir ?? 2, rest: fmt(se.restSec / 60, 1) })}</div>
+          </span>
         </button>
         <Button variant="ghost" size="icon" onClick={onSwap} aria-label={t('workout.swapLabel', { name })} data-testid="workout.exercise.swap">
           <Icon name="swap" size={20} />
@@ -350,6 +520,10 @@ function RestTimer({ rest, onChange, sound, vibrate }: { rest: { end: number; to
       <div className="timer-progress">
         <div style={{ width: `${(1 - left / rest.total) * 100}%` }} />
       </div>
+      {/* said politely when the rest starts and when it is over; the ticking itself stays silent */}
+      <span className="sr-only" aria-live="polite">
+        {left === 0 ? tr('workout.go') : tr('workout.restAnnounce', { s: rest.total })}
+      </span>
     </div>
   )
 }
@@ -439,6 +613,7 @@ function SwapSheet({ exKey, onClose }: { exKey: string | null; onClose: () => vo
                 onClose()
               }}
             >
+              <ExerciseIcon exerciseId={o.id} size={28} />
               <span className="min-w-0 flex-1">
                 <strong>{exerciseName(o)}</strong>
                 <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
