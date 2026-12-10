@@ -292,16 +292,36 @@ for (const width of [390, 320]) {
     await expect(page.getByTestId('nutrition.entry')).toHaveCount(0)
     await expect(tile('mittag')).toContainText('1 Eintrag')
 
-    // an open tile leaves no hole: every tile is visible and every row but the last is full
+    // the order stays Frühstück, Mittag, Abend, Snack (DOM and on screen, top to bottom, left to right) and no cell stays
+    // empty: an open meal takes a row, a closed one without a partner is a wide tile
+    const layout = async (expectedWide: boolean[]) => {
+      for (const m of meals) await expect(tile(m)).toBeVisible()
+      const boxes = await Promise.all(meals.map(box))
+      // visual order = meal order
+      const visual = boxes.map((b, i) => ({ i, y: Math.round(b.y), x: b.x })).sort((p, q) => p.y - q.y || p.x - q.x)
+      expect(visual.map((v) => v.i)).toEqual([0, 1, 2, 3])
+      // DOM order = meal order
+      const domOrder = await page.locator('[data-testid$=".toggle"][data-testid^="nutrition.meal."]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')))
+      expect(domOrder).toEqual(meals.map((m) => `nutrition.meal.${m}.toggle`))
+      // every row is full
+      const rows = new Map<number, number>()
+      for (const b of boxes) rows.set(Math.round(b.y), (rows.get(Math.round(b.y)) ?? 0) + b.width)
+      for (const w of rows.values()) expect(w).toBeGreaterThanOrEqual(width - 41)
+      expect(boxes.map((b) => b.width > width * 0.7)).toEqual(expectedWide)
+      expect(await noOverflow()).toBe(true)
+    }
+    // Mittag is open (it has the entry): Frühstück wide, Mittag wide, Abend | Snack
     await page.getByTestId('nutrition.meal.mittag.toggle').click()
-    for (const m of meals) await expect(tile(m)).toBeVisible()
-    const boxes = await Promise.all(meals.map(box))
-    const rows = new Map<number, number>()
-    for (const b of boxes) rows.set(Math.round(b.y), (rows.get(Math.round(b.y)) ?? 0) + b.width)
-    const ys = [...rows.keys()].sort((p, q) => p - q)
-    for (const y of ys.slice(0, -1)) expect(rows.get(y)!).toBeGreaterThanOrEqual(width - 41)
-    expect(await noOverflow()).toBe(true)
+    await layout([true, true, false, false])
     await page.getByTestId('nutrition.meal.mittag.toggle').click()
+    await layout([false, false, false, false])
+    await page.getByTestId('nutrition.meal.snack.toggle').click()
+    await layout([false, false, true, true])
+    await page.getByTestId('nutrition.meal.snack.toggle').click()
+    await page.getByTestId('nutrition.meal.abend.toggle').click()
+    await layout([false, false, true, true])
+    await page.getByTestId('nutrition.meal.abend.toggle').click()
+    await layout([false, false, false, false])
 
     // "Wie gestern": yesterday's snack is offered on the closed tile of an empty snack today
     await page.getByTestId('nutrition.day.prev').click()
