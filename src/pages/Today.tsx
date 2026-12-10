@@ -17,6 +17,7 @@ import { exerciseName } from '../i18n/content/exercises'
 import { dayFocus, dayName, sessionDayName } from '../i18n/display'
 import { FlameStatus } from '../ui/Flames'
 import { Collapse } from '../ui/Collapse'
+import { SlotSummary } from '../ui/SlotSummary'
 import { CrystalBall } from '../ui/CrystalBall'
 import { useRememberedOpen } from '../ui/useRememberedOpen'
 import { useFlames } from '../ui/useFlames'
@@ -42,11 +43,6 @@ export default function Today() {
   const deload = isDeload(pos.week, meso.weeks)
   const rir = targetRir(pos.week, meso.weeks, profile.level)
   const next = nextExercise(s)
-  // one name per slot (a deleted exercise keeps its place), so the line agrees with the meta line and the open list
-  const slotNames = day.slots.map((sl) => {
-    const ex = lib.get(sl.exerciseId)
-    return ex ? exerciseName(ex) : t('plan.unknownExercise')
-  })
   const muscles = [...new Set(day.slots.map((sl) => lib.get(sl.exerciseId)?.primary).filter(Boolean))] as Muscle[]
 
   const d = today()
@@ -121,7 +117,7 @@ export default function Today() {
 
       {s.active ? (
         <div className="relative">
-          <Link to="/training" className="glass-card flex flex-col gap-2 rounded-[var(--radius)] p-4 pr-[var(--ball-room)] text-card-foreground [--ball-room:96px] max-[360px]:[--ball-room:84px]" style={{ textDecoration: 'none' }}>
+          <Link to="/training" className="glass-card flex flex-col gap-2 rounded-[var(--radius)] p-4 pr-[var(--ball-room)] text-card-foreground [--ball-room:120px] max-[360px]:[--ball-room:104px]" style={{ textDecoration: 'none' }}>
             <div className="eyebrow">{t('today.running')}</div>
             <h2>{sessionDayName(s.active)}</h2>
             {isStaleSession(s.active.startedAt, now) && <p className="text-[0.85rem] text-muted-foreground">{t('today.staleRunning', { date: formatDate(s.active.date, { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>}
@@ -142,8 +138,8 @@ export default function Today() {
         </Card>
       ) : (
         <Card className="relative flex flex-col gap-2 overflow-visible">
-          {/* the ball floats over the top right corner: the head keeps clear of it */}
-          <div className="flex flex-col gap-1 pr-[var(--ball-room)] [--ball-room:80px] max-[360px]:[--ball-room:68px]">
+          {/* the ball sits over the top right corner: the head keeps clear of it */}
+          <div className="flex flex-col gap-1 pr-[var(--ball-room)] [--ball-room:116px] max-[360px]:[--ball-room:100px]">
             <div className="flex items-center justify-between gap-2">
               <span className="eyebrow">{t('today.position', { week: pos.week + 1, weeks: meso.weeks, day: pos.dayIndex + 1, days: meso.days.length })}</span>
               {deload ? <Badge variant="warn">{t('common.deload')}</Badge> : <Badge>{rir} RIR</Badge>}
@@ -153,12 +149,7 @@ export default function Today() {
           </div>
           <CrystalBall next={next} lib={lib} paused={s.settings.mode !== 'normal'} onStart={() => setCheckIn(true)} />
           <div className="flex items-center gap-1">
-            {!planOpen && (
-              <p className="flex min-w-0 flex-1 text-[0.85rem]">
-                <span className="min-w-0 truncate">{slotNames.slice(0, 2).join(', ')}</span>
-                {slotNames.length > 2 && <span className="shrink-0 whitespace-pre"> {t('today.more', { n: slotNames.length - 2 })}</span>}
-              </p>
-            )}
+            {!planOpen && <SlotSummary day={day} lib={lib} />}
             <Collapse open={planOpen} onToggle={() => setPlanOpen(!planOpen)} controls="today-plan-slots" testId="today.plan.toggle" className="ml-auto" />
           </div>
           {planOpen && (

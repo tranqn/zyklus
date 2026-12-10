@@ -9,12 +9,12 @@ import { exerciseName } from '../i18n/content/exercises'
 import { useT } from '../i18n'
 
 /**
- * The crystal ball on "Heute": a glass sphere that floats at the top right edge of the plan box with the 3D clip of
+ * The crystal ball on "Heute": a glass sphere that sits at the top right edge of the plan box with the 3D clip of
  * the next exercise inside. Tapping it does what the start button does (`onStart`, which opens the check-in); with a
  * running session it leads back to /training. In vacation or sick mode (`paused`) it stays in place but does nothing,
  * like the start button. No ball without an exercise or an animation for it; without a clip the 2D animation or the
  * poster fills the sphere (ExerciseAnimation decides).
- * The clip and the float run for 5 seconds after "Heute" shows, then hold still (WCAG 2.2.2); a tab that becomes
+ * The clip plays for 5 seconds after "Heute" shows, then hold still (WCAG 2.2.2); a tab that becomes
  * visible again plays another round. Reduced motion plays nothing at all.
  * The glass is plain gradients and shadows (.crystal-ball in glass.css): inside .glass-card the backdrop filters are off.
  */
