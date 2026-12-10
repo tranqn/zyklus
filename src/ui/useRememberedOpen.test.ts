@@ -63,4 +63,28 @@ describe('useRememberedOpen', () => {
     expect(readOpen('t.junk')).toBe(false)
     expect(readOpen('t.junk', true)).toBe(true)
   })
+
+  it('a write that fails: the session value wins over the old stored one, and the stale value is removed', () => {
+    const removed: string[] = []
+    vi.stubGlobal('localStorage', {
+      getItem: () => '1',
+      setItem: () => {
+        throw new DOMException('quota', 'QuotaExceededError')
+      },
+      removeItem: (k: string) => void removed.push(k),
+    })
+    expect(readOpen('t.stale')).toBe(true)
+    writeOpen('t.stale', false)
+    expect(readOpen('t.stale')).toBe(false)
+    expect(removed).toEqual(['zyklus-open:t.stale'])
+  })
+
+  it('a removeItem that throws too does not break the write', () => {
+    const boom = () => {
+      throw new Error('no')
+    }
+    vi.stubGlobal('localStorage', { getItem: () => '0', setItem: boom, removeItem: boom })
+    expect(() => writeOpen('t.both', true)).not.toThrow()
+    expect(readOpen('t.both')).toBe(true)
+  })
 })
