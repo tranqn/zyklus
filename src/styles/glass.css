@@ -128,7 +128,8 @@
 .crystal-ball {
   --ball: 112px;
   --ball-vignette: rgb(58 38 150 / 0.3);
-  --ball-spec: rgb(255 255 255 / 0.96);
+  --ball-spec: rgb(255 255 255 / 0.7);
+  --ball-core: rgb(255 255 255 / 0.65);
   position: absolute;
   top: -14px;
   right: -8px;
@@ -145,9 +146,8 @@
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   box-shadow:
-    0 0 14px 1px rgb(166 141 255 / 0.5),
-    0 0 28px 3px rgb(106 174 252 / 0.32),
-    0 12px 20px -8px rgb(159 233 209 / 0.7);
+    0 0 8px 0 rgb(166 141 255 / 0.24),
+    0 8px 14px -8px rgb(106 174 252 / 0.26);
   transition: scale 0.25s cubic-bezier(0.3, 1.7, 0.45, 1);
 }
 @media (max-width: 360px) {
@@ -157,12 +157,14 @@
 }
 :root[data-theme='dark'] .crystal-ball {
   --ball-vignette: rgb(4 4 22 / 0.34);
-  --ball-spec: rgb(255 255 255 / 0.85);
+  --ball-spec: rgb(255 255 255 / 0.4);
+  --ball-core: rgb(255 255 255 / 0.4);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .crystal-ball {
     --ball-vignette: rgb(4 4 22 / 0.34);
-    --ball-spec: rgb(255 255 255 / 0.85);
+    --ball-spec: rgb(255 255 255 / 0.4);
+  --ball-core: rgb(255 255 255 / 0.4);
   }
 }
 .crystal-ball:active {
@@ -208,12 +210,12 @@
   z-index: 2;
   background:
     /* specular highlight top left, a small hard core inside a soft halo */
-    radial-gradient(ellipse 17% 10% at 29% 20%, #fff 0%, #fff 55%, transparent 100%),
-    radial-gradient(ellipse 36% 24% at 30% 21%, var(--ball-spec) 0%, rgb(255 255 255 / 0.55) 55%, transparent 100%),
+    radial-gradient(ellipse 11% 6.5% at 29% 20%, var(--ball-core) 0%, var(--ball-core) 55%, transparent 100%),
+    radial-gradient(ellipse 25% 16% at 30% 21%, var(--ball-spec) 0%, rgb(255 255 255 / 0.3) 55%, transparent 100%),
     /* thin curved reflection along the lower rim, like light coming through the glass */
     radial-gradient(ellipse 52% 30% at 50% 108%, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 70%),
     /* soft lower glow */
-    radial-gradient(circle at 50% 124%, rgb(159 233 209 / 0.6), transparent 58%),
+    radial-gradient(circle at 50% 124%, rgb(159 233 209 / 0.3), transparent 58%),
     radial-gradient(circle at 78% 78%, rgb(255 255 255 / 0.3), transparent 20%),
     /* the glass body tints what lies deeper: blue, then violet towards the rim */
     radial-gradient(circle at 50% 45%, rgb(120 150 255 / 0.04) 30%, rgb(106 174 252 / 0.12) 68%, rgb(166 141 255 / 0.28) 100%),
@@ -223,10 +225,10 @@
   z-index: 3;
   background: radial-gradient(circle at 50% 50%, transparent 42%, var(--ball-vignette) 100%);
   box-shadow:
-    inset 0 0 0 1.5px rgb(255 255 255 / 0.75),
-    inset 0 0 14px 3px rgb(166 141 255 / 0.55),
-    inset 0 -12px 20px -6px rgb(159 233 209 / 0.7),
-    inset 10px 6px 18px -9px rgb(106 174 252 / 0.75);
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    inset 0 0 8px 1px rgb(166 141 255 / 0.26),
+    inset 0 -10px 18px -8px rgb(159 233 209 / 0.34),
+    inset 10px 6px 18px -10px rgb(106 174 252 / 0.34);
 }
 /* vacation or sick mode: in place, but it does nothing, like the disabled start button */
 .crystal-ball[aria-disabled='true'] {
