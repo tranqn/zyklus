@@ -39,6 +39,29 @@ describe('restAfterSet: the rest after a set that was checked off', () => {
     const b = ex('b', [set(true)], { superset: 'A' })
     expect(restAfterSet([a, b], a, 0)).toBe(90)
   })
+  it('superset: the partner\'s set is matched by its place among the work sets, not by the raw index', () => {
+    // A has 3 warm-ups before its first work set (index 3), B has 2 (work set 1 at index 2)
+    const a = ex('a', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true), set(false)], { superset: 'A', restSec: 90 })
+    const b = ex('b', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(false), set(false)], { superset: 'A' })
+    expect(restAfterSet([a, b], a, 3)).toBe(0) // B still has its first work set
+    // B's first work set is done: A rests
+    const b2 = ex('b', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true), set(false)], { superset: 'A' })
+    expect(restAfterSet([a, b2], a, 3)).toBe(90)
+  })
+  it('superset: A without warm-ups, B with three whose warm-ups are done', () => {
+    const a = ex('a', [set(true), set(false)], { superset: 'A', restSec: 80 })
+    const b = ex('b', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(false), set(false)], { superset: 'A' })
+    // raw index 0 of B is a done warm-up, but A's first work set pairs with B's first WORK set, which is open
+    expect(restAfterSet([a, b], a, 0)).toBe(0)
+  })
+  it('superset: a shorter partner leaves the extra sets with a rest, a longer one does not matter', () => {
+    const a = ex('a', [set(true), set(true), set(true)], { superset: 'A', restSec: 60 })
+    const shorter = ex('b', [set(false), set(false)], { superset: 'A' })
+    expect(restAfterSet([a, shorter], a, 1)).toBe(0)
+    expect(restAfterSet([a, shorter], a, 2)).toBe(60)
+    const longer = ex('b', [set(false), set(false), set(false), set(false)], { superset: 'A' })
+    expect(restAfterSet([a, longer], a, 2)).toBe(0)
+  })
   it('no rest without a rest time', () => {
     const a = ex('a', [set(true)], { restSec: 0 })
     expect(restAfterSet([a], a, 0)).toBe(0)
@@ -62,6 +85,13 @@ describe('focus mode groups', () => {
     expect(currentGroup(done)).toBeNull()
     const next = exerciseGroups([ex('a', [set(true)]), ex('c', [set(false)])])
     expect(currentGroup(next)).toBe(1)
+  })
+  it('only neighbouring exercises with the same tag form a superset group', () => {
+    const x1 = ex('x1', [set(false)], { superset: 'X' })
+    const y = ex('y', [set(false)])
+    const x2 = ex('x2', [set(false)], { superset: 'X' })
+    const x3 = ex('x3', [set(false)], { superset: 'X' })
+    expect(exerciseGroups([x1, y, x2, x3]).map((g) => g.map((e) => e.key))).toEqual([['x1'], ['y'], ['x2', 'x3']])
   })
   it('an exercise without sets counts as done', () => {
     expect(currentGroup(exerciseGroups([ex('a', [])]))).toBeNull()
