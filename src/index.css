@@ -450,13 +450,18 @@ body::before {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   /* its own solid bar: nothing of the page header can reach it */
   background: var(--bg);
   border-bottom: 1px solid var(--line);
   padding: calc(10px + var(--safe-t)) 16px 10px;
+}
+.focus-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 .focus-stage {
   flex: 1;
@@ -502,7 +507,8 @@ body::before {
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(12px + var(--safe-b));
-  z-index: 30;
+  /* above the focus overlay (40), below sheets (50) */
+  z-index: 45;
   width: calc(100% - 24px);
   max-width: 536px;
   border-radius: 20px;

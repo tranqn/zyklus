@@ -32,6 +32,14 @@ export default function Workout() {
   useWakeLock(!!active)
   const now = useNow(60_000)
   const [focusOn, setFocus] = useFocusMode(active?.id)
+  // one live region that is always mounted: clear, then set, so the same text twice in a row is announced twice
+  const [announced, setAnnounced] = useState('')
+  const announceTimer = useRef<number | undefined>(undefined)
+  const announce = (text: string) => {
+    window.clearTimeout(announceTimer.current)
+    setAnnounced('')
+    announceTimer.current = window.setTimeout(() => setAnnounced(text), 60)
+  }
 
   if (!active) return <Navigate to="/" replace />
 
@@ -66,7 +74,10 @@ export default function Workout() {
     s.updateSet(se.key, idx, patch)
     // every checked set rests (restAfterSet: the slot's rest time, 60 s after a warm-up, superset pairs rest after the second)
     const secs = restAfterSet(active.exercises, se, idx)
-    if (secs > 0) setRest({ end: nowMs() + secs * 1000, total: secs })
+    if (secs > 0) {
+      setRest({ end: nowMs() + secs * 1000, total: secs })
+      announce(tr('workout.restAnnounce', { s: secs }))
+    }
   }
 
   const card = (se: SessionExercise) => {
@@ -87,14 +98,6 @@ export default function Workout() {
     )
   }
   const groups = exerciseGroups(active.exercises.filter((e) => lib.has(e.exerciseId)))
-  const groupNow = currentGroup(groups)
-  const restBar = rest && <RestTimer rest={rest} onChange={setRest} sound={s.settings.restTimerSound} vibrate={s.settings.restTimerVibrate} />
-  const sheets = (
-    <>
-      <ExerciseInfo ex={info} onClose={() => setInfo(null)} />
-      <SwapSheet exKey={swapKey} onClose={() => setSwapKey(null)} />
-    </>
-  )
 
   return (
     <>
@@ -160,16 +163,17 @@ export default function Workout() {
         {tr('workout.discard')}
       </Button>
 
-      {!focusOn && restBar}
-      {!focusOn && sheets}
       <FinishSheet open={finishOpen} onClose={() => setFinishOpen(false)} />
     </div>
-    {focusOn && (
-      <FocusMode since={active.startedAt} groups={groups} groupNow={groupNow} card={card} onExit={() => setFocus(false)}>
-        {restBar}
-        {sheets}
-      </FocusMode>
-    )}
+    {focusOn && <FocusMode since={active.startedAt} stale={stale} groups={groups} card={card} onExit={() => setFocus(false)} />}
+    {/* rest timer, its announcement and the sheets live here once, outside the page and the focus overlay, so toggling focus mode
+        never remounts them (a remounted timer would fire its end beep and vibration again) */}
+    {rest && <RestTimer rest={rest} onChange={setRest} sound={s.settings.restTimerSound} vibrate={s.settings.restTimerVibrate} onEnd={() => announce(tr('workout.go'))} />}
+    <span className="sr-only" aria-live="polite" data-testid="workout.announce">
+      {announced}
+    </span>
+    <ExerciseInfo ex={info} onClose={() => setInfo(null)} />
+    <SwapSheet exKey={swapKey} onClose={() => setSwapKey(null)} />
     </>
   )
 }
@@ -218,17 +222,60 @@ function MinuteAnnouncer({ since }: { since: string }) {
 }
 
 /**
- * Focus mode: a darkened, softly blurred backdrop and only the current group (a superset pair, or one exercise) large in
- * the middle. The group is the first one with unfinished sets, so it moves on by itself when the last set is checked.
- * The main timer and the rest timer (the children) stay on top. A modal dialog: the page behind is inert, Tab stays inside,
- * Escape or the browser's back leave.
+ * Focus mode: the page behind is a faint impression and only one group (a superset pair, or one exercise) is shown large in
+ * the middle. It starts on the first group with unfinished sets and moves on by itself when the last open set of that group
+ * is checked, unless the person moved around by hand in this group. "Zurück" / "Weiter" step through the groups (undo a
+ * mistaken check, skip an exercise whose machine is taken). A modal dialog: the page behind is inert, Tab stays inside (the
+ * rest timer included), Escape or the browser's back leave. The main timer stays on top; the rest timer is rendered by the parent.
  */
-function FocusMode({ since, groups, groupNow, card, onExit, children }: { since: string; groups: SessionExercise[][]; groupNow: number | null; card: (se: SessionExercise) => React.ReactNode; onExit: () => void; children: React.ReactNode }) {
+function FocusMode({ since, stale, groups, card, onExit }: { since: string; stale: boolean; groups: SessionExercise[][]; card: (se: SessionExercise) => React.ReactNode; onExit: () => void }) {
   const root = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const exit = useRef(onExit)
   useEffect(() => {
     exit.current = onExit
   })
+  const auto = currentGroup(groups)
+  const [idx, setIdx] = useState(() => auto ?? Math.max(0, groups.length - 1))
+  const [manual, setManual] = useState(false)
+  const at = Math.min(idx, groups.length - 1)
+  const group = groups[at] ?? []
+  const done = group.length > 0 && group.every((e) => e.sets.every((x) => x.done))
+  const wasDone = useRef(done)
+  const autoMove = useRef(false)
+  // the group just got its last open set checked: move on, unless the person navigated by hand in this group
+  useEffect(() => {
+    if (done && !wasDone.current && !manual && auto != null && auto !== at) {
+      autoMove.current = true
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIdx(auto)
+    }
+    wasDone.current = done
+  }, [done, manual, auto, at])
+  // a new group: focus goes to its heading; arriving by itself starts the manual flag over, arriving by hand keeps it
+  const first = useRef(true)
+  useEffect(() => {
+    wasDone.current = done
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (autoMove.current) {
+      autoMove.current = false
+      setManual(false)
+    }
+    const heading = stage.current?.querySelector<HTMLElement>('h3')
+    if (heading) {
+      heading.tabIndex = -1
+      heading.focus()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at])
+  const go = (to: number) => {
+    setManual(true)
+    setIdx(Math.max(0, Math.min(groups.length - 1, to)))
+  }
+
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     root.current?.focus()
@@ -256,53 +303,67 @@ function FocusMode({ since, groups, groupNow, card, onExit, children }: { since:
   // on the document: focus may have been lost to the body (the button that was focused went away with its timer)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // a sheet or dialog on top has its own Escape and its own Tab trap
+      if (e.defaultPrevented || document.querySelector('[data-slot="sheet-content"]')) return
       if (e.key === 'Escape') {
-        // a sheet or dialog on top closes itself first
-        if (document.querySelector('[data-slot="sheet-content"]')) return
         e.preventDefault()
         leave()
         return
       }
       const el = root.current
       if (e.key !== 'Tab' || !el) return
-      const items = [...el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])')].filter((x) => x.offsetParent !== null)
+      const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+      // the overlay and the rest timer (which sits above it) form one Tab loop
+      const items = [...el.querySelectorAll<HTMLElement>(sel), ...document.querySelectorAll<HTMLElement>(`.timer-bar :is(${sel})`)].filter((x) => x.offsetParent !== null)
       if (!items.length) return
-      const first = items[0]
-      const last = items[items.length - 1]
-      const at = document.activeElement
-      if (!el.contains(at) || at === el) {
+      const firstItem = items[0]
+      const lastItem = items[items.length - 1]
+      const active = document.activeElement
+      if (!(active && items.includes(active as HTMLElement)) || active === el) {
         e.preventDefault()
-        ;(e.shiftKey ? last : first).focus()
-      } else if (e.shiftKey && at === first) {
+        ;(e.shiftKey ? lastItem : firstItem).focus()
+      } else if (e.shiftKey && active === firstItem) {
         e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && at === last) {
+        lastItem.focus()
+      } else if (!e.shiftKey && active === lastItem) {
         e.preventDefault()
-        first.focus()
+        firstItem.focus()
       }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   })
-  const shown = groupNow == null ? null : groups[groupNow]
   return (
     <div ref={root} className="focus-overlay" role="dialog" aria-modal="true" aria-label={tr('workout.focusLabel')} tabIndex={-1} data-testid="workout.focus">
       <div className="focus-top">
-        <div className="min-w-0">
-          <div className="text-xs font-semibold text-muted-foreground">{groupNow == null ? tr('workout.focusLabel') : tr('workout.focusGroup', { n: groupNow + 1, total: groups.length })}</div>
-          <MainTimer since={since} testId="workout.mainTimer" className="block text-[1.9rem] font-extrabold leading-none tabular-nums" />
+        <div className="focus-top-row">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-muted-foreground" data-testid="workout.focus.counter">
+              {tr('workout.focusGroup', { n: at + 1, total: groups.length })}
+            </div>
+            {/* a session that was started long ago and never finished has no running clock */}
+            {!stale && <MainTimer since={since} testId="workout.mainTimer" className="block text-[1.9rem] font-extrabold leading-none tabular-nums" />}
+          </div>
+          <Button variant="secondary" onClick={leave} data-testid="workout.focus.exit">
+            <Icon name="close" size={18} /> {tr('workout.focusExit')}
+          </Button>
         </div>
-        <Button variant="secondary" onClick={leave} data-testid="workout.focus.exit">
-          <Icon name="close" size={18} /> {tr('workout.focusExit')}
-        </Button>
+        <div className="focus-top-row">
+          <Button variant="secondary" className="flex-1" onClick={() => go(at - 1)} disabled={at === 0} aria-label={tr('workout.focusPrev')} data-testid="workout.focus.prev">
+            <Icon name="back" size={18} /> {tr('common.back')}
+          </Button>
+          <Button variant="secondary" className="flex-1" onClick={() => go(at + 1)} disabled={at >= groups.length - 1} aria-label={tr('workout.focusNext')} data-testid="workout.focus.next">
+            {tr('common.next')} <Icon name="chevron" size={18} />
+          </Button>
+        </div>
       </div>
-      <div className="focus-stage" data-testid="workout.focus.stage">
+      <div ref={stage} className="focus-stage" data-testid="workout.focus.stage">
         <div className="focus-group">
-          {shown ? shown.map((se) => card(se)) : <p className="empty-state" style={{ fontWeight: 700 }}>{tr('workout.focusAllDone')}</p>}
+          {auto == null && <p className="empty-state" style={{ fontWeight: 700 }}>{tr('workout.focusAllDone')}</p>}
+          {group.map((se) => card(se))}
         </div>
       </div>
-      <MinuteAnnouncer since={since} />
-      {children}
+      {!stale && <MinuteAnnouncer since={since} />}
     </div>
   )
 }
@@ -486,9 +547,13 @@ function beep() {
   }
 }
 
-function RestTimer({ rest, onChange, sound, vibrate }: { rest: { end: number; total: number }; onChange: (r: { end: number; total: number } | null) => void; sound: boolean; vibrate: boolean }) {
+function RestTimer({ rest, onChange, sound, vibrate, onEnd }: { rest: { end: number; total: number }; onChange: (r: { end: number; total: number } | null) => void; sound: boolean; vibrate: boolean; onEnd?: () => void }) {
   const now = useNow(250)
   const fired = useRef(false)
+  const endRef = useRef(onEnd)
+  useEffect(() => {
+    endRef.current = onEnd
+  })
   useEffect(() => {
     fired.current = false
   }, [rest.end])
@@ -496,6 +561,7 @@ function RestTimer({ rest, onChange, sound, vibrate }: { rest: { end: number; to
   useEffect(() => {
     if (left === 0 && !fired.current) {
       fired.current = true
+      endRef.current?.()
       if (sound) beep()
       if (vibrate && 'vibrate' in navigator) navigator.vibrate([200, 100, 200])
       const t = window.setTimeout(() => onChange(null), 2500)
@@ -520,10 +586,6 @@ function RestTimer({ rest, onChange, sound, vibrate }: { rest: { end: number; to
       <div className="timer-progress">
         <div style={{ width: `${(1 - left / rest.total) * 100}%` }} />
       </div>
-      {/* said politely when the rest starts and when it is over; the ticking itself stays silent */}
-      <span className="sr-only" aria-live="polite">
-        {left === 0 ? tr('workout.go') : tr('workout.restAnnounce', { s: rest.total })}
-      </span>
     </div>
   )
 }
