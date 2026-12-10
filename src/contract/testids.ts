@@ -78,6 +78,7 @@ export const TEST_IDS: TestId[] = [
     ['checkin.skip', 'start without check-in'],
   ]),
   ...t('plan', [
+    ['plan.rirInfo.toggle', 'open / close the RIR explanation in the weeks card of the plan (aria-expanded); remembered on the device'],
     ['plan.day.toggle', 'open / close a day card of the plan (aria-expanded); one per day, remembered on the device', true],
   ]),
   ...t('workout', [

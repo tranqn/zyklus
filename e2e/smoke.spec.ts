@@ -417,6 +417,63 @@ test('plan: the day cards are closed by default, open and close, keep their stat
   await expect(toggles.first()).toHaveAttribute('aria-expanded', 'false')
 })
 
+test('plan: the RIR explanation is behind a switch, closed by default, and keeps its state', async ({ page }) => {
+  await onboard(page)
+  await page.getByRole('link', { name: 'Plan' }).click()
+  const toggle = page.getByTestId('plan.rirInfo.toggle')
+  const text = page.getByText(/^RIR = Wiederholungen in Reserve/)
+  // the week chips stay visible
+  for (const w of ['W1', 'W2', 'W3', 'W4', 'W5']) await expect(page.getByText(w, { exact: true })).toBeVisible()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(text).toHaveCount(0)
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(text).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('plan.rirInfo.toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(text).toBeVisible()
+  await page.getByTestId('plan.rirInfo.toggle').click()
+  await expect(text).toHaveCount(0)
+})
+
+test('progress calendar: each type has a symbol, and the day names its types', async ({ page }) => {
+  await onboard(page)
+  // one day with strength, mobility and cardio, one with only mobility (the app's own date logic: local day)
+  await page.evaluate(() => {
+    const day = (back: number) => {
+      const n = new Date()
+      n.setDate(n.getDate() - back)
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
+    }
+    const raw = JSON.parse(localStorage.getItem('zyklus-v1')!)
+    const d = day(0)
+    raw.state.sessions.push({ id: 's-cal', mesoId: raw.state.meso.id, planDayId: raw.state.meso.days[0].id, dayName: 'A', week: 0, deload: false, date: d, startedAt: `${d}T08:00:00.000Z`, finishedAt: `${d}T09:00:00.000Z`, exercises: [] })
+    raw.state.mobility.push({ id: 'm-cal', date: d, routineId: 'x', minutes: 10 }, { id: 'm-cal2', date: d, routineId: 'x', minutes: 10 })
+    raw.state.cardio.push({ id: 'c-cal', date: d, activityId: 'laufen', minutes: 20, intensity: 2, kcal: 150 })
+    localStorage.setItem('zyklus-v1', JSON.stringify(raw))
+  })
+  await page.goto('/#/fortschritt')
+  await page.reload()
+  // the flame celebration for the seeded day (if it shows) hides the page from assistive tech
+  const party = page.getByRole('dialog', { name: 'Deine Flamme brennt' })
+  await party.waitFor({ timeout: 4000 }).then(() => party.getByRole('button', { name: 'Weiter' }).click(), () => undefined)
+  const cell = page.getByRole('img', { name: /: Krafttraining, Mobility, Cardio$/ })
+  await expect(cell).toBeVisible()
+  // three symbols (not only three dots), each one an svg
+  expect(await cell.locator('svg').count()).toBe(3)
+  // the legend carries the same symbols
+  for (const name of ['Krafttraining', 'Mobility', 'Cardio']) await expect(page.locator('div', { has: page.locator('svg') }).getByText(name, { exact: true }).first()).toBeVisible()
+  // and they fit the smallest cell, at 320 px
+  await page.setViewportSize({ width: 320, height: 800 })
+  const box = (await cell.boundingBox())!
+  const symbols = await cell.locator('svg').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))
+  for (const r of symbols) {
+    expect(r.width).toBeGreaterThanOrEqual(9)
+    expect(r.left).toBeGreaterThanOrEqual(box.x - 1)
+    expect(r.right).toBeLessThanOrEqual(box.x + box.width + 1)
+  }
+})
+
 test('plan: switch to the Winter Arc program and back', async ({ page, browserName }) => {
   await onboard(page)
   await page.getByRole('link', { name: 'Plan' }).click()
