@@ -7,6 +7,7 @@ import { addDays, fmt, formatDate, today, uid } from '../domain/util'
 import { recentFoods, useStore } from '../store'
 import { Bar, Icon, Ring, Segmented, Sheet } from '../ui/kit'
 import { toast } from '../ui/notify'
+import { useRememberedOpen, writeOpen } from '../ui/useRememberedOpen'
 import { MealActions, MicronutrientsCard, RecipeTab, SaveRecipeSheet, SupplementsCard } from './NutritionExtras'
 import MealPlanner from './MealPlanner'
 import { getLang, t as tr, useT } from '../i18n'
@@ -130,44 +131,12 @@ function Diary({ switcher }: { switcher: ReactNode }) {
         <MacroCol label={t('common.fat')} v={tot.fat} max={goal.fat} color="var(--fat)" />
       </Card>
 
-      {MEALS.map((m) => {
-        const items = entries.filter((e) => e.meal === m)
-        const kcal = totals(items).kcal
-        return (
-          <Card key={m} className="flex flex-col gap-2" style={{ gap: 0 }}>
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3>{mealName(m)}</h3>
-                <span className="text-[0.85rem] text-muted-foreground tabular-nums">{Math.round(kcal)} kcal</span>
-              </div>
-              <Button variant="secondary" size="icon" aria-label={t('nutrition.addTo', { meal: mealName(m) })} onClick={() => setAddMeal(m)} data-testid={`nutrition.meal.${m}.add`}>
-                <Icon name="plus" />
-              </Button>
-            </div>
-            {items.length > 0 && (
-              <div className="flex flex-col divide-y divide-border" style={{ marginTop: 8 }}>
-                {items.map((e) => {
-                  const mm = macrosOf(e)
-                  return (
-                    <button key={e.id} className="list-row" onClick={() => setEditEntry(e)} data-testid="nutrition.entry">
-                      <span className="min-w-0 flex-1">
-                        <span style={{ fontWeight: 600 }}>{e.name}</span>
-                        <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
-                          {t('nutrition.entryMeta', { g: fmt(e.grams), p: Math.round(mm.protein), c: Math.round(mm.carbs), f: Math.round(mm.fat) })}
-                        </span>
-                      </span>
-                      <span className="tabular-nums" style={{ fontWeight: 650 }}>
-                        {Math.round(mm.kcal)}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-            <MealActions day={day} meal={m} items={items} onSaveRecipe={setRecipeItems} />
-          </Card>
-        )
-      })}
+      {/* 2 x 2: a closed meal is a small tile, an open one takes both columns */}
+      <div className="grid grid-cols-2 gap-2">
+        {MEALS.map((m) => (
+          <MealTile key={m} meal={m} day={day} items={entries.filter((e) => e.meal === m)} onAdd={() => setAddMeal(m)} onEdit={setEditEntry} onSaveRecipe={setRecipeItems} />
+        ))}
+      </div>
 
       <MicronutrientsCard day={day} />
 
@@ -200,6 +169,68 @@ function Diary({ switcher }: { switcher: ReactNode }) {
   )
 }
 
+/** One meal of the diary: a compact tile (name, kcal, entry count, add button) that opens to its entries. */
+function MealTile({ meal, day, items, onAdd, onEdit, onSaveRecipe }: { meal: Meal; day: string; items: FoodEntry[]; onAdd: () => void; onEdit: (e: FoodEntry) => void; onSaveRecipe: (items: FoodEntry[]) => void }) {
+  const { t } = useT()
+  const [open, setOpen] = useRememberedOpen(`nutrition.meal.${meal}`)
+  const kcal = totals(items).kcal
+  const bodyId = `nutrition-meal-${meal}`
+  return (
+    <Card className={`flex min-w-0 flex-col gap-1 p-3 ${open ? 'col-span-2' : ''}`}>
+      <h3 className="min-w-0">
+        <button
+          type="button"
+          className="flex min-h-11 w-full min-w-0 items-center justify-between gap-1 rounded-[var(--radius-sm)] text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          style={{ overflowWrap: 'break-word' }}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen(!open)}
+          data-testid={`nutrition.meal.${meal}.toggle`}
+        >
+          <span className="min-w-0 text-[0.9rem] font-bold leading-tight min-[400px]:text-[1rem]">{mealName(meal)}</span>
+          <span className="grid size-5 shrink-0 place-items-center text-muted-foreground transition-transform duration-200" style={{ transform: open ? 'rotate(180deg)' : undefined }}>
+            <Icon name="down" size={16} />
+          </span>
+        </button>
+      </h3>
+      <div className="flex items-center justify-between gap-1">
+        <div className="min-w-0 text-[0.85rem] text-muted-foreground">
+          <div className="tabular-nums">{Math.round(kcal)} kcal</div>
+          <div>{t('nutrition.entryCount', { n: items.length })}</div>
+        </div>
+        <Button variant="secondary" size="icon" aria-label={t('nutrition.addTo', { meal: mealName(meal) })} onClick={onAdd} data-testid={`nutrition.meal.${meal}.add`}>
+          <Icon name="plus" />
+        </Button>
+      </div>
+      {open && (
+        <div id={bodyId} className="min-w-0">
+          {items.length > 0 && (
+            <div className="flex flex-col divide-y divide-border" style={{ marginTop: 4 }}>
+              {items.map((e) => {
+                const mm = macrosOf(e)
+                return (
+                  <button key={e.id} className="list-row" onClick={() => onEdit(e)} data-testid="nutrition.entry">
+                    <span className="min-w-0 flex-1">
+                      <span style={{ fontWeight: 600 }}>{e.name}</span>
+                      <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
+                        {t('nutrition.entryMeta', { g: fmt(e.grams), p: Math.round(mm.protein), c: Math.round(mm.carbs), f: Math.round(mm.fat) })}
+                      </span>
+                    </span>
+                    <span className="tabular-nums" style={{ fontWeight: 650 }}>
+                      {Math.round(mm.kcal)}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <MealActions day={day} meal={meal} items={items} onSaveRecipe={onSaveRecipe} />
+        </div>
+      )}
+    </Card>
+  )
+}
+
 function MacroCol({ label, v, max, color }: { label: string; v: number; max: number; color: string }) {
   return (
     <div className="flex flex-col gap-2" style={{ gap: 6 }}>
@@ -227,6 +258,7 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
   if (!meal) return null
   const add = (f: Food, grams: number) => {
     const name = foodName(f, getLang())
+    writeOpen(`nutrition.meal.${mealSel}`, true)
     s.addFood({ date: day, meal: mealSel, foodId: f.id, name: f.brand ? `${name} (${f.brand})` : name, grams, per100: f.per100 })
     if (f.id.startsWith('off-')) s.saveCustomFood(f)
     toast(tr('nutrition.logged', { name }))
@@ -276,7 +308,14 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
               />
             )}
             {tab === 'scan' && <ScanTab onFound={setPicked} />}
-            {tab === 'rezepte' && <RecipeTab day={day} meal={mealSel} onDone={onClose} />}
+            {tab === 'rezepte' && <RecipeTab
+                day={day}
+                meal={mealSel}
+                onDone={() => {
+                  writeOpen(`nutrition.meal.${mealSel}`, true)
+                  onClose()
+                }}
+              />}
             {tab === 'eigen' && (
               <CustomFoodForm
                 onSave={(f) => {
@@ -648,6 +687,7 @@ function EditEntrySheet({ entry, onClose }: { entry: FoodEntry | null; onClose: 
           className="w-full whitespace-normal text-center leading-tight py-2.5"
           data-testid="nutrition.entry.again"
           onClick={() => {
+            writeOpen(`nutrition.meal.${entry.meal}`, true)
             s.addFood({ ...entry, date: today(), grams })
             toast(tr('nutrition.loggedAgain'))
             onClose()

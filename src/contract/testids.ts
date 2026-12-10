@@ -106,6 +106,7 @@ export const TEST_IDS: TestId[] = [
     ['nutrition.day.prev', 'previous day'],
     ['nutrition.day.next', 'next day'],
     ['nutrition.meal.<meal>.add', 'add to a meal: fruehstueck, mittag, abend, snack'],
+    ['nutrition.meal.<meal>.toggle', 'open / close a meal tile (aria-expanded); an open meal shows its entries; remembered on the device'],
     ['nutrition.entry', 'one diary entry', true],
     ['nutrition.entry.sheet', 'entry sheet'],
     ['nutrition.entry.grams', 'grams of the entry'],
