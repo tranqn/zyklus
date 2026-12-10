@@ -19,6 +19,10 @@
   letter-spacing: 0.06em;
   color: var(--muted);
 }
+/* the date and other eyebrows that must read at full strength (muted is too pale for them) */
+@utility eyebrow-strong {
+  color: var(--text);
+}
 @utility list-row {
   display: flex;
   align-items: center;

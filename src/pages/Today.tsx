@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { burnedToday, targets, totals } from '../domain/nutrition'
+import { nextExercise } from '../domain/nextExercise'
 import { estimateMinutes, isDeload, targetRir } from '../domain/planner'
 import { buildSession, cyclePosition } from '../domain/progression'
 import type { CheckIn, Muscle } from '../domain/types'
@@ -15,6 +16,9 @@ import { useT, weekdaysShort } from '../i18n'
 import { exerciseName } from '../i18n/content/exercises'
 import { dayFocus, dayName, sessionDayName } from '../i18n/display'
 import { FlameStatus } from '../ui/Flames'
+import { Collapse } from '../ui/Collapse'
+import { CrystalBall } from '../ui/CrystalBall'
+import { useRememberedOpen } from '../ui/useRememberedOpen'
 import { useFlames } from '../ui/useFlames'
 import { refreshSocialIfStale, useSocialCache } from '../sync/social'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -28,6 +32,8 @@ export default function Today() {
   const { t } = useT()
   const [checkIn, setCheckIn] = useState(false)
   const [weightOpen, setWeightOpen] = useState(false)
+  const [planOpen, setPlanOpen] = useRememberedOpen('today.plan')
+  const [kcalOpen, setKcalOpen] = useRememberedOpen('today.kcal')
   const profile = s.profile!
   const meso = s.meso!
   const lib = useMemo(() => exerciseMap(s), [s])
@@ -35,6 +41,11 @@ export default function Today() {
   const day = meso.days[pos.dayIndex]
   const deload = isDeload(pos.week, meso.weeks)
   const rir = targetRir(pos.week, meso.weeks, profile.level)
+  const next = nextExercise(s)
+  const slotNames = day.slots.flatMap((sl) => {
+    const ex = lib.get(sl.exerciseId)
+    return ex ? [exerciseName(ex)] : []
+  })
   const muscles = [...new Set(day.slots.map((sl) => lib.get(sl.exerciseId)?.primary).filter(Boolean))] as Muscle[]
 
   const d = today()
@@ -74,7 +85,7 @@ export default function Today() {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="eyebrow">{formatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <div className="eyebrow eyebrow-strong">{formatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
           <h1>
             {hello}
             {profile.name ? `, ${profile.name}` : ''}
@@ -108,12 +119,15 @@ export default function Today() {
       )}
 
       {s.active ? (
-        <Link to="/training" className="glass-card flex flex-col gap-2 rounded-[var(--radius)] p-4 text-card-foreground" style={{ textDecoration: 'none' }}>
-          <div className="eyebrow">{t('today.running')}</div>
-          <h2>{sessionDayName(s.active)}</h2>
-          {isStaleSession(s.active.startedAt, now) && <p className="text-[0.85rem] text-muted-foreground">{t('today.staleRunning', { date: formatDate(s.active.date, { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>}
-          <span className={buttonVariants({ className: 'self-start' })}>{t('today.resume')}</span>
-        </Link>
+        <div className="relative">
+          <Link to="/training" className="glass-card flex flex-col gap-2 rounded-[var(--radius)] p-4 pr-[var(--ball-room)] text-card-foreground [--ball-room:96px] max-[360px]:[--ball-room:84px]" style={{ textDecoration: 'none' }}>
+            <div className="eyebrow">{t('today.running')}</div>
+            <h2>{sessionDayName(s.active)}</h2>
+            {isStaleSession(s.active.startedAt, now) && <p className="text-[0.85rem] text-muted-foreground">{t('today.staleRunning', { date: formatDate(s.active.date, { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>}
+            <span className={buttonVariants({ className: 'self-start' })}>{t('today.resume')}</span>
+          </Link>
+          <CrystalBall next={next} lib={lib} onStart={() => setCheckIn(true)} />
+        </div>
       ) : meso.completed ? (
         <Card className="[--glass-fill:var(--accent-grad)] text-primary-foreground [&_.text-muted-foreground]:text-primary-foreground/80 flex flex-col gap-2">
           <div className="eyebrow" style={{ color: 'inherit', opacity: 0.8 }}>
@@ -126,26 +140,38 @@ export default function Today() {
           </Link>
         </Card>
       ) : (
-        <Card className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="eyebrow">
-              {t('today.position', { week: pos.week + 1, weeks: meso.weeks, day: pos.dayIndex + 1, days: meso.days.length })}
-            </span>
-            {deload ? <Badge variant="warn">{t('common.deload')}</Badge> : <Badge>{rir} RIR</Badge>}
+        <Card className="relative flex flex-col gap-2 overflow-visible">
+          {/* the ball floats over the top right corner: the head keeps clear of it */}
+          <div className="flex flex-col gap-1 pr-[var(--ball-room)] [--ball-room:80px] max-[360px]:[--ball-room:68px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="eyebrow">{t('today.position', { week: pos.week + 1, weeks: meso.weeks, day: pos.dayIndex + 1, days: meso.days.length })}</span>
+              {deload ? <Badge variant="warn">{t('common.deload')}</Badge> : <Badge>{rir} RIR</Badge>}
+            </div>
+            <h2 style={{ fontSize: '1.3rem' }}>{dayName(day)}</h2>
+            <p className="text-muted-foreground text-[0.85rem]">{t('today.dayMeta', { n: day.slots.length, min: estimateMinutes(day), focus: dayFocus(day) })}</p>
           </div>
-          <h2 style={{ fontSize: '1.5rem' }}>{dayName(day)}</h2>
-          <p className="text-muted-foreground text-[0.85rem]">{t('today.dayMeta', { n: day.slots.length, min: estimateMinutes(day), focus: dayFocus(day) })}</p>
-          <div className="flex flex-col gap-2" style={{ gap: 4 }}>
-            {day.slots.slice(0, 4).map((sl) => (
-              <div key={sl.key} className="flex items-center gap-2 text-[0.85rem]">
-                <span className="text-muted-foreground tabular-nums" style={{ width: 28 }}>
-                  {sl.sets}×
-                </span>
-                <span>{lib.get(sl.exerciseId) && exerciseName(lib.get(sl.exerciseId)!)}</span>
-              </div>
-            ))}
-            {day.slots.length > 4 && <span className="text-muted-foreground text-[0.85rem]">{t('today.more', { n: day.slots.length - 4 })}</span>}
+          <CrystalBall next={next} lib={lib} onStart={() => setCheckIn(true)} />
+          <div className="flex items-center gap-1">
+            {!planOpen && (
+              <p className="min-w-0 flex-1 truncate text-[0.85rem]">
+                {slotNames.slice(0, 2).join(', ')}
+                {slotNames.length > 2 ? ` +${slotNames.length - 2}` : ''}
+              </p>
+            )}
+            <Collapse open={planOpen} onToggle={() => setPlanOpen(!planOpen)} controls="today-plan-slots" testId="today.plan.toggle" className="ml-auto" />
           </div>
+          {planOpen && (
+            <div id="today-plan-slots" className="flex flex-col" style={{ gap: 4 }}>
+              {day.slots.map((sl) => (
+                <div key={sl.key} className="flex items-center gap-2 text-[0.85rem]">
+                  <span className="text-muted-foreground tabular-nums" style={{ width: 28 }}>
+                    {sl.sets}×
+                  </span>
+                  <span>{lib.get(sl.exerciseId) && exerciseName(lib.get(sl.exerciseId)!)}</span>
+                </div>
+              ))}
+            </div>
+          )}
           {!isTrainingDay && <p className="text-[0.85rem] text-muted-foreground">{t('today.restDay')}</p>}
           <Button className="w-full whitespace-normal text-center leading-tight py-2.5" onClick={() => setCheckIn(true)} disabled={s.settings.mode !== 'normal'} data-testid="today.start">
             <Icon name="play" size={18} /> {t('today.start')}
@@ -172,36 +198,48 @@ export default function Today() {
         </Link>
       )}
 
-      <Link to="/ernaehrung" className="glass-card rounded-[var(--radius)] p-4 text-card-foreground flex items-center gap-2" style={{ gap: 16, textDecoration: 'none', color: 'inherit' }}>
-        <Ring value={eaten.kcal} max={goal.kcal + burned} size={104} stroke={10}>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '1.15rem' }} className="tabular-nums">
-              {fmt(Math.max(0, Math.round(goal.kcal + burned - eaten.kcal)))}
-            </div>
-            <div className="text-xs text-muted-foreground">{t('common.kcalLeft')}</div>
-          </div>
-        </Ring>
-        <div className="flex flex-col gap-2 min-w-0 flex-1" style={{ gap: 10 }}>
-          <Macro label={t('common.protein')} v={eaten.protein} max={goal.protein} color="var(--protein)" />
-          <Macro label={t('common.carbs')} v={eaten.carbs} max={goal.carbs} color="var(--carbs)" />
-          <Macro label={t('common.fat')} v={eaten.fat} max={goal.fat} color="var(--fat)" />
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center gap-1">
+          <Link to="/ernaehrung" className="flex min-w-0 flex-1 items-center gap-3" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <Ring value={eaten.kcal} max={goal.kcal + burned} size={72} stroke={8}>
+              <div style={{ fontWeight: 800, fontSize: '1rem' }} className="tabular-nums">
+                {fmt(Math.max(0, Math.round(goal.kcal + burned - eaten.kcal)))}
+              </div>
+            </Ring>
+            <span className="min-w-0">
+              <span className="block" style={{ fontWeight: 650 }}>
+                {t('common.kcalLeft')}
+              </span>
+              <span className="block text-[0.85rem] text-muted-foreground tabular-nums">
+                {fmt(Math.round(eaten.kcal))} / {fmt(goal.kcal + burned)} kcal
+              </span>
+            </span>
+          </Link>
+          <Collapse open={kcalOpen} onToggle={() => setKcalOpen(!kcalOpen)} controls="today-kcal-macros" testId="today.kcal.toggle" />
         </div>
-      </Link>
+        {kcalOpen && (
+          <div id="today-kcal-macros" className="flex flex-col gap-2 min-w-0" style={{ gap: 10 }}>
+            <Macro label={t('common.protein')} v={eaten.protein} max={goal.protein} color="var(--protein)" />
+            <Macro label={t('common.carbs')} v={eaten.carbs} max={goal.carbs} color="var(--carbs)" />
+            <Macro label={t('common.fat')} v={eaten.fat} max={goal.fat} color="var(--fat)" />
+          </div>
+        )}
+      </Card>
 
       <div className="grid grid-cols-3 gap-2">
-        <button className="glass-card rounded-[var(--radius)] p-4 text-card-foreground p-3 flex flex-col gap-2" style={{ alignItems: 'center', gap: 6 }} onClick={() => setWeightOpen(true)}>
+        <button className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6 }} onClick={() => setWeightOpen(true)}>
           <Icon name="scale" />
           <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
             {lastWeight ? `${fmt(lastWeight.kg, 1)} kg` : t('common.weight')}
           </span>
         </button>
-        <Link to="/mobility" className="glass-card rounded-[var(--radius)] p-4 text-card-foreground p-3 flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
+        <Link to="/mobility" className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
           <Icon name="stretch" />
           <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
             {t('common.mobility')}
           </span>
         </Link>
-        <Link to="/cardio" className="glass-card rounded-[var(--radius)] p-4 text-card-foreground p-3 flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
+        <Link to="/cardio" className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
           <Icon name="run" />
           <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
             {t('common.cardio')}

@@ -70,6 +70,9 @@ export const TEST_IDS: TestId[] = [
   ]),
   ...t('today', [
     ['today.start', 'start today\'s workout (opens the check-in)'],
+    ['today.ball', 'crystal ball with the next exercise: starts the workout like today.start (opens the check-in); with a running session it opens the workout'],
+    ['today.plan.toggle', 'open / close the plan box (aria-expanded); the state is remembered on the device'],
+    ['today.kcal.toggle', 'open / close the calorie box (aria-expanded); the state is remembered on the device'],
     ['checkin', 'check-in sheet'],
     ['checkin.start', 'save the check-in and start'],
     ['checkin.skip', 'start without check-in'],
