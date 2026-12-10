@@ -7,6 +7,7 @@ import { addDays, uid } from '../domain/util'
 import { useStore } from '../store'
 import { Bar, Icon, Sheet, Stepper } from '../ui/kit'
 import { confirmAction, toast } from '../ui/notify'
+import { isCoarsePointer } from '../ui/media'
 import { fmtNumber, getLang, t as tr, useT } from '../i18n'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -25,7 +26,7 @@ export function SaveRecipeSheet({ items, onClose }: { items: FoodEntry[] | null;
         <p className="text-[0.85rem] text-muted-foreground">{tr('nutrition.recipe.saveIntro', { n: items.length, kcal: Math.round(tot.kcal) })}</p>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="rname">{tr('nutrition.recipe.name')}</label>
-          <Input id="rname" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('nutrition.recipe.namePlaceholder')} autoFocus />
+          <Input id="rname" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('nutrition.recipe.namePlaceholder')} autoFocus={!isCoarsePointer()} />
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('nutrition.recipe.servings')}</span>

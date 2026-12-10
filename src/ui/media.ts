@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ANIM_VERSION } from '../domain/animVersions'
 
 const REDUCE = '(prefers-reduced-motion: reduce)'
@@ -38,3 +38,32 @@ export function useDarkTheme(): boolean {
 
 /** URL of a pattern's Lottie file; the content hash makes every changed animation a new URL. */
 export const animationUrl = (pattern: string) => `./anim/${pattern}.json?v=${ANIM_VERSION[pattern] ?? '0'}`
+
+/** A touch screen as the main pointer: focusing a text field opens the on-screen keyboard there. */
+export const isCoarsePointer = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+
+/**
+ * Where the visible part of the page is while the on-screen keyboard is up: `bottom` is the gap between the bottom of
+ * the layout viewport and the bottom of the visual viewport (the keyboard's height on iOS, where the layout viewport
+ * does not shrink), `height` the visible height. null while nothing is covered.
+ */
+export function useKeyboardBox(): { bottom: number; height: number } | null {
+  const [box, setBox] = useState<{ bottom: number; height: number } | null>(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => {
+      const bottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+      const next = bottom > 0 ? { bottom, height: Math.round(vv.height) } : null
+      setBox((prev) => (prev?.bottom === next?.bottom && prev?.height === next?.height ? prev : next))
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [])
+  return box
+}

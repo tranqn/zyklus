@@ -7,6 +7,7 @@ import { addDays, fmt, formatDate, today, uid } from '../domain/util'
 import { recentFoods, useStore } from '../store'
 import { Bar, Icon, Ring, Segmented, Sheet } from '../ui/kit'
 import { toast } from '../ui/notify'
+import { isCoarsePointer } from '../ui/media'
 import { useRememberedOpen, useRememberedOpenAll, writeOpen } from '../ui/useRememberedOpen'
 import { mealSpans } from '../domain/mealGrid'
 import { MealActions, MicronutrientsCard, RecipeTab, SaveRecipeSheet, SupplementsCard } from './NutritionExtras'
@@ -384,14 +385,16 @@ function SearchTab({ onPick }: { onPick: (f: Food) => void }) {
   }
   return (
     <div className="flex flex-col gap-2">
+      {/* pinned at the top of the sheet's scroll area; no autofocus on a touch screen (the keyboard would cover the sheet): the person taps the field */}
       <form
-        className="flex items-center gap-2"
+        className="sticky top-0 z-10 -mx-1 flex items-center gap-2 px-1 pb-1 pt-0.5"
+        style={{ background: 'color-mix(in srgb, var(--glass-tint) 60%, transparent)' }}
         onSubmit={(e) => {
           e.preventDefault()
           if (q.trim()) goOnline()
         }}
       >
-        <Input value={q} onChange={(e) => (setQ(e.target.value), setOnline(null))} placeholder={tr('nutrition.searchPlaceholder')} aria-label={tr('nutrition.searchLabel')} autoFocus data-testid="nutrition.add.search" />
+        <Input value={q} onChange={(e) => (setQ(e.target.value), setOnline(null))} placeholder={tr('nutrition.searchPlaceholder')} aria-label={tr('nutrition.searchLabel')} autoFocus={!isCoarsePointer()} data-testid="nutrition.add.search" />
       </form>
       {q.trim().length < 2 && recents.length > 0 && (
         <>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { onToast } from './notify'
+import { useKeyboardBox } from './media'
 import { fmtNumber, useT } from '../i18n'
 import { clamp } from '../domain/util'
 import { Button } from '@/components/ui/button'
@@ -55,15 +56,41 @@ export function Icon({ name, size = 22, stroke = 2 }: { name: keyof typeof PATHS
 }
 
 /**
+ * While a sheet is open the page behind stays where it was: a browser that scrolls the window to bring a focused field
+ * into view (WebKit with the on-screen keyboard) is put back.
+ */
+function useHoldPageScroll(on: boolean) {
+  useEffect(() => {
+    if (!on) return
+    const y = window.scrollY
+    const hold = () => {
+      if (window.scrollY !== y) window.scrollTo(0, y)
+    }
+    window.addEventListener('scroll', hold, { passive: true })
+    const vv = window.visualViewport
+    vv?.addEventListener('scroll', hold)
+    document.addEventListener('focusin', hold)
+    return () => {
+      window.removeEventListener('scroll', hold)
+      vv?.removeEventListener('scroll', hold)
+      document.removeEventListener('focusin', hold)
+    }
+  }, [on])
+}
+
+/**
  * Bottom sheet on shadcn/Radix: focus trap, Escape and scroll lock come from Radix.
  * `label` names a sheet without a visible title for screen readers.
  */
 export function Sheet({ open, onClose, title, label, children, testId }: { open: boolean; onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; testId?: string }) {
   const { t } = useT()
+  // with the on-screen keyboard up the sheet sits on top of it and is no taller than what is left, so the field being typed in stays in sight
+  const kb = useKeyboardBox()
+  useHoldPageScroll(open)
   return (
     <SheetRoot open={open} onOpenChange={(o) => !o && onClose()}>
       {/* WebKit draws no backdrop blur on an element that scrolls itself, so only the inner part scrolls */}
-      <SheetContent side="bottom" showCloseButton={false} aria-describedby={undefined} className="gap-0 px-4 pt-2" data-testid={testId ?? 'sheet'}>
+      <SheetContent side="bottom" showCloseButton={false} aria-describedby={undefined} className="gap-0 px-4 pt-2" style={kb ? { bottom: kb.bottom, maxHeight: Math.min(kb.height - 8, window.innerHeight * 0.92) } : undefined} data-testid={testId ?? 'sheet'}>
         <div className="mx-auto mt-1 mb-3 h-[5px] w-10 shrink-0 rounded-full bg-border" />
         {title != null ? (
           <div className="mb-3 flex items-center justify-between gap-3">
