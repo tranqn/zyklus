@@ -292,7 +292,7 @@ function FocusMode({ since, groups, groupNow, card, onExit, children }: { since:
           <div className="text-xs font-semibold text-muted-foreground">{groupNow == null ? tr('workout.focusLabel') : tr('workout.focusGroup', { n: groupNow + 1, total: groups.length })}</div>
           <MainTimer since={since} testId="workout.mainTimer" className="block text-[1.9rem] font-extrabold leading-none tabular-nums" />
         </div>
-        <Button variant="secondary" onClick={leave} style={{ ['--glass-fill' as string]: 'rgb(44 41 70 / 0.96)', color: '#f4f5ff' }} data-testid="workout.focus.exit">
+        <Button variant="secondary" onClick={leave} data-testid="workout.focus.exit">
           <Icon name="close" size={18} /> {tr('workout.focusExit')}
         </Button>
       </div>

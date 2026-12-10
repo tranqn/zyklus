@@ -44,7 +44,7 @@
   --surface: color-mix(in srgb, var(--glass-tint) var(--glass-a), transparent);
   --glass-strong: color-mix(in srgb, var(--glass-tint) calc(var(--glass-a) + 30%), transparent);
   /* sheets stay readable even where a browser draws no backdrop blur */
-  --sheet-fill: color-mix(in srgb, var(--glass-tint) 76%, transparent);
+  --sheet-fill: var(--glass-tint);
   --surface-2: color-mix(in srgb, var(--text) 7%, transparent);
   --line: color-mix(in srgb, var(--text) 11%, transparent);
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -438,20 +438,25 @@ body::before {
   display: flex;
   flex-direction: column;
   outline: none;
-  color: #f4f5ff;
-  background: radial-gradient(ellipse 85% 70% at 50% 45%, rgb(8 6 20 / 0.8), rgb(8 6 20 / 0.95) 100%);
+  color: var(--text);
+  /* the page background colour, nearly opaque: the page behind is a faint impression, never readable; a vignette on top */
+  background:
+    radial-gradient(ellipse 90% 75% at 50% 48%, transparent 40%, rgb(0 0 0 / 0.22) 100%),
+    color-mix(in srgb, var(--bg) 96%, transparent);
   -webkit-backdrop-filter: blur(10px) saturate(120%);
   backdrop-filter: blur(10px) saturate(120%);
 }
 .focus-top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: calc(12px + var(--safe-t)) 16px 8px;
-}
-.focus-top .text-muted-foreground {
-  color: rgb(244 245 255 / 0.72);
+  /* its own solid bar: nothing of the page header can reach it */
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: calc(10px + var(--safe-t)) 16px 10px;
 }
 .focus-stage {
   flex: 1;
@@ -467,15 +472,13 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* the cards inside keep the theme's own colours */
-  color: var(--text);
 }
 .focus-group .glass-card {
   /* nearly opaque: the page behind must not shine through the card that is being worked on */
   --glass-fill: color-mix(in srgb, var(--glass-tint) 93%, transparent);
 }
 .focus-group .empty-state {
-  color: #f4f5ff;
+  color: var(--text);
 }
 .focus-group h3 {
   font-size: 1.4rem;
@@ -849,4 +852,14 @@ body::before {
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
 }
+}
+
+/* a browser without backdrop-filter: sheets and the focus scrim are fully opaque, so nothing behind can be read */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --sheet-fill: var(--bg);
+  }
+  .focus-overlay {
+    background: var(--bg);
+  }
 }
