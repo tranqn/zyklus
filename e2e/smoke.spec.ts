@@ -466,7 +466,11 @@ test('progress calendar: each type has a symbol, and the day names its types', a
   // the flame celebration for the seeded day (if it shows) hides the page from assistive tech
   const party = page.getByRole('dialog', { name: 'Deine Flamme brennt' })
   await party.waitFor({ timeout: 4000 }).then(() => party.getByRole('button', { name: 'Weiter' }).click(), () => undefined)
-  const cell = page.getByRole('img', { name: /: Krafttraining, Mobility, Cardio$/ })
+  // every cell has a label with the full date; today's says so
+  await expect(page.locator('.cal [role="img"]')).toHaveCount(42)
+  await expect(page.locator('.cal [role="img"]').filter({ hasText: /^\d+$/ }).first()).toHaveAttribute('aria-label', /20\d\d/)
+  await expect(page.locator('.cal [role="img"][aria-label*=", heute"]')).toHaveCount(1)
+  const cell = page.getByRole('img', { name: /, heute: Krafttraining, Mobility, Cardio$/ })
   await expect(cell).toBeVisible()
   // three symbols (not only three dots), each one an svg
   expect(await cell.locator('svg').count()).toBe(3)
@@ -575,7 +579,13 @@ test('workout: focus mode shows only the current exercise, moves on, survives a 
 
   // checking a set shows the rest timer inside focus mode
   await checkSet(stage.getByTestId('workout.set').first())
-  await expect(dialog.getByTestId('workout.timer')).toBeVisible()
+  const restBar = page.getByTestId('workout.timer')
+  await expect(restBar).toBeVisible()
+  // it sits on top of the overlay, not hidden behind it
+  expect(await restBar.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.timer-bar')
+  })).toBe(true)
   await page.getByTestId('workout.timer.skip').click()
 
   // a reload keeps focus mode while the session runs
@@ -611,6 +621,156 @@ test('workout: focus mode shows only the current exercise, moves on, survives a 
   await page.goBack()
   await expect(page.getByTestId('workout.focus')).toHaveCount(0)
   await expect(page).toHaveURL(/#\/training/)
+})
+
+test('workout: focus mode steps back and forward, undoes a check, and only auto-advances when the last set is checked there', async ({ page }) => {
+  test.setTimeout(Math.max(90_000, test.info().project.timeout))
+  await startWorkout(page)
+  const names = await page.getByTestId('workout.exercise').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
+  await page.getByTestId('workout.focus.start').click()
+  const stage = page.getByTestId('workout.focus.stage')
+  const counter = page.getByTestId('workout.focus.counter')
+  const prev = page.getByTestId('workout.focus.prev')
+  const next = page.getByTestId('workout.focus.next')
+  await expect(counter).toContainText('Übung 1 von')
+  await expect(prev).toBeDisabled()
+  for (const b of [prev, next]) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await expect(prev).toHaveAttribute('aria-label', 'Vorherige Übung')
+  await expect(next).toHaveAttribute('aria-label', 'Nächste Übung')
+
+  // check every set of the first group: focus moves on by itself
+  const check = async (n: number) => {
+    const rows = stage.getByTestId('workout.set')
+    for (let i = 0, c = await rows.count(); i < c; i++) {
+      if ((await rows.nth(i).getByTestId('workout.set.done').getAttribute('aria-pressed')) !== 'true') await checkSet(rows.nth(i))
+      if (await page.getByTestId('workout.timer').count()) await page.getByTestId('workout.timer.skip').click()
+    }
+    await expect(counter).toContainText(`Übung ${n} von`)
+  }
+  await check(2)
+  await expect(stage.getByTestId('workout.exercise')).toHaveAttribute('aria-label', names[1]!)
+
+  // back: undo the last check of the first group (it stays on this group when checked again)
+  await prev.click()
+  await expect(counter).toContainText('Übung 1 von')
+  await expect(stage.getByRole('heading', { level: 3 })).toBeFocused()
+  const rows = stage.getByTestId('workout.set')
+  const lastDone = rows.last().getByTestId('workout.set.done')
+  await expect(lastDone).toHaveAttribute('aria-pressed', 'true')
+  await lastDone.click()
+  await expect(lastDone).toHaveAttribute('aria-pressed', 'false')
+  await page.getByTestId('workout.timer').count() && (await page.getByTestId('workout.timer.skip').click().catch(() => undefined))
+  await lastDone.click()
+  await expect(lastDone).toHaveAttribute('aria-pressed', 'true')
+  // moved by hand in this group: no auto-advance
+  await page.waitForTimeout(600)
+  await expect(counter).toContainText('Übung 1 von')
+
+  // forward and skip a group (machine taken): the third exercise, without touching the second
+  await next.click()
+  await expect(counter).toContainText('Übung 2 von')
+  await next.click()
+  await expect(counter).toContainText('Übung 3 von')
+  await expect(stage.getByTestId('workout.exercise')).toHaveAttribute('aria-label', names[2]!)
+  await expect(prev).toBeEnabled()
+})
+
+test('workout: in focus mode a sheet on top keeps its own Tab loop', async ({ page }) => {
+  await startWorkout(page)
+  await page.getByTestId('workout.focus.start').click()
+  await page.getByTestId('workout.focus.stage').getByTestId('workout.exercise.swap').click()
+  const sheet = page.getByTestId('workout.swap.sheet')
+  await expect(sheet).toBeVisible()
+  const seen = new Set<string>()
+  for (let i = 0; i < 16; i++) {
+    await page.keyboard.press('Tab')
+    seen.add(await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null
+      const inSheet = !!el?.closest('[data-slot="sheet-content"]')
+      return `${inSheet ? 'sheet' : 'outside'}:${el?.getAttribute('data-testid') ?? el?.textContent?.trim().slice(0, 30) ?? ''}`
+    }))
+  }
+  // Tab stays inside the sheet, and reaches its close button and the options
+  expect([...seen].every((x) => x.startsWith('sheet:'))).toBe(true)
+  expect(seen.has('sheet:sheet.close')).toBe(true)
+  expect([...seen].filter((x) => !x.endsWith('sheet.close')).length).toBeGreaterThan(2)
+  // Escape closes the sheet first, and focus mode stays
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByTestId('workout.focus')).toBeVisible()
+})
+
+test('workout: the rest announcement is one live region, and toggling focus mode does not re-fire the end of a rest', async ({ page }) => {
+  test.setTimeout(Math.max(90_000, test.info().project.timeout))
+  await page.context().addInitScript(() => {
+    const w = window as unknown as { __vibrations: number }
+    w.__vibrations = 0
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: () => ((w.__vibrations += 1), true) })
+  })
+  await startWorkout(page)
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('zyklus-v1')!)
+    raw.state.settings.restTimerVibrate = true
+    raw.state.settings.restTimerSound = false
+    localStorage.setItem('zyklus-v1', JSON.stringify(raw))
+  })
+  await page.reload()
+  await expect(page.getByTestId('workout.exercise').first()).toBeVisible()
+  const announce = page.getByTestId('workout.announce')
+  await expect(announce).toHaveCount(1)
+  const rows = page.getByTestId('workout.exercise').first().getByTestId('workout.set')
+  await checkSet(rows.nth(0))
+  await expect(announce).toHaveText(/Pause: \d+ Sekunden/)
+  // a second rest with the same length replaces the running one and is announced again (cleared, then set)
+  await checkSet(rows.nth(1))
+  await expect(announce).toHaveText(/Pause: \d+ Sekunden/)
+  await expect(announce).toHaveCount(1)
+
+  // run the rest down: the end fires once
+  const timer = page.getByTestId('workout.timer')
+  for (let i = 0; i < 20 && !(await timer.innerText()).includes('Los'); i++) await page.getByTestId('workout.timer.minus15').click()
+  await expect(timer).toContainText('Los')
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __vibrations: number }).__vibrations)).toBe(1)
+  await expect(announce).toHaveText('Los!')
+  // toggling focus mode neither remounts the timer nor fires the end again
+  await timer.evaluate((el) => el.setAttribute('data-mark', 'same'))
+  await page.getByTestId('workout.focus.start').click()
+  await expect(page.getByTestId('workout.focus')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('workout.focus')).toHaveCount(0)
+  await expect(timer).toHaveAttribute('data-mark', 'same')
+  expect(await page.evaluate(() => (window as unknown as { __vibrations: number }).__vibrations)).toBe(1)
+})
+
+test('workout: a forgotten session has no running clock in focus mode', async ({ page }) => {
+  await startWorkout(page)
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('zyklus-v1')!)
+    raw.state.active.startedAt = new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString()
+    localStorage.setItem('zyklus-v1', JSON.stringify(raw))
+  })
+  await page.reload()
+  await page.getByTestId('workout.focus.start').click()
+  await expect(page.getByTestId('workout.focus')).toBeVisible()
+  await expect(page.getByTestId('workout.mainTimer')).toHaveCount(0)
+  await expect(page.getByTestId('workout.focus.counter')).toBeVisible()
+})
+
+test('plan: an exercise without an icon shows its short name in the box', async ({ page }) => {
+  await onboard(page)
+  await page.getByRole('link', { name: 'Plan' }).click()
+  const toggles = page.getByTestId('plan.day.toggle')
+  await toggles.first().click()
+  await page.getByRole('button', { name: 'Übung hinzufügen' }).first().click()
+  await page.getByRole('button', { name: 'Eigene Übung anlegen' }).click()
+  await page.getByRole('dialog').getByLabel('Name').fill('Kabel-Crossover tief')
+  await page.getByRole('dialog').getByRole('button', { name: 'Anlegen' }).click()
+  await expect(page.getByText('Kabel-Crossover tief').first()).toBeVisible()
+  await toggles.first().click()
+  const box = page.getByTestId('plan.day.icons').first().getByRole('img', { name: 'Kabel-Crossover tief' })
+  await expect(box).toBeVisible()
+  await expect(box.locator('[data-abbr]')).toHaveText('KCT')
+  await expect(box.locator('[data-icon]')).toHaveCount(0)
 })
 
 test('nutrition: the add sheet does not autofocus on touch, and stays above the keyboard', async ({ page }) => {
