@@ -188,9 +188,10 @@
   transform: scale(1.3);
   transform-origin: 50% 56%;
 }
-.crystal-ball-media figure,
+.crystal-ball-media > span,
 .crystal-ball-media video,
 .crystal-ball-media img {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -225,6 +226,17 @@
     inset 0 0 14px 3px rgb(166 141 255 / 0.7),
     inset 0 -12px 20px -6px rgb(159 233 209 / 0.7),
     inset 10px 6px 18px -9px rgb(106 174 252 / 0.75);
+}
+/* the 5 s of motion are over (or the tab is hidden): hold still */
+.crystal-ball[data-motion='still'] {
+  animation: none;
+}
+/* vacation or sick mode: in place, but it does nothing, like the disabled start button */
+.crystal-ball[aria-disabled='true'] {
+  cursor: default;
+}
+.crystal-ball[aria-disabled='true']:active {
+  scale: 1;
 }
 @keyframes ball-float {
   0%,

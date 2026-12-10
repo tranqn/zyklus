@@ -42,9 +42,10 @@ export default function Today() {
   const deload = isDeload(pos.week, meso.weeks)
   const rir = targetRir(pos.week, meso.weeks, profile.level)
   const next = nextExercise(s)
-  const slotNames = day.slots.flatMap((sl) => {
+  // one name per slot (a deleted exercise keeps its place), so the line agrees with the meta line and the open list
+  const slotNames = day.slots.map((sl) => {
     const ex = lib.get(sl.exerciseId)
-    return ex ? [exerciseName(ex)] : []
+    return ex ? exerciseName(ex) : t('plan.unknownExercise')
   })
   const muscles = [...new Set(day.slots.map((sl) => lib.get(sl.exerciseId)?.primary).filter(Boolean))] as Muscle[]
 
@@ -150,12 +151,12 @@ export default function Today() {
             <h2 style={{ fontSize: '1.3rem' }}>{dayName(day)}</h2>
             <p className="text-muted-foreground text-[0.85rem]">{t('today.dayMeta', { n: day.slots.length, min: estimateMinutes(day), focus: dayFocus(day) })}</p>
           </div>
-          <CrystalBall next={next} lib={lib} onStart={() => setCheckIn(true)} />
+          <CrystalBall next={next} lib={lib} paused={s.settings.mode !== 'normal'} onStart={() => setCheckIn(true)} />
           <div className="flex items-center gap-1">
             {!planOpen && (
-              <p className="min-w-0 flex-1 truncate text-[0.85rem]">
-                {slotNames.slice(0, 2).join(', ')}
-                {slotNames.length > 2 ? ` +${slotNames.length - 2}` : ''}
+              <p className="flex min-w-0 flex-1 text-[0.85rem]">
+                <span className="min-w-0 truncate">{slotNames.slice(0, 2).join(', ')}</span>
+                {slotNames.length > 2 && <span className="shrink-0 whitespace-pre"> {t('today.more', { n: slotNames.length - 2 })}</span>}
               </p>
             )}
             <Collapse open={planOpen} onToggle={() => setPlanOpen(!planOpen)} controls="today-plan-slots" testId="today.plan.toggle" className="ml-auto" />

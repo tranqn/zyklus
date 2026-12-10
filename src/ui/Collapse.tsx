@@ -17,7 +17,7 @@ export function Collapse({ open, onToggle, controls, testId, className }: { open
       data-testid={testId}
       onClick={onToggle}
       className={cn(
-        'inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-[0.85rem] font-semibold text-primary outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-[0.85rem] font-semibold text-primary outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50',
         className,
       )}
     >
