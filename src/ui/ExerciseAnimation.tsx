@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { animationUrl, useDarkTheme, useReducedMotion } from './media'
 import { ANIMATION } from '../domain/animations'
 import { clipBase, clipVersion, hasClip } from '../domain/clips'
@@ -11,26 +11,26 @@ type Player = { play(): void; pause(): void; destroy(): void }
 
 /** Looping Lottie animation of an exercise (by id) or of a pattern directly (mobility moves),
  * loaded only when it is shown. */
-export function ExerciseAnimation(props: { exerciseId?: string; pattern?: string; label: string; size?: number }) {
+export function ExerciseAnimation(props: { exerciseId?: string; pattern?: string; label: string; size?: number; bare?: boolean }) {
   const pattern = props.pattern ?? (props.exerciseId ? ANIMATION[props.exerciseId] : undefined)
   // a clip that fails to load falls back to the 2D animation of the same pattern; patterns that
   // only have a clip (cardio, some mobility moves) keep its still poster instead
   const [clipFailed, setClipFailed] = useState<string | null>(null)
-  if (hasClip(pattern) && clipFailed !== pattern) return <ExerciseClip key={pattern} clip={pattern} label={props.label} size={props.size} onError={() => setClipFailed(pattern)} />
-  if (hasClip(pattern) && !(pattern in ANIM_VERSION)) return <ClipPoster key={pattern} clip={pattern} label={props.label} size={props.size} />
+  if (hasClip(pattern) && clipFailed !== pattern) return <ExerciseClip key={pattern} clip={pattern} label={props.label} size={props.size} bare={props.bare} onError={() => setClipFailed(pattern)} />
+  if (hasClip(pattern) && !(pattern in ANIM_VERSION)) return <ClipPoster key={pattern} clip={pattern} label={props.label} size={props.size} bare={props.bare} />
   return <LottieAnimation {...props} />
 }
 
 /** The box the player shows when there is nothing to show. */
-function Unavailable({ size = 320 }: { size?: number }) {
+function Unavailable({ size = 320, bare }: { size?: number; bare?: boolean }) {
   const { t } = useT()
   return (
-    <figure style={{ margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
+    <figure style={bare ? BARE_FIGURE : { margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
       <div
         role="img"
         aria-label={t('shell.anim.unavailable')}
         data-state="failed"
-        style={{ width: '100%', aspectRatio: '1', background: 'var(--surface-2)', borderRadius: 16, display: 'grid', placeItems: 'center' }}
+        style={{ width: '100%', aspectRatio: '1', background: 'var(--surface-2)', borderRadius: bare ? 0 : 16, display: 'grid', placeItems: 'center' }}
       >
         <span className="text-sm text-muted-foreground px-6 text-center">{t('shell.anim.unavailable')}</span>
       </div>
@@ -39,34 +39,41 @@ function Unavailable({ size = 320 }: { size?: number }) {
 }
 
 /** The still poster of a clip that cannot play here and has no 2D animation. */
-function ClipPoster({ clip, label, size = 320 }: { clip: string; label: string; size?: number }) {
+function ClipPoster({ clip, label, size = 320, bare }: { clip: string; label: string; size?: number; bare?: boolean }) {
   const { t } = useT()
   const dark = useDarkTheme()
   const src = `${clipBase(clip, dark)}.jpg?v=${clipVersion(clip)}`
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  if (failedSrc === src) return <Unavailable size={size} />
+  if (failedSrc === src) return <Unavailable size={size} bare={bare} />
   return (
-    <figure style={{ margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
+    <figure style={bare ? BARE_FIGURE : { margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
       <img
         src={src}
-        alt={t('shell.anim.label', { name: label })}
+        alt={bare ? '' : t('shell.anim.label', { name: label })}
         data-state="poster"
         onError={() => setFailedSrc(src)}
-        style={{ width: '100%', aspectRatio: '1', borderRadius: 16, display: 'block', objectFit: 'cover' }}
+        style={{ width: '100%', aspectRatio: '1', borderRadius: bare ? 0 : 16, display: 'block', objectFit: 'cover' }}
       />
     </figure>
   )
 }
 
-/** Looping 3D clip (HEVC where supported, else H.264) with a poster for reduced motion. */
-function ExerciseClip({ clip, label, size = 320, onError }: { clip: string; label: string; size?: number; onError: () => void }) {
+/** A figure that fills its parent with no margin or rounded corners: the crystal ball on "Heute" clips it itself. */
+const BARE_FIGURE = { margin: 0, position: 'relative', width: '100%' } as const
+
+/**
+ * The looping <video> of a 3D clip: HEVC where supported, else H.264, the poster of the shown theme (it stays
+ * when `playing` is false, e.g. for reduced motion), and the watchdog for a source that never loads. Shared by the
+ * exercise player and the crystal ball. A browser that declines autoplay reports it through `onBlocked`.
+ */
+export function ClipVideo({ clip, label, playing, onError, onBlocked, decorative, style }: { clip: string; label: string; playing: boolean; onError: () => void; onBlocked?: () => void; decorative?: boolean; style?: CSSProperties }) {
   const { t } = useT()
   const dark = useDarkTheme()
-  const reduce = useReducedMotion()
   const video = useRef<HTMLVideoElement>(null)
-  // null = follow the system setting; per clip, so a choice does not carry over to the next one
-  const [choice, setChoice] = useState<{ clip: string; playing: boolean } | null>(null)
-  const playing = choice && choice.clip === clip ? choice.playing : !reduce
+  const blocked = useRef(onBlocked)
+  useEffect(() => {
+    blocked.current = onBlocked
+  })
   useEffect(() => {
     const v = video.current
     if (!v) return
@@ -74,7 +81,7 @@ function ExerciseClip({ clip, label, size = 320, onError }: { clip: string; labe
       v.play().catch((e: unknown) => {
         // the browser declined autoplay: show Play, so the next tap (a user gesture) starts it.
         // An AbortError only means a pause or a new source came first.
-        if (e instanceof DOMException && e.name === 'NotAllowedError') setChoice({ clip, playing: false })
+        if (e instanceof DOMException && e.name === 'NotAllowedError') blocked.current?.()
       })
     else v.pause()
   }, [playing, dark, clip])
@@ -102,39 +109,52 @@ function ExerciseClip({ clip, label, size = 320, onError }: { clip: string; labe
   }, [base])
   const v = `?v=${clipVersion(clip)}`
   return (
-    <figure style={{ margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
-      <video
-        key={base}
-        ref={video}
-        role="img"
-        aria-label={t('shell.anim.label', { name: label })}
-        data-state={playing ? 'playing' : 'paused'}
-        muted
-        loop
-        playsInline
-        autoPlay={playing}
-        preload="auto"
-        poster={`${base}.jpg${v}`}
-        onError={onError}
-        style={{ width: '100%', aspectRatio: '1', borderRadius: 16, display: 'block', objectFit: 'cover' }}
-      >
-        <source src={`${base}.hevc.mp4${v}`} type='video/mp4; codecs="hvc1"' />
-        <source src={`${base}.mp4${v}`} type="video/mp4" onError={onError} />
-      </video>
-      <Button
-        variant="secondary"
-        size="icon"
-        style={{ position: 'absolute', right: 8, bottom: 8, background: 'var(--surface)' }}
-        aria-label={playing ? t('shell.anim.pause') : t('shell.anim.play')}
-        onClick={() => setChoice({ clip, playing: !playing })}
-      >
-        <Icon name={playing ? 'pause' : 'play'} size={18} />
-      </Button>
+    <video
+      key={base}
+      ref={video}
+      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': t('shell.anim.label', { name: label }) })}
+      data-state={playing ? 'playing' : 'paused'}
+      muted
+      loop
+      playsInline
+      autoPlay={playing}
+      preload="auto"
+      poster={`${base}.jpg${v}`}
+      onError={onError}
+      style={{ width: '100%', aspectRatio: '1', borderRadius: 16, display: 'block', objectFit: 'cover', ...style }}
+    >
+      <source src={`${base}.hevc.mp4${v}`} type='video/mp4; codecs="hvc1"' />
+      <source src={`${base}.mp4${v}`} type="video/mp4" onError={onError} />
+    </video>
+  )
+}
+
+/** Looping 3D clip with a poster for reduced motion, and a play/pause button (none when `bare`). */
+function ExerciseClip({ clip, label, size = 320, bare, onError }: { clip: string; label: string; size?: number; bare?: boolean; onError: () => void }) {
+  const { t } = useT()
+  const reduce = useReducedMotion()
+  // null = follow the system setting; per clip, so a choice does not carry over to the next one
+  const [choice, setChoice] = useState<{ clip: string; playing: boolean } | null>(null)
+  const playing = choice && choice.clip === clip ? choice.playing : !reduce
+  return (
+    <figure style={bare ? BARE_FIGURE : { margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
+      <ClipVideo clip={clip} label={label} playing={playing} onError={onError} onBlocked={() => setChoice({ clip, playing: false })} decorative={bare} style={bare ? { borderRadius: 0 } : undefined} />
+      {!bare && (
+        <Button
+          variant="secondary"
+          size="icon"
+          style={{ position: 'absolute', right: 8, bottom: 8, background: 'var(--surface)' }}
+          aria-label={playing ? t('shell.anim.pause') : t('shell.anim.play')}
+          onClick={() => setChoice({ clip, playing: !playing })}
+        >
+          <Icon name={playing ? 'pause' : 'play'} size={18} />
+        </Button>
+      )}
     </figure>
   )
 }
 
-function LottieAnimation({ exerciseId, pattern: direct, label, size = 320 }: { exerciseId?: string; pattern?: string; label: string; size?: number }) {
+function LottieAnimation({ exerciseId, pattern: direct, label, size = 320, bare }: { exerciseId?: string; pattern?: string; label: string; size?: number; bare?: boolean }) {
   const pattern = direct ?? (exerciseId ? ANIMATION[exerciseId] : undefined)
   const { t } = useT()
   const box = useRef<HTMLDivElement>(null)
@@ -187,17 +207,16 @@ function LottieAnimation({ exerciseId, pattern: direct, label, size = 320 }: { e
 
   if (!pattern) return null
   return (
-    <figure style={{ margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
+    <figure style={bare ? BARE_FIGURE : { margin: '0 auto', position: 'relative', width: '100%', maxWidth: size }}>
       <div
         ref={box}
-        role="img"
-        aria-label={failed ? t('shell.anim.unavailable') : t('shell.anim.label', { name: label })}
+        {...(bare ? { 'aria-hidden': true } : { role: 'img', 'aria-label': failed ? t('shell.anim.unavailable') : t('shell.anim.label', { name: label }) })}
         data-state={failed ? 'failed' : playing ? 'playing' : 'paused'}
-        style={{ width: '100%', aspectRatio: '1', background: 'var(--surface-2)', borderRadius: 16, display: failed ? 'grid' : undefined, placeItems: 'center' }}
+        style={{ width: '100%', aspectRatio: '1', background: 'var(--surface-2)', borderRadius: bare ? 0 : 16, display: failed ? 'grid' : undefined, placeItems: 'center' }}
       >
         {failed && <span className="text-sm text-muted-foreground px-6 text-center">{t('shell.anim.unavailable')}</span>}
       </div>
-      {!failed && (
+      {!failed && !bare && (
         <Button
           variant="secondary"
           size="icon"
