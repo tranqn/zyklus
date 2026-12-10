@@ -39,7 +39,7 @@ test('onboarding, workout with test set, finish', async ({ page, browserName }) 
   await page.getByRole('button', { name: 'Schließen' }).click()
   await page.getByRole('link', { name: 'Heute' }).click()
 
-  await page.getByRole('button', { name: 'Training starten' }).click()
+  await page.getByRole('button', { name: 'Training starten', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Training starten' }).click()
   await expect(page).toHaveURL(/#\/training/)
 
@@ -185,6 +185,105 @@ test('today: change the training days in the week strip', async ({ page }) => {
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.getByText('Woche 1/5 · Einheit 1/4')).toBeVisible()
 })
+
+test('today: the crystal ball names the next exercise and opens the check-in', async ({ page }) => {
+  await onboard(page)
+  const ball = page.getByTestId('today.ball')
+  await expect(ball).toBeVisible()
+  await expect(ball).toHaveAttribute('aria-label', /^Training starten: \S.+/)
+  const name = (await ball.getAttribute('aria-label'))!.replace('Training starten: ', '')
+  // it is the first exercise of today's session
+  await page.getByTestId('today.plan.toggle').click()
+  await expect(page.locator('#today-plan-slots > div').first()).toContainText(name)
+  // inside the plan box, at its top right edge
+  const [b, card] = await Promise.all([ball.boundingBox(), page.getByTestId('today.start').locator('xpath=ancestor::*[@data-slot="card"]').boundingBox()])
+  expect(b!.width).toBeGreaterThanOrEqual(70)
+  expect(b!.x + b!.width).toBeGreaterThan(card!.x + card!.width - 20)
+  await ball.click()
+  await expect(page.getByTestId('checkin')).toBeVisible()
+  await page.getByTestId('checkin.skip').click()
+  await expect(page).toHaveURL(/#\/training/)
+})
+
+test('today: the plan box opens and closes, and the state survives a reload', async ({ page }) => {
+  await onboard(page)
+  const toggle = page.getByTestId('today.plan.toggle')
+  const slots = page.locator('#today-plan-slots > div')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(slots).toHaveCount(0)
+  // closed: one line with two names and "+n"
+  await expect(page.getByText(/^[^,]+, [^,]+ \+\d+$/)).toBeVisible()
+
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  // all slots of the day, not only the first four
+  expect(await slots.count()).toBeGreaterThan(4)
+  await page.reload()
+  await expect(page.getByTestId('today.plan.toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(slots.first()).toBeVisible()
+
+  await page.getByTestId('today.plan.toggle').click()
+  await expect(slots).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId('today.plan.toggle')).toHaveAttribute('aria-expanded', 'false')
+
+  // the calorie box works the same way and keeps its own state
+  const kcal = page.getByTestId('today.kcal.toggle')
+  await expect(kcal).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByText('Protein', { exact: true })).toHaveCount(0)
+  await kcal.click()
+  await expect(page.getByText('Protein', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('today.kcal.toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByTestId('today.plan.toggle')).toHaveAttribute('aria-expanded', 'false')
+})
+
+for (const width of [390, 320]) {
+  test(`nutrition: the four meals sit 2 x 2 at ${width} px without overflow`, async ({ page }) => {
+    await onboard(page)
+    await page.setViewportSize({ width, height: 800 })
+    await page.getByRole('link', { name: 'Ernährung' }).click()
+    const meals = ['fruehstueck', 'mittag', 'abend', 'snack']
+    const tile = (m: string) => page.locator('[data-slot="card"]').filter({ has: page.getByTestId(`nutrition.meal.${m}.toggle`) })
+    const box = async (m: string) => (await tile(m).boundingBox())!
+    const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+
+    await expect(tile('snack')).toBeVisible()
+    const [a, b, c, d] = await Promise.all(meals.map(box))
+    expect(Math.abs(a.y - b.y)).toBeLessThan(2)
+    expect(Math.abs(c.y - d.y)).toBeLessThan(2)
+    expect(c.y).toBeGreaterThan(a.y + a.height - 1)
+    expect(Math.abs(a.x - c.x)).toBeLessThan(2)
+    expect(b.x).toBeGreaterThan(a.x + a.width - 1)
+    expect(b.x + b.width).toBeLessThanOrEqual(width)
+    expect(await noOverflow()).toBe(true)
+    // closed tiles carry the name, kcal, the count and a 44 px add button
+    await expect(tile('mittag')).toContainText('Mittagessen')
+    await expect(tile('mittag')).toContainText('0 kcal')
+    await expect(tile('mittag')).toContainText('0 Einträge')
+    for (const m of meals) {
+      const add = (await page.getByTestId(`nutrition.meal.${m}.add`).boundingBox())!
+      expect(add.width).toBeGreaterThanOrEqual(44)
+      expect(add.height).toBeGreaterThanOrEqual(44)
+      const toggle = (await page.getByTestId(`nutrition.meal.${m}.toggle`).boundingBox())!
+      expect(toggle.height).toBeGreaterThanOrEqual(44)
+    }
+
+    // adding food opens that meal: it takes both columns and shows its entry, still without overflow
+    await page.getByTestId('nutrition.meal.mittag.add').click()
+    await page.getByRole('radio', { name: 'Text', exact: true }).click()
+    await page.getByLabel('Mahlzeit als Text').fill('200g Reis')
+    await page.getByTestId('nutrition.add.text.confirm').click()
+    await expect(page.getByTestId('nutrition.meal.mittag.toggle')).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByTestId('nutrition.entry')).toHaveCount(1)
+    expect((await box('mittag')).width).toBeGreaterThan(width - 40)
+    expect(await noOverflow()).toBe(true)
+    // and closes again
+    await page.getByTestId('nutrition.meal.mittag.toggle').click()
+    await expect(page.getByTestId('nutrition.entry')).toHaveCount(0)
+    await expect(tile('mittag')).toContainText('1 Eintrag')
+  })
+}
 
 test('plan: switch to the Winter Arc program and back', async ({ page, browserName }) => {
   await onboard(page)
@@ -441,6 +540,8 @@ test('meal planner: create a week, recipe, swap, log, shopping list, vegan', asy
   await first.getByRole('button', { name: `${swapped} ins Tagebuch eintragen` }).click()
   await expect(first.getByText('Eingetragen', { exact: true })).toBeVisible()
   await page.getByRole('radio', { name: 'Tagebuch', exact: true }).click()
+  // the meals are closed tiles: open them to see the entries
+  for (const m of ['fruehstueck', 'mittag', 'abend', 'snack']) await page.getByTestId(`nutrition.meal.${m}.toggle`).click()
   await expect(page.locator('[data-slot="card"] .list-row').first()).toBeVisible()
   await page.getByRole('radio', { name: 'Planer', exact: true }).click()
 

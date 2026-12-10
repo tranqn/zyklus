@@ -362,7 +362,7 @@ test('progress: weight, measurements, strength, calendar, history, body map, mes
   await onboard(page)
 
   // one finished workout with a test set gives the strength, history and review screens something to show
-  await page.getByRole('button', { name: 'Training starten' }).click()
+  await page.getByRole('button', { name: 'Training starten', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Training starten' }).click()
   const first = page.locator('[data-slot="card"]').first()
   await first.getByLabel('Gewicht Satz T').fill('60')
@@ -537,7 +537,7 @@ test('workout: swap an exercise, remove a set, rest timer, discard', async ({ pa
   test.setTimeout(Math.max(60_000, test.info().project.timeout))
   const errors = watchConsole(page)
   await onboard(page)
-  await page.getByRole('button', { name: 'Training starten' }).click()
+  await page.getByRole('button', { name: 'Training starten', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Training starten' }).click()
   await expect(page).toHaveURL(/#\/training/)
 
@@ -585,10 +585,10 @@ test('workout: swap an exercise, remove a set, rest timer, discard', async ({ pa
 
   // discarding throws the workout away and returns to "Heute"
   await accepting(page, () => page.getByRole('button', { name: 'Training verwerfen' }).click())
-  await expect(page.getByRole('button', { name: 'Training starten' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Training starten', exact: true })).toBeVisible()
   await expect(page).toHaveURL(/#\/$/)
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Training starten' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Training starten', exact: true })).toBeVisible()
 })
 
 // ---------------------------------------------------------------------------------------------
@@ -954,8 +954,9 @@ test.describe('animations with motion', () => {
     // cardio has no 2D animation: the still poster stands in, no Lottie file is asked for
     await page.route(/\/anim3d\/.*\.mp4/, (route) => route.fulfill({ status: 404, body: 'not found' }))
     const lottie: string[] = []
-    page.on('request', (r) => r.url().includes('/anim/') && lottie.push(r.url()))
     await onboard(page)
+    // (the crystal ball on "Heute" may fall back to a 2D animation; this test is about the cardio page)
+    page.on('request', (r) => r.url().includes('/anim/') && lottie.push(r.url()))
     await page.goto('/#/cardio')
     const poster = page.getByRole('img', { name: /^Animation:/ })
     await expect(poster).toHaveAttribute('data-state', 'poster')
@@ -979,7 +980,8 @@ test.describe('animations with motion', () => {
     })
     await onboard(page)
     await page.goto('/#/cardio')
-    const video = page.locator('video')
+    // the player of the page, not the decorative clip in the crystal ball on "Heute" (it may still be on its way out)
+    const video = page.locator('video[role="img"]')
     await expect(video).toHaveAttribute('data-state', 'paused')
     await page.evaluate(() => ((window as unknown as { __decline: boolean }).__decline = false))
     await page.getByRole('button', { name: 'Animation abspielen' }).click()

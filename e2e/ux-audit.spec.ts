@@ -71,7 +71,7 @@ const SCREENS: Screen[] = [
   route('datenschutz', '/datenschutz'),
 
   // sheets and dialogs
-  { where: 'checkin', sheet: true, open: async (p, l) => (await go(p, '/'), p.getByRole('button', { name: l.start }).click()) },
+  { where: 'checkin', sheet: true, open: async (p, l) => (await go(p, '/'), p.getByRole('button', { name: l.start, exact: true }).click()) },
   { where: 'plan-slot', sheet: true, open: async (p) => (await go(p, '/plan'), p.locator('.list-row > button').first().click()) },
   { where: 'plan-info', sheet: true, open: async (p, l) => (await go(p, '/plan'), p.getByRole('button', { name: new RegExp(`^${l.infoPrefix}`) }).first().click()) },
   { where: 'plan-add', sheet: true, open: async (p, l) => (await go(p, '/plan'), p.getByRole('button', { name: l.addExercise }).first().click()) },
@@ -142,7 +142,7 @@ for (const lang of LANGS) {
     await page.getByRole('button', { name: '1 Lebensmittel eintragen' }).click()
     await expect(page.getByRole('button', { name: /^Skyr natur/ })).toBeVisible()
     await page.goto('/#/')
-    await page.getByRole('button', { name: 'Training starten' }).click()
+    await page.getByRole('button', { name: 'Training starten', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Training starten' }).click()
     const first = page.locator('[data-slot="card"]').first()
     await first.getByLabel('Gewicht Satz T').fill('60')
@@ -170,7 +170,7 @@ for (const lang of LANGS) {
     // the workout screens: start one (left running) and look at it
     await page.setViewportSize({ width: 390, height: HEIGHT })
     await go(page, '/')
-    await page.getByRole('button', { name: l.start }).click()
+    await page.getByRole('button', { name: l.start, exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: l.start }).click()
     await expect(page).toHaveURL(/#\/training/)
     // a finished set starts the rest timer: the bar sits over the bottom of the page
