@@ -6,11 +6,14 @@ import type { Equipment, Exercise, Muscle, PlanDay, PlanSlot, Program, Slot } fr
 import { uid } from '../domain/util'
 import { allExercises, exerciseMap, useStore } from '../store'
 import { Icon, Segmented, Sheet, Stepper } from '../ui/kit'
+import { Collapse } from '../ui/Collapse'
+import { SlotSummary } from '../ui/SlotSummary'
+import { useRememberedOpen } from '../ui/useRememberedOpen'
 import { confirmAction, toast } from '../ui/notify'
 import { ExerciseInfo } from './Workout'
 import { t as tr, tk as tkr, useT } from '../i18n'
 import { exerciseName } from '../i18n/content/exercises'
-import { dayName, splitName } from '../i18n/display'
+import { dayFocus, dayName, splitName } from '../i18n/display'
 import { normalize } from '../domain/nutrition'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -70,39 +73,7 @@ export default function Plan() {
       </Card>
 
       {meso.days.map((day, di) => (
-        <Card key={day.id} className="flex flex-col gap-2" style={{ gap: 4 }}>
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <div className="eyebrow">
-                {t('plan.unit', { n: di + 1 })} {di === pos.dayIndex && !meso.completed ? t('plan.upNext') : ''}
-              </div>
-              <h2>{dayName(day)}</h2>
-            </div>
-            <Badge>{t('plan.approxMin', { n: estimateMinutes(day) })}</Badge>
-          </div>
-          <div className="flex flex-col divide-y divide-border">
-            {day.slots.map((sl) => {
-              const ex = lib.get(sl.exerciseId)
-              return (
-                <div key={sl.key} className="list-row">
-                  <button style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }} className="min-w-0 flex-1" onClick={() => setEdit({ day, slot: sl })}>
-                    <div style={{ fontWeight: 600 }}>
-                      {sl.superset && <span className="ss-tag">{sl.superset} </span>}
-                      {ex ? exerciseName(ex) : t('plan.unknownExercise')}
-                    </div>
-                    <div className="text-[0.85rem] text-muted-foreground">{t('plan.slotMeta', { sets: sl.sets, min: sl.repMin, max: sl.repMax, rest: sl.restSec })}</div>
-                  </button>
-                  <Button variant="ghost" size="icon" aria-label={t('plan.infoFor', { name: ex ? exerciseName(ex) : '' })} onClick={() => ex && setInfo(ex)}>
-                    <Icon name="info" size={20} />
-                  </Button>
-                </div>
-              )
-            })}
-          </div>
-          <Button variant="ghost" size="sm" style={{ alignSelf: 'flex-start' }} onClick={() => setAddTo(day)}>
-            <Icon name="plus" size={16} /> {t('plan.addExercise')}
-          </Button>
-        </Card>
+        <DayCard key={day.id} day={day} index={di} upNext={di === pos.dayIndex && !meso.completed} lib={lib} onEdit={(slot) => setEdit({ day, slot })} onInfo={setInfo} onAdd={() => setAddTo(day)} />
       ))}
 
       <Card className="flex flex-col gap-2">
@@ -134,6 +105,56 @@ export default function Plan() {
       <AddExercise day={addTo} onClose={() => setAddTo(null)} />
       <ExerciseInfo ex={info} onClose={() => setInfo(null)} />
     </div>
+  )
+}
+
+/** One training day of the plan: compact (name, meta, first two exercises) until it is opened to the full slot list. */
+function DayCard({ day, index, upNext, lib, onEdit, onInfo, onAdd }: { day: PlanDay; index: number; upNext: boolean; lib: Map<string, Exercise>; onEdit: (slot: PlanSlot) => void; onInfo: (ex: Exercise) => void; onAdd: () => void }) {
+  const { t } = useT()
+  const [open, setOpen] = useRememberedOpen(`plan.day.${index}`)
+  return (
+    <Card className="flex flex-col gap-2" style={{ gap: 4 }}>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="eyebrow">
+            {t('plan.unit', { n: index + 1 })} {upNext ? t('plan.upNext') : ''}
+          </div>
+          <h2>{dayName(day)}</h2>
+        </div>
+        <Badge>{t('plan.approxMin', { n: estimateMinutes(day) })}</Badge>
+      </div>
+      <p className="text-muted-foreground text-[0.85rem]">{t('today.dayMeta', { n: day.slots.length, min: estimateMinutes(day), focus: dayFocus(day) })}</p>
+      <div className="flex items-center gap-1">
+        {!open && <SlotSummary day={day} lib={lib} />}
+        <Collapse open={open} onToggle={() => setOpen(!open)} controls={`plan-day-${index}`} testId="plan.day.toggle" className="ml-auto" />
+      </div>
+      {open && (
+        <div id={`plan-day-${index}`} className="flex flex-col gap-1">
+          <div className="flex flex-col divide-y divide-border">
+            {day.slots.map((sl) => {
+              const ex = lib.get(sl.exerciseId)
+              return (
+                <div key={sl.key} className="list-row">
+                  <button style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }} className="min-w-0 flex-1" onClick={() => onEdit(sl)}>
+                    <div style={{ fontWeight: 600 }}>
+                      {sl.superset && <span className="ss-tag">{sl.superset} </span>}
+                      {ex ? exerciseName(ex) : t('plan.unknownExercise')}
+                    </div>
+                    <div className="text-[0.85rem] text-muted-foreground">{t('plan.slotMeta', { sets: sl.sets, min: sl.repMin, max: sl.repMax, rest: sl.restSec })}</div>
+                  </button>
+                  <Button variant="ghost" size="icon" aria-label={t('plan.infoFor', { name: ex ? exerciseName(ex) : '' })} onClick={() => ex && onInfo(ex)}>
+                    <Icon name="info" size={20} />
+                  </Button>
+                </div>
+              )
+            })}
+          </div>
+          <Button variant="ghost" size="sm" style={{ alignSelf: 'flex-start' }} onClick={onAdd}>
+            <Icon name="plus" size={16} /> {t('plan.addExercise')}
+          </Button>
+        </div>
+      )}
+    </Card>
   )
 }
 

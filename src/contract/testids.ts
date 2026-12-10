@@ -77,6 +77,9 @@ export const TEST_IDS: TestId[] = [
     ['checkin.start', 'save the check-in and start'],
     ['checkin.skip', 'start without check-in'],
   ]),
+  ...t('plan', [
+    ['plan.day.toggle', 'open / close a day card of the plan (aria-expanded); one per day, remembered on the device', true],
+  ]),
   ...t('workout', [
     ['workout.finish', 'finish (opens the finish sheet)'],
     ['workout.discard', 'discard the workout'],
