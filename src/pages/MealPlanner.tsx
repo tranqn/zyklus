@@ -7,6 +7,7 @@ import { addDays, fmt, formatDate, startOfWeek, today } from '../domain/util'
 import { useStore } from '../store'
 import { Bar, Icon, Segmented, Sheet } from '../ui/kit'
 import { confirmAction, toast } from '../ui/notify'
+import { writeOpen } from '../ui/useRememberedOpen'
 import { t as tr, tk as tkr, useT, weekdaysShort } from '../i18n'
 import { dishName, dishSteps, extraName } from '../i18n/content/dishes'
 import { Button } from '@/components/ui/button'
@@ -71,6 +72,8 @@ export default function MealPlanner() {
   const log = (p: PlannedMeal) => {
     const dish = DISH_BY_ID.get(p.dishId)
     if (!dish) return
+    // the diary shows the meal open, so the new entries are in sight
+    writeOpen(`nutrition.meal.${p.meal}`, true)
     s.logPlannedMeal(p.id, entriesFor(dish, p.factor, prefs, p.date, p.meal, lang))
     toast(tr('planner.loggedToast', { dish: dishName(p.dishId) }))
   }
@@ -248,6 +251,8 @@ function SuggestionsCard({ goal, prefs, onRecipe }: { goal: Macros; prefs: MealP
                    
                     aria-label={t('planner.toDiaryFor', { dish: name })}
                     onClick={() => {
+                      // the diary shows the meal open, so the new entries are in sight
+                      writeOpen(`nutrition.meal.${meal}`, true)
                       s.addFoods(entriesFor(x.dish, x.factor, prefs, today(), meal, lang))
                       toast(tr('planner.loggedToast', { dish: name }))
                     }}

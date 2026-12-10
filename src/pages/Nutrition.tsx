@@ -131,8 +131,8 @@ function Diary({ switcher }: { switcher: ReactNode }) {
         <MacroCol label={t('common.fat')} v={tot.fat} max={goal.fat} color="var(--fat)" />
       </Card>
 
-      {/* 2 x 2: a closed meal is a small tile, an open one takes both columns */}
-      <div className="grid grid-cols-2 gap-2">
+      {/* 2 x 2: a closed meal is a small tile, an open one takes both columns; dense fills the cell next to an open tile with the next closed one */}
+      <div className="grid grid-flow-row-dense grid-cols-2 gap-2">
         {MEALS.map((m) => (
           <MealTile key={m} meal={m} day={day} items={entries.filter((e) => e.meal === m)} onAdd={() => setAddMeal(m)} onEdit={setEditEntry} onSaveRecipe={setRecipeItems} />
         ))}
@@ -175,6 +175,9 @@ function MealTile({ meal, day, items, onAdd, onEdit, onSaveRecipe }: { meal: Mea
   const [open, setOpen] = useRememberedOpen(`nutrition.meal.${meal}`)
   const kcal = totals(items).kcal
   const bodyId = `nutrition-meal-${meal}`
+  const s = useStore()
+  const yesterday = addDays(day, -1)
+  const yItems = items.length ? [] : s.foods.filter((f) => f.date === yesterday && f.meal === meal)
   return (
     <Card className={`flex min-w-0 flex-col gap-1 p-3 ${open ? 'col-span-2' : ''}`}>
       <h3 className="min-w-0">
@@ -202,6 +205,20 @@ function MealTile({ meal, day, items, onAdd, onEdit, onSaveRecipe }: { meal: Mea
           <Icon name="plus" />
         </Button>
       </div>
+      {yItems.length > 0 && !open && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-0 h-auto min-h-11 w-full whitespace-normal px-2 py-1 text-center leading-tight"
+          onClick={() => {
+            const n = s.copyMeal(yesterday, day, meal)
+            setOpen(true)
+            toast(t('nutrition.recipe.copied', { n }))
+          }}
+        >
+          {t('nutrition.recipe.sameAsYesterday', { kcal: Math.round(totals(yItems).kcal) })}
+        </Button>
+      )}
       {open && (
         <div id={bodyId} className="min-w-0">
           {items.length > 0 && (
