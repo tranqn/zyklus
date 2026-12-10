@@ -50,12 +50,12 @@
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
   --ok-soft: color-mix(in srgb, var(--ok) 16%, transparent);
   --warn-soft: color-mix(in srgb, var(--warn) 18%, transparent);
-  /* the LiquidButton edge: a light, thin rim in light mode (a near-black rim drew a dark line and shadow band along the top of every card) */
+  /* the LiquidButton edge in light mode: a white highlight along the top and left, a faint shade only at the bottom. No dark line
+     along the top: a dark inset hairline there read as a dark thread above every card and chip. */
   --rim:
-    0 0 6px rgb(0 0 0 / 0.03), 0 2px 6px rgb(0 0 0 / 0.08), inset 3px 3px 0.5px -3px rgb(0 0 0 / 0.4),
-    inset -3px -3px 0.5px -3px rgb(0 0 0 / 0.4), inset 1px 1px 1px -0.5px rgb(0 0 0 / 0.28),
-    inset -1px -1px 1px -0.5px rgb(0 0 0 / 0.28), inset 0 0 6px 6px rgb(0 0 0 / 0.04), inset 0 0 2px 2px rgb(0 0 0 / 0.03),
-    0 0 12px rgb(255 255 255 / 0.15);
+    0 0 6px rgb(0 0 0 / 0.03), 0 2px 6px rgb(0 0 0 / 0.08), inset 0 1.5px 1px -0.5px rgb(255 255 255 / 0.95),
+    inset 1.5px 0 1px -0.5px rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    inset 0 -2px 3px -2px rgb(0 0 0 / 0.1), 0 0 12px rgb(255 255 255 / 0.15);
   --glass-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.18);
   --lens-ring: rgb(255 255 255 / 0.4);
   --sheen: linear-gradient(var(--spec), rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.06) 30%, transparent 46%);
