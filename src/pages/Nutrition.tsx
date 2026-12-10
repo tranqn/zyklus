@@ -7,7 +7,8 @@ import { addDays, fmt, formatDate, today, uid } from '../domain/util'
 import { recentFoods, useStore } from '../store'
 import { Bar, Icon, Ring, Segmented, Sheet } from '../ui/kit'
 import { toast } from '../ui/notify'
-import { useRememberedOpen, writeOpen } from '../ui/useRememberedOpen'
+import { useRememberedOpen, useRememberedOpenAll, writeOpen } from '../ui/useRememberedOpen'
+import { mealSpans } from '../domain/mealGrid'
 import { MealActions, MicronutrientsCard, RecipeTab, SaveRecipeSheet, SupplementsCard } from './NutritionExtras'
 import MealPlanner from './MealPlanner'
 import { getLang, t as tr, useT } from '../i18n'
@@ -79,6 +80,7 @@ function Diary({ switcher }: { switcher: ReactNode }) {
   const burned = burnedToday(s.cardio, day)
   const budget = goal.kcal + burned
   const adj = suggestAdjustment(profile, s.weights)
+  const spans = mealSpans(useRememberedOpenAll(MEALS.map((m) => `nutrition.meal.${m}`)))
 
   return (
     <>
@@ -131,10 +133,10 @@ function Diary({ switcher }: { switcher: ReactNode }) {
         <MacroCol label={t('common.fat')} v={tot.fat} max={goal.fat} color="var(--fat)" />
       </Card>
 
-      {/* 2 x 2: a closed meal is a small tile, an open one takes both columns; dense fills the cell next to an open tile with the next closed one */}
-      <div className="grid grid-flow-row-dense grid-cols-2 gap-2">
-        {MEALS.map((m) => (
-          <MealTile key={m} meal={m} day={day} items={entries.filter((e) => e.meal === m)} onAdd={() => setAddMeal(m)} onEdit={setEditEntry} onSaveRecipe={setRecipeItems} />
+      {/* 2 x 2 in the fixed order of the meals: an open meal takes a row, a closed one without a partner is a wide tile (mealSpans) */}
+      <div className="grid grid-cols-2 gap-2">
+        {MEALS.map((m, i) => (
+          <MealTile key={m} meal={m} wide={spans[i] === 2} day={day} items={entries.filter((e) => e.meal === m)} onAdd={() => setAddMeal(m)} onEdit={setEditEntry} onSaveRecipe={setRecipeItems} />
         ))}
       </div>
 
@@ -170,7 +172,7 @@ function Diary({ switcher }: { switcher: ReactNode }) {
 }
 
 /** One meal of the diary: a compact tile (name, kcal, entry count, add button) that opens to its entries. */
-function MealTile({ meal, day, items, onAdd, onEdit, onSaveRecipe }: { meal: Meal; day: string; items: FoodEntry[]; onAdd: () => void; onEdit: (e: FoodEntry) => void; onSaveRecipe: (items: FoodEntry[]) => void }) {
+function MealTile({ meal, wide, day, items, onAdd, onEdit, onSaveRecipe }: { meal: Meal; wide: boolean; day: string; items: FoodEntry[]; onAdd: () => void; onEdit: (e: FoodEntry) => void; onSaveRecipe: (items: FoodEntry[]) => void }) {
   const { t } = useT()
   const [open, setOpen] = useRememberedOpen(`nutrition.meal.${meal}`)
   const kcal = totals(items).kcal
@@ -179,7 +181,7 @@ function MealTile({ meal, day, items, onAdd, onEdit, onSaveRecipe }: { meal: Mea
   const yesterday = addDays(day, -1)
   const yItems = items.length ? [] : s.foods.filter((f) => f.date === yesterday && f.meal === meal)
   return (
-    <Card className={`flex min-w-0 flex-col gap-1 p-3 ${open ? 'col-span-2' : ''}`}>
+    <Card className={`flex min-w-0 flex-col gap-1 p-3 ${wide ? 'col-span-2' : ''}`}>
       <h3 className="min-w-0">
         <button
           type="button"

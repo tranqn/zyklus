@@ -61,3 +61,10 @@ export function useRememberedOpen(key: string, defaultOpen = false): [boolean, (
   const set = useCallback((v: boolean) => writeOpen(key, v), [key])
   return [open, set]
 }
+
+/** The open state of several boxes at once (the grid needs all of them to lay the tiles out). */
+export function useRememberedOpenAll(keys: string[]): boolean[] {
+  const snapshot = () => keys.map((k) => (readOpen(k) ? '1' : '0')).join('')
+  const bits = useSyncExternalStore(subscribe, snapshot, snapshot)
+  return [...bits].map((b) => b === '1')
+}
