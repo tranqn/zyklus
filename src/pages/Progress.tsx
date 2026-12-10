@@ -235,6 +235,13 @@ function MuscleSheet({ muscle, weekStart, sets, recovery, onClose }: { muscle?: 
   )
 }
 
+/** The three kinds of activity in the calendar: colour (as before) plus a symbol, and the name for the legend and the day labels. */
+const KINDS = {
+  strength: { color: 'var(--accent)', icon: 'dumbbell', label: 'progress.legendStrength' },
+  mobility: { color: 'var(--ok)', icon: 'stretch', label: 'common.mobility' },
+  cardio: { color: 'var(--protein)', icon: 'run', label: 'common.cardio' },
+} as const
+
 function Calendar() {
   const s = useStore()
   const [offset, setOffset] = useState(0)
@@ -267,27 +274,33 @@ function Calendar() {
             {d}
           </span>
         ))}
-        {cells.map((d) => (
-          <div key={d} className={`c ${d.slice(0, 7) !== mm ? 'out' : ''} ${d === t ? 'today' : ''}`}>
-            <span>{Number(d.slice(8))}</span>
-            <span className="dots">
-              {train.has(d) && <i style={{ background: 'var(--accent)' }} />}
-              {mob.has(d) && <i style={{ background: 'var(--ok)' }} />}
-              {car.has(d) && <i style={{ background: 'var(--protein)' }} />}
-            </span>
-          </div>
-        ))}
+        {cells.map((d) => {
+          // colour is not the only cue: every type has its own symbol, and the day names its types for screen readers
+          const types = [train.has(d) && 'strength', mob.has(d) && 'mobility', car.has(d) && 'cardio'].filter(Boolean) as (keyof typeof KINDS)[]
+          const label = types.length ? `${formatDate(d, { day: 'numeric', month: 'long' })}: ${types.map((k) => tr(KINDS[k].label)).join(', ')}` : undefined
+          return (
+            <div key={d} className={`c ${d.slice(0, 7) !== mm ? 'out' : ''} ${d === t ? 'today' : ''}`} {...(label ? { role: 'img', 'aria-label': label } : {})}>
+              <span>{Number(d.slice(8))}</span>
+              <span className="dots" aria-hidden="true">
+                {types.map((k) => (
+                  <span key={k} style={{ color: KINDS[k].color }}>
+                    <Icon name={KINDS[k].icon} size={10} stroke={2.6} />
+                  </span>
+                ))}
+              </span>
+            </div>
+          )
+        })}
       </div>
       <div className="flex items-center flex-wrap gap-2 text-xs text-muted-foreground" style={{ gap: 12 }}>
-        <span className="flex items-center gap-2" style={{ gap: 4 }}>
-          <i style={{ width: 8, height: 8, borderRadius: 9, background: 'var(--accent)' }} /> {tr('progress.legendStrength')}
-        </span>
-        <span className="flex items-center gap-2" style={{ gap: 4 }}>
-          <i style={{ width: 8, height: 8, borderRadius: 9, background: 'var(--ok)' }} /> {tr('common.mobility')}
-        </span>
-        <span className="flex items-center gap-2" style={{ gap: 4 }}>
-          <i style={{ width: 8, height: 8, borderRadius: 9, background: 'var(--protein)' }} /> {tr('common.cardio')}
-        </span>
+        {(Object.keys(KINDS) as (keyof typeof KINDS)[]).map((k) => (
+          <span key={k} className="flex items-center gap-2" style={{ gap: 4 }}>
+            <span style={{ color: KINDS[k].color, display: 'inline-flex' }}>
+              <Icon name={KINDS[k].icon} size={14} stroke={2.4} />
+            </span>{' '}
+            {tr(KINDS[k].label)}
+          </span>
+        ))}
       </div>
     </Card>
   )
