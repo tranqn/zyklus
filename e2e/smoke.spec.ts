@@ -390,11 +390,20 @@ test('plan: the day cards are closed by default, open and close, keep their stat
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
   for (let i = 0; i < n; i++) await expect(toggles.nth(i)).toHaveAttribute('aria-expanded', 'false')
   await expect(rows).toHaveCount(0)
-  // closed: name, meta and one line with the first two exercises and "+n"
+  // closed: name, meta and one small icon box per exercise, in slot order, each named for screen readers
   const first = page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: 'Ganzkörper A' }) })
   await expect(first).toBeVisible()
   await expect(first).toContainText(/\d+ Übungen · ca\. \d+ min/)
-  await expect(first.getByText(/^[^,]+, [^,]+ \+\d+$/)).toBeVisible()
+  const count = Number((await first.innerText()).match(/(\d+) Übungen/)![1])
+  const boxes = first.getByTestId('plan.day.icons').getByRole('img')
+  await expect(boxes).toHaveCount(count)
+  for (let i = 0; i < count; i++) {
+    expect(await boxes.nth(i).getAttribute('aria-label')).toBeTruthy()
+    expect(await boxes.nth(i).getAttribute('title')).toBe(await boxes.nth(i).getAttribute('aria-label'))
+    expect((await boxes.nth(i).boundingBox())!.width).toBeGreaterThanOrEqual(36)
+    // each box really draws an icon (a mask image)
+    expect(await boxes.nth(i).locator('[data-icon]').first().getAttribute('data-icon')).toMatch(/icons\/exercise\/\w+\.svg$|^dumbbell$/)
+  }
   expect(await noOverflow()).toBe(true)
   for (let i = 0; i < n; i++) expect((await toggles.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44)
 
@@ -403,7 +412,7 @@ test('plan: the day cards are closed by default, open and close, keep their stat
   await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true')
   expect(await first.locator('.list-row').count()).toBeGreaterThan(4)
   await expect(first.getByRole('button', { name: 'Übung hinzufügen' })).toBeVisible()
-  await expect(first.getByText(/^[^,]+, [^,]+ \+\d+$/)).toHaveCount(0)
+  await expect(first.getByTestId('plan.day.icons')).toHaveCount(0)
   await expect(toggles.nth(1)).toHaveAttribute('aria-expanded', 'false')
   expect(await noOverflow()).toBe(true)
 
@@ -471,6 +480,18 @@ test('progress calendar: each type has a symbol, and the day names its types', a
     expect(r.width).toBeGreaterThanOrEqual(9)
     expect(r.left).toBeGreaterThanOrEqual(box.x - 1)
     expect(r.right).toBeLessThanOrEqual(box.x + box.width + 1)
+  }
+})
+
+test('today: the quick tiles draw the home icons', async ({ page }) => {
+  await onboard(page)
+  for (const name of ['weight', 'mobility', 'cardio']) {
+    const icon = page.locator(`[data-icon="./icons/home/${name}.svg"]`)
+    await expect(icon).toBeVisible()
+    expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(20)
+    // the file is really served (a mask image that 404s would draw nothing)
+    const res = await page.request.get(`/icons/home/${name}.svg`)
+    expect(res.ok()).toBe(true)
   }
 })
 

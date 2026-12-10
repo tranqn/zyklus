@@ -7,7 +7,7 @@ import { uid } from '../domain/util'
 import { allExercises, exerciseMap, useStore } from '../store'
 import { Icon, Segmented, Sheet, Stepper } from '../ui/kit'
 import { Collapse } from '../ui/Collapse'
-import { SlotSummary } from '../ui/SlotSummary'
+import { SlotIcons } from '../ui/SlotSummary'
 import { useRememberedOpen } from '../ui/useRememberedOpen'
 import { confirmAction, toast } from '../ui/notify'
 import { ExerciseInfo } from './Workout'
@@ -131,8 +131,8 @@ function DayCard({ day, index, upNext, lib, onEdit, onInfo, onAdd }: { day: Plan
         </div>
       </div>
       <p className="text-muted-foreground text-[0.85rem]">{t('today.dayMeta', { n: day.slots.length, min: estimateMinutes(day), focus: dayFocus(day) })}</p>
+      {!open && <SlotIcons day={day} lib={lib} />}
       <div className="flex items-center gap-1">
-        {!open && <SlotSummary day={day} lib={lib} />}
         <Collapse open={open} onToggle={() => setOpen(!open)} controls={`plan-day-${index}`} testId="plan.day.toggle" className="ml-auto" />
       </div>
       {open && (

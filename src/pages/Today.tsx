@@ -17,6 +17,7 @@ import { exerciseName } from '../i18n/content/exercises'
 import { dayFocus, dayName, sessionDayName } from '../i18n/display'
 import { FlameStatus } from '../ui/Flames'
 import { Collapse } from '../ui/Collapse'
+import { HomeIcon } from '../ui/ExerciseIcon'
 import { SlotSummary } from '../ui/SlotSummary'
 import { CrystalBall } from '../ui/CrystalBall'
 import { useRememberedOpen } from '../ui/useRememberedOpen'
@@ -220,19 +221,19 @@ export default function Today() {
 
       <div className="grid grid-cols-3 gap-2">
         <button className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6 }} onClick={() => setWeightOpen(true)}>
-          <Icon name="scale" />
+          <HomeIcon name="weight" />
           <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
             {lastWeight ? `${fmt(lastWeight.kg, 1)} kg` : t('common.weight')}
           </span>
         </button>
         <Link to="/mobility" className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
-          <Icon name="stretch" />
+          <HomeIcon name="mobility" />
           <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
             {t('common.mobility')}
           </span>
         </Link>
         <Link to="/cardio" className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
-          <Icon name="run" />
+          <HomeIcon name="cardio" />
           <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
             {t('common.cardio')}
           </span>

@@ -1,6 +1,7 @@
 import type { Exercise, PlanDay } from '../domain/types'
 import { exerciseName } from '../i18n/content/exercises'
 import { useT } from '../i18n'
+import { ExerciseIcon } from './ExerciseIcon'
 
 /**
  * The one line of a closed plan box: the first two exercise names and "+n" for the rest. Only the names truncate, the
@@ -18,5 +19,23 @@ export function SlotSummary({ day, lib }: { day: PlanDay; lib: Map<string, Exerc
       <span className="min-w-0 truncate">{names.slice(0, 2).join(', ')}</span>
       {names.length > 2 && <span className="shrink-0 whitespace-pre"> {t('today.more', { n: names.length - 2 })}</span>}
     </p>
+  )
+}
+
+/** One small box per slot, in slot order: the icon of the exercise, named for screen readers (and as a tooltip). */
+export function SlotIcons({ day, lib }: { day: PlanDay; lib: Map<string, Exercise> }) {
+  const { t } = useT()
+  return (
+    <div className="flex flex-wrap gap-1.5" data-testid="plan.day.icons">
+      {day.slots.map((sl) => {
+        const ex = lib.get(sl.exerciseId)
+        const name = ex ? exerciseName(ex) : t('plan.unknownExercise')
+        return (
+          <span key={sl.key} role="img" aria-label={name} title={name} className="grid size-9 place-items-center rounded-[10px] text-foreground" style={{ background: 'var(--surface-2)', boxShadow: 'inset 0 0 0 1px var(--line)' }}>
+            <ExerciseIcon exerciseId={sl.exerciseId} size={22} />
+          </span>
+        )
+      })}
+    </div>
   )
 }
