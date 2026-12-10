@@ -17,7 +17,6 @@ import { dayFocus, dayName, splitName } from '../i18n/display'
 import { normalize } from '../domain/nutrition'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Input, NativeSelect } from '@/components/ui/input'
 
 export default function Plan() {
@@ -121,7 +120,6 @@ function DayCard({ day, index, upNext, lib, onEdit, onInfo, onAdd }: { day: Plan
           </div>
           <h2>{dayName(day)}</h2>
         </div>
-        <Badge>{t('plan.approxMin', { n: estimateMinutes(day) })}</Badge>
       </div>
       <p className="text-muted-foreground text-[0.85rem]">{t('today.dayMeta', { n: day.slots.length, min: estimateMinutes(day), focus: dayFocus(day) })}</p>
       <div className="flex items-center gap-1">
