@@ -617,6 +617,14 @@ test('more: vacation and sick mode, knowledge page, every setting', async ({ pag
   await expect(page.getByText('Krankheitsmodus aktiv')).toBeVisible()
   await expect(page.getByText('Dein Plan und deine Serie sind pausiert.')).toBeVisible()
   await audit(page, 'heute-pause', ux(info.project.name))
+  // the crystal ball stays in place with its animation, but does nothing, like the disabled start button
+  const ball = page.getByTestId('today.ball')
+  await expect(ball).toBeVisible()
+  await expect(ball).toHaveAttribute('aria-disabled', 'true')
+  await expect(ball).toHaveAttribute('aria-label', /^Training pausiert: \S/)
+  await expect(page.getByTestId('today.start')).toBeDisabled()
+  await ball.click({ force: true })
+  await expect(page.getByTestId('checkin')).toHaveCount(0)
   await page.getByRole('button', { name: 'Beenden' }).click()
   await expect(page.getByText('Krankheitsmodus aktiv')).toHaveCount(0)
   expect((await settings()).settings.mode).toBe('normal')
@@ -952,25 +960,27 @@ test.describe('animations with motion', () => {
 
   test('a clip-only pattern keeps its poster when the clip cannot play, and says so when the poster is missing too', async ({ page }) => {
     // cardio has no 2D animation: the still poster stands in, no Lottie file is asked for
-    await page.route(/\/anim3d\/.*\.mp4/, (route) => route.fulfill({ status: 404, body: 'not found' }))
-    const lottie: string[] = []
+    await page.context().route(/\/anim3d\/.*\.mp4/, (route) => route.fulfill({ status: 404, body: 'not found' }))
     await onboard(page)
-    // (the crystal ball on "Heute" may fall back to a 2D animation; this test is about the cardio page)
-    page.on('request', (r) => r.url().includes('/anim/') && lottie.push(r.url()))
-    await page.goto('/#/cardio')
-    const poster = page.getByRole('img', { name: /^Animation:/ })
+    // a fresh page of the same account, with its listener attached before it navigates: nothing from "Heute"
+    // (its crystal ball may fall back to a 2D animation) can leak into what is counted here
+    const cardio = await page.context().newPage()
+    const lottie: string[] = []
+    cardio.on('request', (r) => r.url().includes('/anim/') && lottie.push(r.url()))
+    await cardio.goto('/#/cardio')
+    const poster = cardio.getByRole('img', { name: /^Animation:/ })
     await expect(poster).toHaveAttribute('data-state', 'poster')
     await expect.poll(() => poster.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
     expect(lottie).toEqual([])
-    await page.route(/\/anim3d\/.*\.jpg/, (route) => route.fulfill({ status: 404, body: 'not found' }))
-    await page.reload()
-    await expect(page.getByRole('img', { name: 'Animation gerade nicht verfügbar' })).toHaveAttribute('data-state', 'failed')
+    await cardio.route(/\/anim3d\/.*\.jpg/, (route) => route.fulfill({ status: 404, body: 'not found' }))
+    await cardio.reload()
+    await expect(cardio.getByRole('img', { name: 'Animation gerade nicht verfügbar' })).toHaveAttribute('data-state', 'failed')
     expect(lottie).toEqual([])
   })
 
   test('a clip whose autoplay the browser declines shows Play, and a tap starts it', async ({ page, browserName }) => {
     test.skip(browserName !== 'webkit', "Playwright's Chromium cannot decode the clip and shows the 2D animation")
-    await page.addInitScript(() => {
+    await page.context().addInitScript(() => {
       const w = window as unknown as { __decline: boolean }
       w.__decline = true
       const play = HTMLMediaElement.prototype.play
@@ -979,12 +989,13 @@ test.describe('animations with motion', () => {
       }
     })
     await onboard(page)
-    await page.goto('/#/cardio')
-    // the player of the page, not the decorative clip in the crystal ball on "Heute" (it may still be on its way out)
-    const video = page.locator('video[role="img"]')
+    // the player of the cardio page on a page of its own, not the decorative clip in the crystal ball on "Heute"
+    const cardio = await page.context().newPage()
+    await cardio.goto('/#/cardio')
+    const video = cardio.locator('video')
     await expect(video).toHaveAttribute('data-state', 'paused')
-    await page.evaluate(() => ((window as unknown as { __decline: boolean }).__decline = false))
-    await page.getByRole('button', { name: 'Animation abspielen' }).click()
+    await cardio.evaluate(() => ((window as unknown as { __decline: boolean }).__decline = false))
+    await cardio.getByRole('button', { name: 'Animation abspielen' }).click()
     await expect(video).toHaveAttribute('data-state', 'playing')
     await expect.poll(() => video.evaluate((v) => !(v as HTMLVideoElement).paused)).toBe(true)
   })

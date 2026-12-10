@@ -212,7 +212,16 @@ test('today: the plan box opens and closes, and the state survives a reload', as
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await expect(slots).toHaveCount(0)
   // closed: one line with two names and "+n"
-  await expect(page.getByText(/^[^,]+, [^,]+ \+\d+$/)).toBeVisible()
+  const summary = page.getByText(/^[^,]+, [^,]+ \+\d+$/)
+  await expect(summary).toBeVisible()
+  // the "+n" is a span of its own that never shrinks, and it counts the slots of the day (like the meta line)
+  const more = summary.locator('span').last()
+  await expect(more).toHaveText(/^\s*\+\d+$/)
+  const box = (await more.boundingBox())!
+  const row = (await summary.boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width + 1)
+  const metaCount = Number((await page.getByText(/^\d+ Übungen · ca\./).innerText()).match(/^(\d+)/)![1])
+  expect(2 + Number((await more.innerText()).trim().slice(1))).toBe(metaCount)
 
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -282,8 +291,69 @@ for (const width of [390, 320]) {
     await page.getByTestId('nutrition.meal.mittag.toggle').click()
     await expect(page.getByTestId('nutrition.entry')).toHaveCount(0)
     await expect(tile('mittag')).toContainText('1 Eintrag')
+
+    // an open tile leaves no hole: every tile is visible and every row but the last is full
+    await page.getByTestId('nutrition.meal.mittag.toggle').click()
+    for (const m of meals) await expect(tile(m)).toBeVisible()
+    const boxes = await Promise.all(meals.map(box))
+    const rows = new Map<number, number>()
+    for (const b of boxes) rows.set(Math.round(b.y), (rows.get(Math.round(b.y)) ?? 0) + b.width)
+    const ys = [...rows.keys()].sort((p, q) => p - q)
+    for (const y of ys.slice(0, -1)) expect(rows.get(y)!).toBeGreaterThanOrEqual(width - 41)
+    expect(await noOverflow()).toBe(true)
+    await page.getByTestId('nutrition.meal.mittag.toggle').click()
+
+    // "Wie gestern": yesterday's snack is offered on the closed tile of an empty snack today
+    await page.getByTestId('nutrition.day.prev').click()
+    await page.getByTestId('nutrition.meal.snack.add').click()
+    await page.getByRole('radio', { name: 'Text', exact: true }).click()
+    await page.getByLabel('Mahlzeit als Text').fill('250g Skyr')
+    await page.getByTestId('nutrition.add.text.confirm').click()
+    await expect(page.getByTestId('nutrition.meal.snack.toggle')).toHaveAttribute('aria-expanded', 'true')
+    await page.getByTestId('nutrition.meal.snack.toggle').click()
+    await page.getByTestId('nutrition.day.next').click()
+    const yesterday = tile('snack').getByRole('button', { name: /^Wie gestern \(\d+ kcal\)$/ })
+    await expect(yesterday).toBeVisible()
+    expect((await yesterday.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    expect(await noOverflow()).toBe(true)
+    await yesterday.click()
+    await expect(page.getByTestId('nutrition.meal.snack.toggle')).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByTestId('nutrition.entry')).toHaveCount(1)
+    expect(await noOverflow()).toBe(true)
   })
 }
+
+test.describe('crystal ball motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('the ball plays for 5 seconds, then holds still, and plays again when the tab comes back', async ({ page }) => {
+    test.setTimeout(Math.max(60_000, test.info().project.timeout))
+    await onboard(page)
+    const ball = page.getByTestId('today.ball')
+    await expect(ball).toHaveAttribute('data-motion', 'playing')
+    await expect(ball).toHaveAttribute('data-motion', 'still', { timeout: 9_000 })
+    const hide = (state: 'hidden' | 'visible') =>
+      page.evaluate((st) => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => st })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, state)
+    await hide('hidden')
+    await expect(ball).toHaveAttribute('data-motion', 'still')
+    await hide('visible')
+    await expect(ball).toHaveAttribute('data-motion', 'playing')
+    await expect(ball).toHaveAttribute('data-motion', 'still', { timeout: 9_000 })
+    // back on "Heute" after another page: a new round
+    await page.getByRole('link', { name: 'Plan' }).click()
+    await page.getByRole('link', { name: 'Heute' }).click()
+    await expect(page.getByTestId('today.ball')).toHaveAttribute('data-motion', 'playing')
+  })
+})
+
+test('crystal ball: with reduced motion nothing plays at all', async ({ page }) => {
+  await onboard(page)
+  await expect(page.getByTestId('today.ball')).toBeVisible()
+  await expect(page.getByTestId('today.ball')).toHaveAttribute('data-motion', 'still')
+})
 
 test('plan: switch to the Winter Arc program and back', async ({ page, browserName }) => {
   await onboard(page)
@@ -540,8 +610,8 @@ test('meal planner: create a week, recipe, swap, log, shopping list, vegan', asy
   await first.getByRole('button', { name: `${swapped} ins Tagebuch eintragen` }).click()
   await expect(first.getByText('Eingetragen', { exact: true })).toBeVisible()
   await page.getByRole('radio', { name: 'Tagebuch', exact: true }).click()
-  // the meals are closed tiles: open them to see the entries
-  for (const m of ['fruehstueck', 'mittag', 'abend', 'snack']) await page.getByTestId(`nutrition.meal.${m}.toggle`).click()
+  // logging a dish opens its meal, so the entries are in sight without a tap
+  await expect(page.getByTestId('nutrition.entry').first()).toBeVisible()
   await expect(page.locator('[data-slot="card"] .list-row').first()).toBeVisible()
   await page.getByRole('radio', { name: 'Planer', exact: true }).click()
 
