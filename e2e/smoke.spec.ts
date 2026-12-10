@@ -659,7 +659,7 @@ test('workout: focus mode steps back and forward, undoes a check, and only auto-
   await expect(lastDone).toHaveAttribute('aria-pressed', 'true')
   await lastDone.click()
   await expect(lastDone).toHaveAttribute('aria-pressed', 'false')
-  await page.getByTestId('workout.timer').count() && (await page.getByTestId('workout.timer.skip').click().catch(() => undefined))
+  if (await page.getByTestId('workout.timer').count()) await page.getByTestId('workout.timer.skip').click()
   await lastDone.click()
   await expect(lastDone).toHaveAttribute('aria-pressed', 'true')
   // moved by hand in this group: no auto-advance
