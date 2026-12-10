@@ -51,7 +51,7 @@ test('onboarding, workout with test set, finish', async ({ page, browserName }) 
 
   // the test set calibrates the next set and starts the rest timer
   await expect(first.getByLabel('Gewicht Satz 1')).toHaveAttribute('placeholder', /\d/)
-  await expect(page.getByRole('timer')).toBeVisible()
+  await expect(page.getByTestId('workout.timer')).toBeVisible()
   await first.getByRole('button', { name: 'Satz 1 abhaken' }).click()
 
   await page.getByRole('button', { name: 'Fertig' }).click()
@@ -493,6 +493,176 @@ test('today: the quick tiles draw the home icons', async ({ page }) => {
     const res = await page.request.get(`/icons/home/${name}.svg`)
     expect(res.ok()).toBe(true)
   }
+})
+
+async function startWorkout(page: import('@playwright/test').Page) {
+  await onboard(page)
+  await page.getByRole('button', { name: 'Training starten', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Training starten' }).click()
+  await expect(page).toHaveURL(/#\/training/)
+  await expect(page.getByTestId('workout.exercise').first()).toBeVisible()
+}
+
+/** Fill a row of the workout (weight, reps) and check it off. */
+async function checkSet(row: import('@playwright/test').Locator) {
+  const weight = row.getByTestId('workout.set.weight')
+  if (!(await weight.inputValue())) await weight.fill('40')
+  const reps = row.getByTestId('workout.set.reps')
+  if (!(await reps.inputValue())) await reps.fill('10')
+  await row.getByTestId('workout.set.done').click()
+}
+
+test('workout: every set that is checked off starts the rest timer', async ({ page }) => {
+  test.setTimeout(Math.max(90_000, test.info().project.timeout))
+  await startWorkout(page)
+  const timer = page.getByTestId('workout.timer')
+  for (let e = 0; e < 2; e++) {
+    const card = page.getByTestId('workout.exercise').nth(e)
+    const rows = card.getByTestId('workout.set')
+    for (let i = 0, n = await rows.count(); i < n; i++) {
+      const row = rows.nth(i)
+      const warm = (await row.getAttribute('data-set-kind')) === 'aufwaermen'
+      await checkSet(row)
+      await expect(timer, `exercise ${e + 1}, set ${i + 1}`).toBeVisible()
+      // a warm-up rests 60 s, the other sets the rest time of the slot
+      if (warm) await expect(timer).toContainText(/^[^\d]*(1:00|0:5\d)/)
+      await page.getByTestId('workout.timer.skip').click()
+      await expect(timer).toHaveCount(0)
+    }
+  }
+})
+
+test('workout: exercise cards and the swap list show the exercise icon', async ({ page }) => {
+  await startWorkout(page)
+  const cards = page.getByTestId('workout.exercise')
+  const n = await cards.count()
+  expect(n).toBeGreaterThan(3)
+  await expect(page.getByTestId('workout.exercise.icon')).toHaveCount(n)
+  for (let i = 0; i < n; i++) {
+    const icon = cards.nth(i).getByTestId('workout.exercise.icon')
+    await expect(icon.locator('[data-icon]')).toHaveCount(1)
+    expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(36)
+  }
+  await cards.first().getByTestId('workout.exercise.swap').click()
+  const sheet = page.getByTestId('workout.swap.sheet')
+  await expect(sheet).toBeVisible()
+  const options = sheet.locator('button.list-row')
+  const count = await options.count()
+  expect(count).toBeGreaterThan(0)
+  for (let i = 0; i < count; i++) await expect(options.nth(i).locator('[data-icon]')).toHaveCount(1)
+})
+
+test('workout: focus mode shows only the current exercise, moves on, survives a reload and leaves with Escape', async ({ page }) => {
+  test.setTimeout(Math.max(90_000, test.info().project.timeout))
+  await startWorkout(page)
+  const names = await page.getByTestId('workout.exercise').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
+  await expect(page.getByTestId('workout.mainTimer')).toBeVisible()
+  await page.getByTestId('workout.focus.start').click()
+
+  const dialog = page.getByTestId('workout.focus')
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toHaveAttribute('aria-modal', 'true')
+  // vignette over the page, the page behind is inert, the timers stay on top
+  expect(await dialog.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('radial-gradient')
+  expect(await page.locator('.page').evaluate((el) => el.hasAttribute('inert'))).toBe(true)
+  await expect(page.getByTestId('workout.mainTimer')).toHaveCount(1)
+  await expect(dialog.getByTestId('workout.mainTimer')).toBeVisible()
+  expect((await page.getByTestId('workout.focus.exit').boundingBox())!.height).toBeGreaterThanOrEqual(44)
+
+  const stage = page.getByTestId('workout.focus.stage')
+  await expect(stage.getByTestId('workout.exercise')).toHaveCount(1)
+  await expect(stage.getByTestId('workout.exercise')).toHaveAttribute('aria-label', names[0]!)
+
+  // checking a set shows the rest timer inside focus mode
+  await checkSet(stage.getByTestId('workout.set').first())
+  await expect(dialog.getByTestId('workout.timer')).toBeVisible()
+  await page.getByTestId('workout.timer.skip').click()
+
+  // a reload keeps focus mode while the session runs
+  await page.reload()
+  await expect(page.getByTestId('workout.focus')).toBeVisible()
+  await expect(stage.getByTestId('workout.exercise')).toHaveAttribute('aria-label', names[0]!)
+
+  // the last set of the group moves focus on to the next exercise
+  const rows = stage.getByTestId('workout.set')
+  for (let i = 0, n = await rows.count(); i < n; i++) {
+    if ((await rows.nth(i).getByTestId('workout.set.done').getAttribute('aria-pressed')) !== 'true') await checkSet(rows.nth(i))
+    if (await page.getByTestId('workout.timer').count()) await page.getByTestId('workout.timer.skip').click()
+  }
+  await expect(stage.getByTestId('workout.exercise')).toHaveCount(1)
+  await expect(stage.getByTestId('workout.exercise')).toHaveAttribute('aria-label', names[1]!)
+
+  // Escape leaves; the page is usable again and the choice is forgotten
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('workout.focus')).toHaveCount(0)
+  expect(await page.locator('.page').evaluate((el) => el.hasAttribute('inert'))).toBe(false)
+  await page.reload()
+  await expect(page.getByTestId('workout.focus')).toHaveCount(0)
+
+  // and the button leaves, too
+  await page.getByTestId('workout.focus.start').click()
+  await expect(page.getByTestId('workout.focus')).toBeVisible()
+  await page.getByTestId('workout.focus.exit').click()
+  await expect(page.getByTestId('workout.focus')).toHaveCount(0)
+
+  // the browser's back leaves focus mode, too, and stays on the workout
+  await page.getByTestId('workout.focus.start').click()
+  await expect(page.getByTestId('workout.focus')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByTestId('workout.focus')).toHaveCount(0)
+  await expect(page).toHaveURL(/#\/training/)
+})
+
+test('nutrition: the add sheet does not autofocus on touch, and stays above the keyboard', async ({ page }) => {
+  // a stand-in for the on-screen keyboard: the visual viewport shrinks, the layout viewport stays (as on iOS)
+  await page.addInitScript(() => {
+    class FakeViewport extends EventTarget {
+      height = window.innerHeight
+      width = window.innerWidth
+      offsetTop = 0
+      offsetLeft = 0
+      scale = 1
+    }
+    const vv = new FakeViewport()
+    Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true })
+    ;(window as unknown as { __keyboard: (h: number) => void }).__keyboard = (h) => {
+      vv.height = window.innerHeight - h
+      vv.dispatchEvent(new Event('resize'))
+    }
+  })
+  await onboard(page)
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches)
+  await page.getByRole('link', { name: 'Ernährung' }).click()
+  await page.getByTestId('nutrition.meal.fruehstueck.add').click()
+  const search = page.getByTestId('nutrition.add.search')
+  await expect(search).toBeVisible()
+  // a touch screen: no autofocus, the person taps the field
+  if (coarse) await expect(search).not.toBeFocused()
+
+  // the keyboard comes up: the sheet sits on top of it and the field is in the visible part
+  await page.evaluate(() => (window as unknown as { __keyboard: (h: number) => void }).__keyboard(380))
+  await search.tap().catch(() => search.click())
+  await expect(search).toBeFocused()
+  const vvHeight = await page.evaluate(() => window.visualViewport!.height)
+  await expect(async () => {
+    const sheet = (await page.getByTestId('nutrition.add').boundingBox())!
+    expect(sheet.y + sheet.height).toBeLessThanOrEqual(vvHeight + 1)
+    const box = (await search.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(vvHeight)
+  }).toPass()
+  // typing: the field keeps its place, the page behind does not scroll
+  const scrolled = await page.evaluate(() => window.scrollY)
+  await search.fill('Haferflocken')
+  const box = (await search.boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(vvHeight)
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
+  // the keyboard goes away: the sheet is back at the bottom
+  await page.evaluate(() => (window as unknown as { __keyboard: (h: number) => void }).__keyboard(0))
+  await expect(async () => {
+    const sheet = (await page.getByTestId('nutrition.add').boundingBox())!
+    expect(sheet.y + sheet.height).toBeGreaterThan(vvHeight + 100)
+  }).toPass()
 })
 
 test('plan: switch to the Winter Arc program and back', async ({ page, browserName }) => {

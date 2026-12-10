@@ -570,7 +570,7 @@ test('workout: swap an exercise, remove a set, rest timer, discard', async ({ pa
   await card().getByLabel('Gewicht Satz T').fill('60')
   await card().getByLabel('Wiederholungen Satz T').fill('10')
   await card().getByRole('button', { name: 'Satz T abhaken' }).click()
-  const timer = page.getByRole('timer')
+  const timer = page.getByTestId('workout.timer')
   await expect(timer).toBeVisible()
   const seconds = async () => {
     const [m, s] = (await timer.locator('.t').innerText()).split(':').map(Number)

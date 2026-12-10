@@ -179,7 +179,7 @@ for (const lang of LANGS) {
     await inputs.nth(0).fill('60')
     await inputs.nth(1).fill('10')
     await page.locator('.set-row button.check').first().click()
-    await expect(page.getByRole('timer')).toBeVisible()
+    await expect(page.getByTestId('workout.timer')).toBeVisible()
     for (const width of WIDTHS) {
       for (const theme of THEMES) {
         await configure(page, width, theme)
