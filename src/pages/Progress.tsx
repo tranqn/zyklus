@@ -277,9 +277,10 @@ function Calendar() {
         {cells.map((d) => {
           // colour is not the only cue: every type has its own symbol, and the day names its types for screen readers
           const types = [train.has(d) && 'strength', mob.has(d) && 'mobility', car.has(d) && 'cardio'].filter(Boolean) as (keyof typeof KINDS)[]
-          const label = types.length ? `${formatDate(d, { day: 'numeric', month: 'long' })}: ${types.map((k) => tr(KINDS[k].label)).join(', ')}` : undefined
+          // every cell: the full date, "today" when it is, and the types of the day when there are any
+          const label = `${formatDate(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${d === t ? `, ${tr('progress.calToday')}` : ''}${types.length ? `: ${types.map((k) => tr(KINDS[k].label)).join(', ')}` : ''}`
           return (
-            <div key={d} className={`c ${d.slice(0, 7) !== mm ? 'out' : ''} ${d === t ? 'today' : ''}`} {...(label ? { role: 'img', 'aria-label': label } : {})}>
+            <div key={d} className={`c ${d.slice(0, 7) !== mm ? 'out' : ''} ${d === t ? 'today' : ''}`} role="img" aria-label={label}>
               <span>{Number(d.slice(8))}</span>
               <span className="dots" aria-hidden="true">
                 {types.map((k) => (

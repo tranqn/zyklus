@@ -54,7 +54,8 @@ export function useKeyboardBox(): { bottom: number; height: number } | null {
     if (!vv) return
     const update = () => {
       const bottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
-      const next = bottom > 0 ? { bottom, height: Math.round(vv.height) } : null
+      // a keyboard covers a good part of the screen and does not zoom; a small gap or a pinch zoom is not a keyboard
+      const next = bottom > 100 && Math.abs(vv.scale - 1) < 0.05 ? { bottom, height: Math.round(vv.height) } : null
       setBox((prev) => (prev?.bottom === next?.bottom && prev?.height === next?.height ? prev : next))
     }
     update()

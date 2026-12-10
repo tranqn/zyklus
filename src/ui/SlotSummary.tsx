@@ -2,6 +2,8 @@ import type { Exercise, PlanDay } from '../domain/types'
 import { exerciseName } from '../i18n/content/exercises'
 import { useT } from '../i18n'
 import { ExerciseIcon } from './ExerciseIcon'
+import { ANIMATION } from '../domain/animations'
+import { abbreviation } from '../domain/abbreviation'
 
 /**
  * The one line of a closed plan box: the first two exercise names and "+n" for the rest. Only the names truncate, the
@@ -32,7 +34,14 @@ export function SlotIcons({ day, lib }: { day: PlanDay; lib: Map<string, Exercis
         const name = ex ? exerciseName(ex) : t('plan.unknownExercise')
         return (
           <span key={sl.key} role="img" aria-label={name} title={name} className="grid size-9 place-items-center rounded-[10px] text-foreground" style={{ background: 'var(--surface-2)', boxShadow: 'inset 0 0 0 1px var(--line)' }}>
-            <ExerciseIcon exerciseId={sl.exerciseId} size={22} />
+            {ANIMATION[sl.exerciseId] ? (
+              <ExerciseIcon exerciseId={sl.exerciseId} size={22} />
+            ) : (
+              // custom exercise or none with a pattern: a short visible name instead of a generic icon
+              <span aria-hidden="true" data-abbr="" className="text-[0.72rem] font-extrabold leading-none tracking-tight">
+                {abbreviation(name)}
+              </span>
+            )}
           </span>
         )
       })}
