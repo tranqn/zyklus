@@ -29,6 +29,7 @@ export default function Plan() {
   const [addTo, setAddTo] = useState<PlanDay | null>(null)
   const [info, setInfo] = useState<Exercise | null>(null)
   const [picking, setPicking] = useState(false)
+  const [rirOpen, setRirOpen] = useRememberedOpen('plan.rirInfo')
   const { t } = useT()
 
   return (
@@ -68,7 +69,15 @@ export default function Plan() {
             )
           })}
         </div>
-        <p className="text-[0.85rem] text-muted-foreground">{t('plan.rirExplain')}</p>
+        <div className="flex items-center gap-1">
+          <span className="min-w-0 flex-1 text-[0.85rem] font-semibold">{t('plan.rirTitle')}</span>
+          <Collapse open={rirOpen} onToggle={() => setRirOpen(!rirOpen)} controls="plan-rir-info" testId="plan.rirInfo.toggle" />
+        </div>
+        {rirOpen && (
+          <p id="plan-rir-info" className="text-[0.85rem] text-muted-foreground">
+            {t('plan.rirExplain')}
+          </p>
+        )}
       </Card>
 
       {meso.days.map((day, di) => (
