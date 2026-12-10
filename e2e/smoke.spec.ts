@@ -1,4 +1,4 @@
-import { expect, expectAnimation, onboard, ownAddress, signUp, test } from './helpers.ts'
+import { expect, expectAnimation, onboard, openAllPlanDays, ownAddress, signUp, test } from './helpers.ts'
 import { confirmationLink } from './mailbox.ts'
 
 test('onboarding: the age can be typed, not only stepped', async ({ page }) => {
@@ -34,6 +34,7 @@ test('onboarding, workout with test set, finish', async ({ page, browserName }) 
 
   // the exercise info sheet plays the animation (3D clip, or the 2D fallback where it cannot play)
   await page.getByRole('link', { name: 'Plan' }).click()
+  await openAllPlanDays(page)
   await page.getByRole('button', { name: /^Infos zu/ }).first().click()
   await expectAnimation(page, browserName)
   await page.getByRole('button', { name: 'Schließen' }).click()
@@ -346,10 +347,12 @@ for (const width of [390, 320]) {
 test.describe('crystal ball motion', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('the ball plays for 5 seconds, then holds still, and plays again when the tab comes back', async ({ page }) => {
+  test('the clip in the ball plays for 5 seconds, then holds still, and plays again when the tab comes back', async ({ page }) => {
     test.setTimeout(Math.max(60_000, test.info().project.timeout))
     await onboard(page)
     const ball = page.getByTestId('today.ball')
+    // the ball itself never moves (no float); data-motion is the state of the clip inside it
+    expect(await ball.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
     await expect(ball).toHaveAttribute('data-motion', 'playing')
     await expect(ball).toHaveAttribute('data-motion', 'still', { timeout: 9_000 })
     const hide = (state: 'hidden' | 'visible') =>
@@ -369,10 +372,49 @@ test.describe('crystal ball motion', () => {
   })
 })
 
-test('crystal ball: with reduced motion nothing plays at all', async ({ page }) => {
+test('crystal ball: with reduced motion the clip does not play at all', async ({ page }) => {
   await onboard(page)
   await expect(page.getByTestId('today.ball')).toBeVisible()
   await expect(page.getByTestId('today.ball')).toHaveAttribute('data-motion', 'still')
+})
+
+test('plan: the day cards are closed by default, open and close, keep their state, and do not overflow at 320 px', async ({ page }) => {
+  await onboard(page)
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.getByRole('link', { name: 'Plan' }).click()
+  const toggles = page.getByTestId('plan.day.toggle')
+  await expect(toggles.first()).toBeVisible()
+  expect(await toggles.count()).toBeGreaterThanOrEqual(3)
+  const n = await toggles.count()
+  const rows = page.locator('.list-row')
+  const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+  for (let i = 0; i < n; i++) await expect(toggles.nth(i)).toHaveAttribute('aria-expanded', 'false')
+  await expect(rows).toHaveCount(0)
+  // closed: name, meta and one line with the first two exercises and "+n"
+  const first = page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: 'Ganzkörper A' }) })
+  await expect(first).toBeVisible()
+  await expect(first).toContainText(/\d+ Übungen · ca\. \d+ min/)
+  await expect(first.getByText(/^[^,]+, [^,]+ \+\d+$/)).toBeVisible()
+  expect(await noOverflow()).toBe(true)
+  for (let i = 0; i < n; i++) expect((await toggles.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+
+  // open the first day: all slots with their edit controls, the others stay closed
+  await toggles.first().click()
+  await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true')
+  expect(await first.locator('.list-row').count()).toBeGreaterThan(4)
+  await expect(first.getByRole('button', { name: 'Übung hinzufügen' })).toBeVisible()
+  await expect(first.getByText(/^[^,]+, [^,]+ \+\d+$/)).toHaveCount(0)
+  await expect(toggles.nth(1)).toHaveAttribute('aria-expanded', 'false')
+  expect(await noOverflow()).toBe(true)
+
+  // the state survives a reload, per day
+  await page.reload()
+  await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true')
+  await expect(toggles.nth(1)).toHaveAttribute('aria-expanded', 'false')
+  await toggles.first().click()
+  await expect(rows).toHaveCount(0)
+  await page.reload()
+  await expect(toggles.first()).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('plan: switch to the Winter Arc program and back', async ({ page, browserName }) => {
@@ -389,6 +431,7 @@ test('plan: switch to the Winter Arc program and back', async ({ page, browserNa
   await expect(page.getByRole('status').filter({ hasText: 'Programm gewechselt' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Winter Arc', exact: true })).toBeVisible()
   for (const day of ['Winter Arc A', 'Winter Arc B', 'Winter Arc C']) await expect(page.getByRole('heading', { name: day })).toBeVisible()
+  await openAllPlanDays(page)
   await expect(page.getByText(/Klimmzüge/).first()).toBeVisible()
   await expect(page.getByText(/Pistol Squats/).first()).toBeVisible()
   await page.getByRole('button', { name: /^Infos zu Pistol Squats/ }).first().click()

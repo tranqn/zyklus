@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { confirm } from './mailbox.ts'
+import { openAllPlanDays } from './helpers.ts'
 
 let n = 0
 async function signUpVi(page: Page) {
@@ -28,6 +29,7 @@ test('Vietnamese: onboarding, plan names, exercise texts', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Toàn thân A' })).toBeVisible()
   await expect(page.getByText('Tuần 1/5 · Buổi 1/3')).toBeVisible()
   await page.getByRole('link', { name: 'Giáo án' }).click()
+  await openAllPlanDays(page)
   await page.getByRole('button', { name: /^Thông tin về/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Cách thực hiện' })).toBeVisible()
   await expect(page.getByRole('img', { name: /^Hoạt ảnh:/ }).locator('svg')).toBeVisible()

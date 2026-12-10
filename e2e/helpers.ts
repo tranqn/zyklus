@@ -128,3 +128,12 @@ export async function mockOff(page: Page) {
     return route.fulfill({ status: 404, json: { status: 0 } })
   })
 }
+
+/** On the plan page: open every day card (they are closed until opened; the state is remembered on the device). */
+export async function openAllPlanDays(page: Page) {
+  const toggles = page.getByTestId('plan.day.toggle')
+  await expect(toggles.first()).toBeVisible()
+  for (let i = 0, n = await toggles.count(); i < n; i++) {
+    if ((await toggles.nth(i).getAttribute('aria-expanded')) === 'false') await toggles.nth(i).click()
+  }
+}

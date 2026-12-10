@@ -1,5 +1,5 @@
 import { type Page } from '@playwright/test'
-import { expect, onboard, test, uniqueEmail, PASSWORD } from './helpers.ts'
+import { expect, onboard, openAllPlanDays, test, uniqueEmail, PASSWORD } from './helpers.ts'
 import { LABELS, type AuditLang } from './labels.ts'
 import { audit, AUDIT_LANGS, auditSheet, markComplete, watchConsole, type Console } from './ux.ts'
 
@@ -50,6 +50,7 @@ const route = (where: string, hash: string): Screen => ({ where, open: (p) => go
 const SCREENS: Screen[] = [
   route('heute', '/'),
   route('plan', '/plan'),
+  { where: 'plan-offen', open: async (p) => (await go(p, '/plan'), openAllPlanDays(p)) },
   route('ernaehrung', '/ernaehrung'),
   { where: 'ernaehrung-planer', open: async (p, l) => (await go(p, '/ernaehrung'), radio(p, l.tabPlanner)) },
   route('fortschritt', '/fortschritt'),
@@ -72,9 +73,9 @@ const SCREENS: Screen[] = [
 
   // sheets and dialogs
   { where: 'checkin', sheet: true, open: async (p, l) => (await go(p, '/'), p.getByRole('button', { name: l.start, exact: true }).click()) },
-  { where: 'plan-slot', sheet: true, open: async (p) => (await go(p, '/plan'), p.locator('.list-row > button').first().click()) },
-  { where: 'plan-info', sheet: true, open: async (p, l) => (await go(p, '/plan'), p.getByRole('button', { name: new RegExp(`^${l.infoPrefix}`) }).first().click()) },
-  { where: 'plan-add', sheet: true, open: async (p, l) => (await go(p, '/plan'), p.getByRole('button', { name: l.addExercise }).first().click()) },
+  { where: 'plan-slot', sheet: true, open: async (p) => (await go(p, '/plan'), await openAllPlanDays(p), p.locator('.list-row > button').first().click()) },
+  { where: 'plan-info', sheet: true, open: async (p, l) => (await go(p, '/plan'), await openAllPlanDays(p), p.getByRole('button', { name: new RegExp(`^${l.infoPrefix}`) }).first().click()) },
+  { where: 'plan-add', sheet: true, open: async (p, l) => (await go(p, '/plan'), await openAllPlanDays(p), p.getByRole('button', { name: l.addExercise }).first().click()) },
   {
     where: 'plan-custom',
     sheet: true,

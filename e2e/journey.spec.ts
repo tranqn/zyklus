@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { expect, expectAnimation, mockOff, onboard, OFF_PRODUCT, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
+import { expect, expectAnimation, mockOff, onboard, OFF_PRODUCT, openAllPlanDays, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
 import { CLIP_VERSION } from '../src/domain/clipVersions.ts'
 import { mailLink } from './mailbox.ts'
 import { audit, auditSheet, watchConsole } from './ux.ts'
@@ -471,6 +471,9 @@ test('plan: slot editor, add from the library, own exercise, exclude, regenerate
 
   // (CSS locators: with a sheet open the page behind it is hidden from role queries)
   const day = page.locator('[data-slot="card"]').filter({ has: page.locator('h2', { hasText: 'Ganzkörper A' }) })
+  // the day cards are closed until opened
+  await expect(day.locator('.list-row')).toHaveCount(0)
+  await day.getByTestId('plan.day.toggle').click()
   const slots = day.locator('.list-row')
   const names = () => day.locator('.list-row button > div:first-child').allInnerTexts()
   const before = await names()
@@ -911,6 +914,7 @@ test('legal: imprint and privacy policy open without signing in', async ({ page 
 /** Plan -> info sheet of the first exercise (or the named one). */
 async function openExerciseInfo(page: Page, name?: string) {
   await page.getByRole('link', { name: 'Plan' }).click()
+  await openAllPlanDays(page)
   await page.getByRole('button', { name: name ? `Infos zu ${name}` : /^Infos zu/ }).first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
 }
@@ -1004,6 +1008,7 @@ test.describe('animations with motion', () => {
     await onboard(page)
     // the back squat is not in a beginner plan, so add it
     await page.getByRole('link', { name: 'Plan' }).click()
+    await openAllPlanDays(page)
     await page.getByRole('button', { name: 'Übung hinzufügen' }).first().click()
     await page.getByLabel('Übung suchen').fill('Kniebeuge (Langhantel)')
     await page.getByRole('dialog').locator('.list-row', { hasText: 'Kniebeuge (Langhantel)' }).first().click()
@@ -1159,6 +1164,7 @@ test.describe('regressions found by the audit', () => {
   test('a toast is announced while a sheet is open', async ({ page }) => {
     await onboard(page)
     await page.getByRole('link', { name: 'Plan' }).click()
+    await openAllPlanDays(page)
     await page.locator('.list-row > button').first().click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByRole('button', { name: 'Übung künftig ausschließen' }).click()
