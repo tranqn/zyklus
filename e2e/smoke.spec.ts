@@ -1,5 +1,5 @@
 import { type Locator } from '@playwright/test'
-import { expect, expectAnimation, onboard, openAllPlanDays, ownAddress, signUp, test } from './helpers.ts'
+import { expect, expectAnimation, onboard, playsClips, openAllPlanDays, ownAddress, signUp, test } from './helpers.ts'
 import { confirmationLink } from './mailbox.ts'
 
 test('onboarding: the age can be typed, not only stepped', async ({ page }) => {
@@ -136,7 +136,7 @@ test('steppers: the longest numbers are never cut off on desktop, phone and smal
   }
 })
 
-test('onboarding, workout with test set, finish', async ({ page, browserName }) => {
+test('onboarding, workout with test set, finish', async ({ page }) => {
   await onboard(page)
   await expect(page.getByText('Woche 1/5 · Einheit 1/3')).toBeVisible()
 
@@ -144,7 +144,7 @@ test('onboarding, workout with test set, finish', async ({ page, browserName }) 
   await page.getByRole('link', { name: 'Plan' }).click()
   await openAllPlanDays(page)
   await page.getByRole('button', { name: /^Infos zu/ }).first().click()
-  await expectAnimation(page, browserName)
+  await expectAnimation(page)
   await page.getByRole('button', { name: 'Schließen' }).click()
   await page.getByRole('link', { name: 'Heute' }).click()
 
@@ -190,16 +190,16 @@ test('onboarding, workout with test set, finish', async ({ page, browserName }) 
   await expect(page.getByText('Ganzkörper A').first()).toBeVisible()
 })
 
-test('mobility: the player shows the move animation', async ({ page, browserName }) => {
+test('mobility: the player shows the move animation', async ({ page }) => {
   await onboard(page)
   await page.goto('/#/mobility')
   await page.getByRole('button', { name: /^Morgenroutine/ }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: 'Katze-Kuh' })).toBeVisible()
-  await expectAnimation(dialog, browserName)
+  await expectAnimation(dialog)
   await dialog.getByRole('button', { name: 'Weiter' }).click()
   await expect(dialog.getByRole('heading', { name: 'Kindhaltung mit Seitneigung' })).toBeVisible()
-  await expectAnimation(dialog, browserName)
+  await expectAnimation(dialog)
 })
 
 test('flames: 15 minutes of cardio light the flame, achievements page and weekly goal', async ({ page }) => {
@@ -295,12 +295,14 @@ test('today: change the training days in the week strip', async ({ page }) => {
   await expect(page.getByText('Woche 1/5 · Einheit 1/4')).toBeVisible()
 })
 
-test('today: the crystal ball names the next exercise and opens the check-in', async ({ page }) => {
+test('today: the crystal ball names the next exercise; a tap plays and pauses it and starts nothing', async ({ page }) => {
   await onboard(page)
   const ball = page.getByTestId('today.ball')
   await expect(ball).toBeVisible()
-  await expect(ball).toHaveAttribute('aria-label', /^Training starten: \S.+/)
-  const name = (await ball.getAttribute('aria-label'))!.replace('Training starten: ', '')
+  // reduced motion (the suite's default): it starts paused on the poster
+  await expect(ball).toHaveAttribute('aria-pressed', 'true')
+  await expect(ball).toHaveAttribute('aria-label', /^Animation abspielen: \S.+/)
+  const name = (await ball.getAttribute('aria-label'))!.replace('Animation abspielen: ', '')
   // it is the first exercise of today's session
   await page.getByTestId('today.plan.toggle').click()
   await expect(page.locator('#today-plan-slots > div').first()).toContainText(name)
@@ -309,9 +311,15 @@ test('today: the crystal ball names the next exercise and opens the check-in', a
   expect(b!.width).toBeGreaterThanOrEqual(70)
   expect(b!.x + b!.width).toBeGreaterThan(card!.x + card!.width - 20)
   await ball.click()
-  await expect(page.getByTestId('checkin')).toBeVisible()
-  await page.getByTestId('checkin.skip').click()
-  await expect(page).toHaveURL(/#\/training/)
+  await expect(ball).toHaveAttribute('aria-pressed', 'false')
+  await expect(ball).toHaveAttribute('aria-label', `Animation anhalten: ${name}`)
+  await expect(ball).toHaveAttribute('data-motion', 'playing')
+  await ball.click()
+  await expect(ball).toHaveAttribute('aria-pressed', 'true')
+  await expect(ball).toHaveAttribute('data-motion', 'paused')
+  // "Training starten" starts the workout, the ball does not
+  await expect(page.getByTestId('checkin')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/#\/training/)
 })
 
 test('today: the plan box opens and closes, and the state survives a reload', async ({ page }) => {
@@ -455,35 +463,62 @@ for (const width of [390, 320]) {
 test.describe('crystal ball motion', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('the clip in the ball plays for 5 seconds, then holds still, and plays again when the tab comes back', async ({ page }) => {
+  test('the clip in the ball loops past 5 seconds; a tap pauses it, a second tap plays it again', async ({ page }) => {
     test.setTimeout(Math.max(60_000, test.info().project.timeout))
     await onboard(page)
+    const clips = await playsClips(page)
     const ball = page.getByTestId('today.ball')
     // the ball itself never moves (no float); data-motion is the state of the clip inside it
     expect(await ball.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
     await expect(ball).toHaveAttribute('data-motion', 'playing')
-    await expect(ball).toHaveAttribute('data-motion', 'still', { timeout: 9_000 })
-    const hide = (state: 'hidden' | 'visible') =>
-      page.evaluate((st) => {
-        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => st })
-        document.dispatchEvent(new Event('visibilitychange'))
-      }, state)
-    await hide('hidden')
-    await expect(ball).toHaveAttribute('data-motion', 'still')
-    await hide('visible')
+    await expect(ball).toHaveAttribute('aria-pressed', 'false')
+    // a browser with H.264 or HEVC plays the clip as a <video>; one without (Chromium on Linux) shows the 2D animation
+    const video = ball.locator('video')
+    const media = clips ? video : ball.locator('[data-state]')
+    if (clips) await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2)
+    await page.waitForTimeout(6_000)
     await expect(ball).toHaveAttribute('data-motion', 'playing')
-    await expect(ball).toHaveAttribute('data-motion', 'still', { timeout: 9_000 })
-    // back on "Heute" after another page: a new round
+    await expect(media).toHaveAttribute('data-state', 'playing')
+    if (clips) {
+      const t = await video.evaluate((v) => (v as HTMLVideoElement).currentTime)
+      await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime)).not.toBe(t)
+    }
+    await ball.click()
+    await expect(ball).toHaveAttribute('aria-pressed', 'true')
+    await expect(media).toHaveAttribute('data-state', 'paused')
+    if (clips) await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(true)
+    await ball.click()
+    await expect(ball).toHaveAttribute('aria-pressed', 'false')
+    await expect(media).toHaveAttribute('data-state', 'playing')
+    if (clips) await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(false)
+    await expect(page.getByTestId('checkin')).toHaveCount(0)
+    // the choice is not stored: back on "Heute" after another page it plays again
+    await ball.click()
+    await expect(ball).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('link', { name: 'Plan' }).click()
     await page.getByRole('link', { name: 'Heute' }).click()
-    await expect(page.getByTestId('today.ball')).toHaveAttribute('data-motion', 'playing')
+    await expect(page.getByTestId('today.ball')).toHaveAttribute('aria-pressed', 'false')
   })
 })
 
-test('crystal ball: with reduced motion the clip does not play at all', async ({ page }) => {
+test('crystal ball: with reduced motion the clip starts paused on its poster, and a tap plays it', async ({ page }) => {
   await onboard(page)
-  await expect(page.getByTestId('today.ball')).toBeVisible()
-  await expect(page.getByTestId('today.ball')).toHaveAttribute('data-motion', 'still')
+  const clips = await playsClips(page)
+  const ball = page.getByTestId('today.ball')
+  await expect(ball).toBeVisible()
+  await expect(ball).toHaveAttribute('data-motion', 'paused')
+  await expect(ball).toHaveAttribute('aria-pressed', 'true')
+  if (clips) {
+    const video = ball.locator('video')
+    await expect(video).toHaveAttribute('poster', /\/anim3d\/.+\.jpg\?v=/)
+    expect(await video.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(true)
+    await ball.click()
+    await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(false)
+  } else {
+    await ball.click()
+  }
+  await expect(ball).toHaveAttribute('data-motion', 'playing')
+  await expect(ball).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('plan: the day cards are closed by default, open and close, keep their state, and do not overflow at 320 px', async ({ page }) => {
@@ -933,7 +968,7 @@ test('nutrition: the add sheet does not autofocus on touch, and stays above the 
   }).toPass()
 })
 
-test('plan: switch to the Winter Arc program and back', async ({ page, browserName }) => {
+test('plan: switch to the Winter Arc program and back', async ({ page }) => {
   await onboard(page)
   await page.getByRole('link', { name: 'Plan' }).click()
   await expect(page.getByText('Aktiv: Automatisch')).toBeVisible()
@@ -951,7 +986,7 @@ test('plan: switch to the Winter Arc program and back', async ({ page, browserNa
   await expect(page.getByText(/Klimmzüge/).first()).toBeVisible()
   await expect(page.getByText(/Pistol Squats/).first()).toBeVisible()
   await page.getByRole('button', { name: /^Infos zu Pistol Squats/ }).first().click()
-  await expectAnimation(page, browserName)
+  await expectAnimation(page)
   await page.getByRole('button', { name: 'Schließen' }).click()
 
   await page.getByRole('button', { name: 'Programm wechseln' }).click()

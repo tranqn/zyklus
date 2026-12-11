@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { expect, expectAnimation, mockOff, onboard, OFF_PRODUCT, openAllPlanDays, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
+import { expect, expectAnimation, mockOff, playsClips, onboard, OFF_PRODUCT, openAllPlanDays, ownAddress, PASSWORD, test, uniqueEmail } from './helpers.ts'
 import { CLIP_VERSION } from '../src/domain/clipVersions.ts'
 import { mailLink } from './mailbox.ts'
 import { audit, auditSheet, watchConsole } from './ux.ts'
@@ -620,13 +620,15 @@ test('more: vacation and sick mode, knowledge page, every setting', async ({ pag
   await expect(page.getByText('Krankheitsmodus aktiv')).toBeVisible()
   await expect(page.getByText('Dein Plan und deine Serie sind pausiert.')).toBeVisible()
   await audit(page, 'heute-pause', ux(info.project.name))
-  // the crystal ball stays in place with its animation, but does nothing, like the disabled start button
+  // the crystal ball stays with its animation; a tap only plays or pauses it, nothing starts
   const ball = page.getByTestId('today.ball')
   await expect(ball).toBeVisible()
-  await expect(ball).toHaveAttribute('aria-disabled', 'true')
-  await expect(ball).toHaveAttribute('aria-label', /^Training pausiert: \S/)
+  await expect(ball).not.toHaveAttribute('aria-disabled', /./)
+  await expect(ball).toHaveAttribute('aria-label', /^Animation abspielen: \S/)
   await expect(page.getByTestId('today.start')).toBeDisabled()
-  await ball.click({ force: true })
+  await ball.click()
+  await expect(ball).toHaveAttribute('aria-pressed', 'false')
+  await expect(ball).toHaveAttribute('aria-label', /^Animation anhalten: \S/)
   await expect(page.getByTestId('checkin')).toHaveCount(0)
   await page.getByRole('button', { name: 'Beenden' }).click()
   await expect(page.getByText('Krankheitsmodus aktiv')).toHaveCount(0)
@@ -982,8 +984,8 @@ test.describe('animations with motion', () => {
     expect(lottie).toEqual([])
   })
 
-  test('a clip whose autoplay the browser declines shows Play, and a tap starts it', async ({ page, browserName }) => {
-    test.skip(browserName !== 'webkit', "Playwright's Chromium cannot decode the clip and shows the 2D animation")
+  test('a clip whose autoplay the browser declines shows Play, and a tap starts it', async ({ page }) => {
+    test.skip(!(await playsClips(page)), 'this browser cannot play the clip and shows the 2D animation')
     await page.context().addInitScript(() => {
       const w = window as unknown as { __decline: boolean }
       w.__decline = true
@@ -1004,7 +1006,7 @@ test.describe('animations with motion', () => {
     await expect.poll(() => video.evaluate((v) => !(v as HTMLVideoElement).paused)).toBe(true)
   })
 
-  test('the squat plays as a 3D clip when one exists, else as the 2D animation', async ({ page, browserName }) => {
+  test('the squat plays as a 3D clip when one exists, else as the 2D animation', async ({ page }) => {
     await onboard(page)
     // the back squat is not in a beginner plan, so add it
     await page.getByRole('link', { name: 'Plan' }).click()
@@ -1019,8 +1021,8 @@ test.describe('animations with motion', () => {
     if (!('squat' in CLIP_VERSION)) {
       await expect(dialog.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
       await expect(dialog.locator('video')).toHaveCount(0)
-    } else if (browserName === 'webkit') {
-      // Safari plays H.264: the clip is a video that plays and pauses
+    } else if (await playsClips(page)) {
+      // a browser with H.264 or HEVC (Safari, Chromium on macOS): the clip is a video that plays and pauses
       const video = dialog.locator('video')
       await expect(video).toBeVisible()
       await expect(video).toHaveAttribute('data-state', 'playing')
@@ -1030,19 +1032,19 @@ test.describe('animations with motion', () => {
       await page.getByRole('button', { name: 'Animation abspielen' }).click()
       await expect(video).toHaveAttribute('data-state', 'playing')
     } else {
-      // Playwright's Chromium has no H.264 decoder: the <video> is tried first, then the 2D animation takes over
-      test.info().annotations.push({ type: 'note', description: 'no H.264 in this Chromium: asserted the fallback to the 2D animation; the video itself is asserted on WebKit' })
+      // no H.264 or HEVC here (Chromium on Linux): the <video> is tried first, then the 2D animation takes over
+      test.info().annotations.push({ type: 'note', description: 'no H.264/HEVC in this browser: asserted the fallback to the 2D animation' })
       await expect(dialog.locator('video')).toHaveCount(0)
       await expect(dialog.getByRole('img', { name: /^Animation:/ }).locator('svg')).toBeVisible()
     }
   })
 })
 
-test('animations: with reduced motion they start paused and can be started', async ({ page, browserName }) => {
+test('animations: with reduced motion they start paused and can be started', async ({ page }) => {
   await onboard(page)
   await openExerciseInfo(page)
   const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
-  await expectAnimation(page.getByRole('dialog'), browserName)
+  await expectAnimation(page.getByRole('dialog'))
   await expect(anim).toHaveAttribute('data-state', 'paused')
   await page.getByRole('button', { name: 'Animation abspielen' }).click()
   await expect(anim).toHaveAttribute('data-state', 'playing')
@@ -1082,13 +1084,13 @@ test.describe('offline', () => {
     await context.setOffline(false)
   })
 
-  test('an animation that was seen once still plays offline', async ({ page, context, browserName }) => {
+  test('an animation that was seen once still plays offline', async ({ page, context }) => {
     await onboard(page)
     await warmCache(page)
     await openExerciseInfo(page)
-    await expectAnimation(page.getByRole('dialog'), browserName)
+    await expectAnimation(page.getByRole('dialog'))
     // the service worker stores the file after the page got it: the clip where it plays, else the 2D file
-    const stored = browserName === 'webkit' ? ['/anim3d/', '.mp4?v='] : ['/anim/', '.json?v=']
+    const stored = (await playsClips(page)) ? ['/anim3d/', '.mp4?v='] : ['/anim/', '.json?v=']
     await page.waitForFunction(async ([dir, file]) => {
       const keys = (await Promise.all((await caches.keys()).map(async (n) => (await caches.open(n)).keys()))).flat()
       return keys.some((r) => r.url.includes(dir) && r.url.includes(file))
@@ -1100,7 +1102,7 @@ test.describe('offline', () => {
     await expect(page.locator('h1')).toBeVisible()
     await openExerciseInfo(page)
     const anim = page.getByRole('dialog').getByRole('img', { name: /^Animation:/ })
-    await expectAnimation(page.getByRole('dialog'), browserName)
+    await expectAnimation(page.getByRole('dialog'))
     await expect(anim).not.toHaveAttribute('data-state', 'failed')
     await context.setOffline(false)
   })

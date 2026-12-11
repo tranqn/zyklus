@@ -10,15 +10,16 @@ import { Button } from '@/components/ui/button'
 type Player = { play(): void; pause(): void; destroy(): void }
 
 /** Looping Lottie animation of an exercise (by id) or of a pattern directly (mobility moves),
- * loaded only when it is shown. */
-export function ExerciseAnimation(props: { exerciseId?: string; pattern?: string; label: string; size?: number; bare?: boolean; still?: boolean }) {
+ * loaded only when it is shown. `bare` (the crystal ball) has no controls of its own: the caller decides through `still`
+ * whether it moves (also under reduced motion), and hears through `onBlocked` that the browser declined autoplay. */
+export function ExerciseAnimation(props: { exerciseId?: string; pattern?: string; label: string; size?: number; bare?: boolean; still?: boolean; onBlocked?: () => void }) {
   const pattern = props.pattern ?? (props.exerciseId ? ANIMATION[props.exerciseId] : undefined)
   // a clip that fails to load falls back to the 2D animation of the same pattern; patterns that
   // only have a clip (cardio, some mobility moves) keep its still poster instead
   const [clipFailed, setClipFailed] = useState<string | null>(null)
-  if (hasClip(pattern) && clipFailed !== pattern) return <ExerciseClip key={pattern} clip={pattern} label={props.label} size={props.size} bare={props.bare} still={props.still} onError={() => setClipFailed(pattern)} />
+  if (hasClip(pattern) && clipFailed !== pattern) return <ExerciseClip key={pattern} clip={pattern} label={props.label} size={props.size} bare={props.bare} still={props.still} onError={() => setClipFailed(pattern)} onBlocked={props.onBlocked} />
   if (hasClip(pattern) && !(pattern in ANIM_VERSION)) return <ClipPoster key={pattern} clip={pattern} label={props.label} size={props.size} bare={props.bare} />
-  return <LottieAnimation {...props} />
+  return <LottieAnimation exerciseId={props.exerciseId} pattern={props.pattern} label={props.label} size={props.size} bare={props.bare} still={props.still} />
 }
 
 /** The box the player shows when there is nothing to show. */
@@ -128,7 +129,11 @@ export function ClipVideo({ clip, label, playing, onError, onBlocked, decorative
       autoPlay={playing}
       preload="auto"
       poster={`${base}.jpg${v}`}
-      onError={onError}
+      // only an error of the video itself: React passes the `error` of a <source> on to its <video> (in React every
+      // event but scroll propagates), and Chrome fires one at the HEVC source it skips because it cannot play the type
+      onError={(e) => {
+        if (e.target === e.currentTarget) onError()
+      }}
       style={{ width: '100%', aspectRatio: '1', borderRadius: 16, display: 'block', objectFit: 'cover', ...style }}
     >
       <source src={`${base}.hevc.mp4${v}`} type='video/mp4; codecs="hvc1"' />
@@ -138,16 +143,27 @@ export function ClipVideo({ clip, label, playing, onError, onBlocked, decorative
 }
 
 /** Looping 3D clip with a poster for reduced motion, and a play/pause button (none when `bare`). */
-function ExerciseClip({ clip, label, size = 320, bare, still, onError }: { clip: string; label: string; size?: number; bare?: boolean; still?: boolean; onError: () => void }) {
+function ExerciseClip({ clip, label, size = 320, bare, still, onError, onBlocked }: { clip: string; label: string; size?: number; bare?: boolean; still?: boolean; onError: () => void; onBlocked?: () => void }) {
   const { t } = useT()
   const reduce = useReducedMotion()
   // null = follow the system setting; per clip, so a choice does not carry over to the next one
   const [choice, setChoice] = useState<{ clip: string; playing: boolean } | null>(null)
-  // `still` holds the clip on its current frame (the crystal ball plays only for a few seconds)
-  const playing = !still && (choice && choice.clip === clip ? choice.playing : !reduce)
+  // `still` holds the clip on its current frame; `bare` (the crystal ball) is driven by `still` alone
+  const playing = !still && (bare || (choice && choice.clip === clip ? choice.playing : !reduce))
   return (
     <Frame bare={bare} size={size}>
-      <ClipVideo clip={clip} label={label} playing={playing} onError={onError} onBlocked={() => setChoice({ clip, playing: false })} decorative={bare} style={bare ? { borderRadius: 0 } : undefined} />
+      <ClipVideo
+        clip={clip}
+        label={label}
+        playing={playing}
+        onError={onError}
+        onBlocked={() => {
+          setChoice({ clip, playing: false })
+          onBlocked?.()
+        }}
+        decorative={bare}
+        style={bare ? { borderRadius: 0 } : undefined}
+      />
       {!bare && (
         <Button
           variant="secondary"
@@ -171,7 +187,7 @@ function LottieAnimation({ exerciseId, pattern: direct, label, size = 320, bare,
   const reduce = useReducedMotion()
   // null = follow the system setting; true/false once the user pressed play or pause
   const [choice, setChoice] = useState<{ pattern: string; playing: boolean } | null>(null)
-  const playing = !still && (choice && choice.pattern === pattern ? choice.playing : !reduce)
+  const playing = !still && (bare || (choice && choice.pattern === pattern ? choice.playing : !reduce))
   const playingRef = useRef(playing)
   useEffect(() => {
     playingRef.current = playing

@@ -39,13 +39,26 @@ export async function onboard(page: Page, register = true, name = 'Testi') {
 }
 
 /**
- * The exercise animation in `scope` is on screen. Every pattern has a 3D clip: WebKit plays it as a
- * <video> (and has loaded it), Playwright's Chromium has no H.264/HEVC decoder, so there the player
- * falls back to the 2D Lottie animation, drawn as SVG.
+ * Whether this browser can play the 3D clips (H.264 or HEVC in MP4). Safari can, and so can Playwright's Chromium on
+ * macOS (system decoder); a Chromium build without the proprietary codecs (Linux) cannot, and there every player falls
+ * back to the 2D animation. Asked of the browser rather than assumed from its name: that assumption hid the bug that
+ * Chrome showed the 2D animation although it plays H.264 (e2e/real-chrome.spec.ts).
  */
-export async function expectAnimation(scope: Page | Locator, browserName: string) {
+export async function playsClips(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const v = document.createElement('video')
+    return v.canPlayType('video/mp4; codecs="avc1.42E01E"') !== '' || v.canPlayType('video/mp4; codecs="hvc1"') !== ''
+  })
+}
+
+/**
+ * The exercise animation in `scope` is on screen. Every pattern has a 3D clip: a browser that plays it shows it as a
+ * <video> (and has loaded it); one that cannot (playsClips) falls back to the 2D Lottie animation, drawn as SVG.
+ */
+export async function expectAnimation(scope: Page | Locator) {
   const anim = scope.getByRole('img', { name: /^Animation:/ })
-  if (browserName === 'webkit') {
+  const page = 'page' in scope ? (scope as Locator).page() : (scope as Page)
+  if (await playsClips(page)) {
     await expect(anim).toHaveJSProperty('tagName', 'VIDEO')
     await expect.poll(() => anim.evaluate((v) => (v as HTMLVideoElement).readyState)).toBeGreaterThan(0)
   } else {

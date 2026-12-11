@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { ExerciseAnimation } from './ExerciseAnimation'
 import { useReducedMotion } from './media'
-import { useBriefPlayback } from './useBriefPlayback'
 import { ANIMATION } from '../domain/animations'
 import type { NextExercise } from '../domain/nextExercise'
 import type { Exercise } from '../domain/types'
@@ -10,46 +9,41 @@ import { useT } from '../i18n'
 
 /**
  * The crystal ball on "Heute": a glass sphere that sits at the top right edge of the plan box with the 3D clip of
- * the next exercise inside. Tapping it does what the start button does (`onStart`, which opens the check-in); with a
- * running session it leads back to /training. In vacation or sick mode (`paused`) it stays in place but does nothing,
- * like the start button. No ball without an exercise or an animation for it; without a clip the 2D animation or the
- * poster fills the sphere (ExerciseAnimation decides).
- * The clip plays for 5 seconds after "Heute" shows, then hold still (WCAG 2.2.2); a tab that becomes
- * visible again plays another round. Reduced motion plays nothing at all.
+ * the next exercise inside. The clip loops for as long as "Heute" is shown; tapping the ball pauses it and a second tap
+ * plays it again (a toggle button, `aria-pressed` while paused). The ball starts nothing: "Training starten" does that,
+ * also in vacation or sick mode and with a running session, where the ball behaves the same.
+ * Reduced motion starts paused on the still poster, and a tap plays it. A browser that declines autoplay (iOS in Low
+ * Power Mode) leaves it paused too, so the next tap, a user gesture, can start it. The choice lives only as long as
+ * the page: it is not stored. No ball without an exercise or an animation for it; without a clip the 2D animation or
+ * the poster fills the sphere (ExerciseAnimation decides).
  * The glass is plain gradients and shadows (.crystal-ball in glass.css): inside .glass-card the backdrop filters are off.
  */
-export function CrystalBall({ next, lib, paused, onStart }: { next: NextExercise | null; lib: Map<string, Exercise>; paused?: boolean; onStart: () => void }) {
+export function CrystalBall({ next, lib }: { next: NextExercise | null; lib: Map<string, Exercise> }) {
   const { t } = useT()
   const reduce = useReducedMotion()
-  const brief = useBriefPlayback(5000)
+  // null = follow the system setting (plays unless reduced motion); per exercise, so a new next exercise starts fresh
+  const [choice, setChoice] = useState<{ exerciseId: string; playing: boolean } | null>(null)
   const ex = next && lib.get(next.exerciseId)
   const pattern = next ? ANIMATION[next.exerciseId] : undefined
   if (!next || !ex || !pattern) return null
   const name = exerciseName(ex)
-  const moving = brief && !reduce
-  const glass = (
-    <span className="crystal-ball-glass">
-      <span className="crystal-ball-media">
-        <ExerciseAnimation pattern={pattern} label={name} bare still={!moving} />
-      </span>
-    </span>
-  )
-  const common = { className: 'crystal-ball', 'data-testid': 'today.ball', 'data-motion': moving ? 'playing' : 'still' }
-  if (next.sessionRunning)
-    return (
-      <Link to="/training" aria-label={t('today.ballResume', { name })} {...common}>
-        {glass}
-      </Link>
-    )
-  if (paused)
-    return (
-      <button type="button" aria-disabled="true" aria-label={t('today.ballPaused', { name })} {...common} data-paused="">
-        {glass}
-      </button>
-    )
+  const playing = choice && choice.exerciseId === next.exerciseId ? choice.playing : !reduce
+  const set = (p: boolean) => setChoice({ exerciseId: next.exerciseId, playing: p })
   return (
-    <button type="button" aria-label={t('today.ballStart', { name })} onClick={onStart} {...common}>
-      {glass}
+    <button
+      type="button"
+      className="crystal-ball"
+      data-testid="today.ball"
+      data-motion={playing ? 'playing' : 'paused'}
+      aria-pressed={!playing}
+      aria-label={t(playing ? 'today.ballPause' : 'today.ballPlay', { name })}
+      onClick={() => set(!playing)}
+    >
+      <span className="crystal-ball-glass">
+        <span className="crystal-ball-media">
+          <ExerciseAnimation pattern={pattern} label={name} bare still={!playing} onBlocked={() => set(false)} />
+        </span>
+      </span>
     </button>
   )
 }

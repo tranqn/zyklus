@@ -124,7 +124,7 @@ export default function Today() {
             {isStaleSession(s.active.startedAt, now) && <p className="text-[0.85rem] text-muted-foreground">{t('today.staleRunning', { date: formatDate(s.active.date, { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>}
             <span className={buttonVariants({ className: 'self-start' })}>{t('today.resume')}</span>
           </Link>
-          <CrystalBall next={next} lib={lib} onStart={() => setCheckIn(true)} />
+          <CrystalBall next={next} lib={lib} />
         </div>
       ) : meso.completed ? (
         <Card className="[--glass-fill:var(--accent-grad)] text-primary-foreground [&_.text-muted-foreground]:text-primary-foreground/80 flex flex-col gap-2">
@@ -148,7 +148,7 @@ export default function Today() {
             <h2 style={{ fontSize: '1.3rem' }}>{dayName(day)}</h2>
             <p className="text-muted-foreground text-[0.85rem]">{t('today.dayMeta', { n: day.slots.length, min: estimateMinutes(day), focus: dayFocus(day) })}</p>
           </div>
-          <CrystalBall next={next} lib={lib} paused={s.settings.mode !== 'normal'} onStart={() => setCheckIn(true)} />
+          <CrystalBall next={next} lib={lib} />
           <div className="flex items-center gap-1">
             {!planOpen && <SlotSummary day={day} lib={lib} />}
             <Collapse open={planOpen} onToggle={() => setPlanOpen(!planOpen)} controls="today-plan-slots" testId="today.plan.toggle" className="ml-auto" />
