@@ -463,10 +463,12 @@ for (const width of [390, 320]) {
 test.describe('crystal ball motion', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('the clip in the ball loops past 5 seconds; a tap pauses it, a second tap plays it again', async ({ page }) => {
+  test('the clip in the ball loops past 5 seconds; a tap pauses it, a second tap plays it again', async ({ page, browserName }) => {
     test.setTimeout(Math.max(60_000, test.info().project.timeout))
     await onboard(page)
-    const clips = await playsClips(page)
+    // WebKitGTK on the Linux CI answers canPlayType for H.264, but without the GStreamer decoders the clock never
+    // moves (CI run 48881088228): there only the states are checked, real WebKit and Chrome check the playback too
+    const clips = (await playsClips(page)) && !(process.platform === 'linux' && browserName === 'webkit')
     const ball = page.getByTestId('today.ball')
     // the ball itself never moves (no float); data-motion is the state of the clip inside it
     expect(await ball.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
