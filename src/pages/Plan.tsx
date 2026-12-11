@@ -241,7 +241,7 @@ function SlotEditor({ edit, onClose }: { edit: { day: PlanDay; slot: PlanSlot } 
             <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('plan.setsPerSession')}</span>
             <Stepper label={tr('common.sets')} value={live.sets} onChange={(v) => patch({ sets: v })} min={1} max={8} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2 min-[380px]:gap-3">
             <div className="flex flex-col gap-2">
               <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('plan.repsMin')}</span>
               <Stepper label={tr('plan.repsMinLabel')} value={live.repMin} onChange={(v) => patch({ repMin: v, repMax: Math.max(v, live.repMax) })} min={1} max={30} />

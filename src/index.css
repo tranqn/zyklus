@@ -353,6 +353,10 @@ body::before {
 /* The Stepper value is an input now, so it can be typed as well as stepped. Until it has focus it
    must look exactly like the plain number it replaced. */
 .stepper-input {
+  /* horizontal padding (2 x 4px) and border (2 x 1px), added to the width in ch that kit.tsx sets, plus 4px of air */
+  --stepper-pad: 14px;
+  box-sizing: border-box;
+  flex: none;
   /* a value with one digit (sets, 1 to 8) was 17 px wide: the field is a tap target too */
   min-width: 44px;
   min-height: 44px;

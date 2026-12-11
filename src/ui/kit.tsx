@@ -164,14 +164,20 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, suffix,
     setDraft(null)
     if (Number.isFinite(n)) onChange(round(clamp(n, min, max)))
   }
-  // wide enough for the largest value this stepper allows, so the suffix does not jump around
-  const width = `${String(Math.round(max)).length + (step < 1 ? 2 : 0)}ch`
+  /*
+   * Wide enough for the longest text the field can hold, so the suffix does not jump around and the
+   * last digit is never cut off. Counted in characters of the field's own font (`ch`, tabular
+   * digits), plus the field's padding and border, because the box is border-box: a bare "3ch" for
+   * 210 left 10 px less than the digits need. A fractional step adds the comma and two decimals.
+   */
+  const chars = String(Math.round(max)).length + (Number.isInteger(step) ? 0 : 3)
+  const width = `calc(${chars}ch + var(--stepper-pad))`
   return (
     <div className="flex items-center gap-2.5">
-      <Button type="button" variant="secondary" size="icon" aria-label={t('shell.a11y.decrease', { label })} data-testid={testId && `${testId}.decrease`} onClick={() => onChange(Math.max(min, round(value - step)))}>
+      <Button type="button" variant="secondary" size="icon" className="shrink-0" aria-label={t('shell.a11y.decrease', { label })} data-testid={testId && `${testId}.decrease`} onClick={() => onChange(Math.max(min, round(value - step)))}>
         <Icon name="minus" />
       </Button>
-      <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-center gap-x-1">
         <input
           className="stepper-input"
           style={{ width }}
@@ -195,7 +201,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, suffix,
         />
         {suffix && <span className="text-muted-foreground">{suffix}</span>}
       </div>
-      <Button type="button" variant="secondary" size="icon" aria-label={t('shell.a11y.increase', { label })} data-testid={testId && `${testId}.increase`} onClick={() => onChange(Math.min(max, round(value + step)))}>
+      <Button type="button" variant="secondary" size="icon" className="shrink-0" aria-label={t('shell.a11y.increase', { label })} data-testid={testId && `${testId}.increase`} onClick={() => onChange(Math.min(max, round(value + step)))}>
         <Icon name="plus" />
       </Button>
     </div>

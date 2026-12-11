@@ -450,7 +450,7 @@ export function SettingsPage() {
 
       <Card className="flex flex-col gap-4">
         <h3>{tr('more.settings.body')}</h3>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2 min-[380px]:gap-3">
           <div className="flex flex-col gap-2">
             <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.age')}</span>
             <Stepper label={tr('more.settings.age')} value={p.age} onChange={(v) => upd({ age: v }, false)} min={14} max={90} testId="settings.age" />

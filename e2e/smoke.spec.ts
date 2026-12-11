@@ -1,3 +1,4 @@
+import { type Locator } from '@playwright/test'
 import { expect, expectAnimation, onboard, openAllPlanDays, ownAddress, signUp, test } from './helpers.ts'
 import { confirmationLink } from './mailbox.ts'
 
@@ -26,6 +27,113 @@ test('onboarding: the age can be typed, not only stepped', async ({ page }) => {
   // the buttons still work and still carry their accessible names
   await page.getByRole('button', { name: 'Alter erhöhen' }).click()
   await expect(age).toHaveValue('15')
+})
+
+/*
+ * Every Stepper value is an input whose width follows the longest number it may show. A field a
+ * few pixels too narrow cuts the last digit off ("21" for 210) without any error, so this fills
+ * each one with its longest value, typed and committed, at desktop, phone and smallest-phone width.
+ */
+const WIDTHS = [
+  { width: 1280, height: 800 },
+  { width: 390, height: 800 },
+  { width: 360, height: 800 },
+  { width: 320, height: 800 },
+]
+
+/** The text of the input is fully visible: not wider than its box, not under a stepper button, buttons stay tappable. */
+async function expectFullyVisible(input: Locator, where: string) {
+  const m = await input.evaluate((el) => {
+    const i = el as HTMLInputElement
+    const row = i.closest('.flex.items-center')!
+    const [dec, inc] = Array.from(row.querySelectorAll('button')).map((b) => b.getBoundingClientRect())
+    const r = i.getBoundingClientRect()
+    return { text: i.value, scroll: i.scrollWidth, client: i.clientWidth, left: r.left, right: r.right, decRight: dec.right, incLeft: inc.left, btnW: Math.min(dec.width, inc.width), btnH: Math.min(dec.height, inc.height), page: document.documentElement.scrollWidth - window.innerWidth }
+  })
+  const msg = `${where}: "${m.text}"`
+  expect(m.scroll, `${msg} is cut off (scrollWidth ${m.scroll} > clientWidth ${m.client})`).toBeLessThanOrEqual(m.client)
+  expect(m.left, `${msg} runs under the minus button`).toBeGreaterThanOrEqual(m.decRight - 0.5)
+  expect(m.right, `${msg} runs under the plus button`).toBeLessThanOrEqual(m.incLeft + 0.5)
+  expect(Math.min(m.btnW, m.btnH), `${msg}: stepper buttons below 44 px`).toBeGreaterThanOrEqual(44)
+  expect(m.page, `${msg}: the page scrolls sideways`).toBeLessThanOrEqual(0)
+}
+
+/** Longest typed text first (still in the draft), then committed with Enter, which clamps and formats it. */
+async function expectMaxValuesFit(inputs: { input: Locator; typed: string; where: string }[]) {
+  for (const { input, typed, where } of inputs) {
+    await input.fill(typed)
+    await expectFullyVisible(input, `${where} typed`)
+    await input.press('Enter')
+    await expectFullyVisible(input, `${where} committed`)
+  }
+}
+
+test('steppers: the longest numbers are never cut off on desktop, phone and small phone', async ({ page }) => {
+  test.setTimeout(Math.max(120_000, test.info().project.timeout))
+  await signUp(page)
+  await page.getByLabel('Wie dürfen wir dich nennen? (optional)').fill('Testi')
+  await page.getByRole('button', { name: 'Plan erstellen' }).click()
+  await page.getByRole('button', { name: /Muskelaufbau/ }).click()
+  const age = page.getByLabel('Alter', { exact: true })
+  for (let i = 0; i < 7 && !(await age.isVisible()); i++) await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(age).toBeVisible()
+
+  // onboarding, body data: age, height, weight (decimal comma, half steps)
+  const body = [
+    { input: age, typed: '99', where: 'onboarding age' },
+    { input: page.getByTestId('onboarding.height'), typed: '210', where: 'onboarding height' },
+    { input: page.getByTestId('onboarding.weight'), typed: '250,5', where: 'onboarding weight' },
+    { input: page.getByTestId('onboarding.weight'), typed: '150,55', where: 'onboarding weight (two decimals)' },
+  ]
+  for (const size of WIDTHS) {
+    await page.setViewportSize(size)
+    await expectMaxValuesFit(body.map((b) => ({ ...b, where: `${b.where} @${size.width}` })))
+  }
+
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: "Los geht's" }).click()
+  await expect(page.getByRole('heading', { name: /Testi/ }).first()).toBeVisible()
+
+  for (const size of WIDTHS) {
+    await page.setViewportSize(size)
+    const at = `@${size.width}`
+
+    // settings: age and height
+    await page.goto('/#/einstellungen')
+    await expectMaxValuesFit([
+      { input: page.getByTestId('settings.age'), typed: '99', where: `settings age ${at}` },
+      { input: page.getByTestId('settings.height'), typed: '210', where: `settings height ${at}` },
+    ])
+
+    // the weight sheet on "Heute": one decimal, up to 300 kg
+    await page.goto('/#/')
+    await page.getByRole('button', { name: /^(Gewicht|[\d,]+ kg)$/ }).click()
+    const sheet = page.getByRole('dialog')
+    await expectMaxValuesFit([
+      { input: sheet.getByLabel('Gewicht', { exact: true }), typed: '300,5', where: `weight sheet ${at}` },
+      { input: sheet.getByLabel('Gewicht', { exact: true }), typed: '150,55', where: `weight sheet two decimals ${at}` },
+    ])
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
+
+    // the slot editor of the plan: sets, repetitions (two to a row) and rest
+    await page.goto('/#/plan')
+    const toggle = page.getByTestId('plan.day.toggle').first()
+    await expect(toggle).toBeVisible()
+    // the open state of a day survives navigation: open it only when it is closed
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
+    await page.locator('.list-row button').first().click()
+    const editor = page.getByRole('dialog')
+    await expectMaxValuesFit([
+      { input: editor.getByLabel('Sätze', { exact: true }), typed: '8', where: `plan sets ${at}` },
+      { input: editor.getByLabel('Minimale Wiederholungen', { exact: true }), typed: '30', where: `plan reps min ${at}` },
+      { input: editor.getByLabel('Maximale Wiederholungen', { exact: true }), typed: '40', where: `plan reps max ${at}` },
+      { input: editor.getByLabel('Satzpause', { exact: true }), typed: '420', where: `plan rest ${at}` },
+    ])
+    await page.keyboard.press('Escape')
+    await expect(editor).toBeHidden()
+  }
 })
 
 test('onboarding, workout with test set, finish', async ({ page, browserName }) => {
