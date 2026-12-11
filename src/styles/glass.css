@@ -230,14 +230,7 @@
     inset 0 -10px 18px -8px rgb(159 233 209 / 0.34),
     inset 10px 6px 18px -10px rgb(106 174 252 / 0.34);
 }
-/* vacation or sick mode: in place, but it does nothing, like the disabled start button */
-.crystal-ball[aria-disabled='true'] {
-  cursor: default;
-}
-.crystal-ball[aria-disabled='true']:active {
-  scale: 1;
-}
-/* reduced motion: no loop; ClipVideo shows its poster, which then stands still */
+/* reduced motion: no press spring; the clip starts paused on its poster until the ball is tapped (CrystalBall) */
 @media (prefers-reduced-motion: reduce) {
   .crystal-ball {
     transition: none;

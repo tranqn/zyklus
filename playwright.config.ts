@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
 // ports are configurable so two suites can run side by side; each run on its own ports also gets
 // its own database, mailbox and build (e2e/env.ts). The defaults are unchanged.
@@ -19,6 +20,15 @@ const LIMITS = { REGISTER_LIMIT_PER_HOUR: '1000', LOGIN_IP_LIMIT: '1000', FORGOT
 const linuxWebKit = process.platform === 'linux' ? { deviceScaleFactor: 1 } : {}
 /** Even at 1x a WebKitGTK frame stays slow there; the longest flows (two devices) need more than the default time. */
 const linuxWebKitTimeout = process.platform === 'linux' ? { timeout: 120_000 } : {}
+
+/*
+ * Google Chrome itself (channel 'chrome'), the browser users have: it plays H.264 everywhere, Playwright's Chromium
+ * only where the system decodes it (macOS yes; a build without proprietary codecs, presumably the Linux CI, no). e2e/real-chrome.spec.ts asserts there that the 3D clips
+ * really play instead of the 2D fallback (the HEVC <source> bug, fix/kugel-3d). It runs where Chrome is installed and
+ * never in CI, whose job installs only Playwright's chromium and webkit.
+ */
+const CHROME_PATHS = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/opt/google/chrome/chrome', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
+const realChrome = !process.env.CI && CHROME_PATHS.some((p) => existsSync(p))
 
 export default defineConfig({
   testDir: 'e2e',
@@ -42,7 +52,7 @@ export default defineConfig({
   // mobile first: the app is built for phones
   projects: [
     // (ux-audit.spec.ts walks every screen in light/dark, de/en/vi and two widths itself: it runs here only)
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /vi\.spec/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /vi\.spec|real-chrome/ },
     // smallest common phone width: catches labels and layouts that overflow
     { name: 'small', use: { ...devices['iPhone SE'], browserName: 'chromium', viewport: { width: 320, height: 568 } }, grep: /every main route|account/, testIgnore: /vi\.spec|ux-audit/ },
     // Vietnamese users get the full app in Vietnamese (browser language vi-VN)
@@ -51,6 +61,8 @@ export default defineConfig({
     { name: 'webkit-iphone', use: { ...devices['iPhone 15'], ...linuxWebKit }, ...linuxWebKitTimeout, testMatch: /journey|smoke/ },
     { name: 'webkit-se', use: { ...devices['iPhone SE'], ...linuxWebKit }, ...linuxWebKitTimeout, testMatch: /journey/ },
     { name: 'vi-small', use: { ...devices['iPhone SE'], browserName: 'chromium', locale: 'vi-VN', viewport: { width: 320, height: 568 } }, testMatch: /vi\.spec/, grep: /overflow/ },
+    // real codecs: the 3D clips in Google Chrome (see CHROME_PATHS above); skipped in CI and without Chrome
+    ...(realChrome ? [{ name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' }, testMatch: /real-chrome/ }] : []),
   ],
   webServer: [
     {

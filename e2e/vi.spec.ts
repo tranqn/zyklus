@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { confirm } from './mailbox.ts'
-import { openAllPlanDays } from './helpers.ts'
+import { openAllPlanDays, playsClips } from './helpers.ts'
 
 let n = 0
 async function signUpVi(page: Page) {
@@ -32,7 +32,10 @@ test('Vietnamese: onboarding, plan names, exercise texts', async ({ page }) => {
   await openAllPlanDays(page)
   await page.getByRole('button', { name: /^Thông tin về/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Cách thực hiện' })).toBeVisible()
-  await expect(page.getByRole('img', { name: /^Hoạt ảnh:/ }).locator('svg')).toBeVisible()
+  // the 3D clip where the browser plays it, else the 2D animation (playsClips)
+  const anim = page.getByRole('img', { name: /^Hoạt ảnh:/ })
+  if (await playsClips(page)) await expect(anim).toHaveJSProperty('tagName', 'VIDEO')
+  else await expect(anim.locator('svg')).toBeVisible()
 })
 
 test('Vietnamese: free-text food logging with Vietnamese dishes', async ({ page }) => {

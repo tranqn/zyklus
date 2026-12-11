@@ -9,30 +9,32 @@ import { t } from '../i18n'
 const ex = { id: 'bankdruecken-lh', name: 'Bankdrücken (Langhantel)' } as Exercise
 const lib = new Map([[ex.id, ex]])
 const name = exerciseName(ex)
-const html = (paused: boolean, running = false) => renderToStaticMarkup(createElement(CrystalBall, { next: { exerciseId: 'bankdruecken-lh', sessionRunning: running }, lib, paused, onStart: () => {} }))
+const html = (running = false) => renderToStaticMarkup(createElement(CrystalBall, { next: { exerciseId: 'bankdruecken-lh', sessionRunning: running }, lib }))
 
 describe('CrystalBall', () => {
-  it('names the exercise and starts the workout', () => {
-    const h = html(false)
-    expect(h).toContain(`aria-label="${t('today.ballStart', { name })}"`)
-    expect(h).not.toContain('aria-disabled')
+  it('is a toggle button for the animation of the next exercise, playing at first', () => {
+    const h = html()
+    expect(h).toMatch(/^<button type="button"/)
+    expect(h).toContain(`aria-label="${t('today.ballPause', { name })}"`)
+    expect(h).toContain('aria-pressed="false"')
+    expect(h).toContain('data-motion="playing"')
+    expect(h).toContain('data-testid="today.ball"')
+    expect(h).toContain('crystal-ball-glass')
+    expect(t('today.ballPlay', { name })).not.toBe(t('today.ballPause', { name }))
   })
 
-  it('in vacation or sick mode it stays visible but does nothing, and says why', () => {
+  it('with a running session it is the same toggle, not a link to the workout', () => {
     const h = html(true)
-    expect(h).toContain(`aria-label="${t('today.ballPaused', { name })}"`)
-    expect(t('today.ballPaused', { name })).not.toBe(t('today.ballStart', { name }))
-    expect(h).toContain('aria-disabled="true"')
-    expect(h).toContain('data-testid="today.ball"')
-    // the glass with the animation is still there
-    expect(h).toContain('crystal-ball-glass')
+    expect(h).toMatch(/^<button type="button"/)
+    expect(h).not.toContain('href=')
+    expect(h).toContain(`aria-label="${t('today.ballPause', { name })}"`)
   })
 
   it('has no ball without a next exercise', () => {
-    expect(renderToStaticMarkup(createElement(CrystalBall, { next: null, lib, paused: false, onStart: () => {} }))).toBe('')
+    expect(renderToStaticMarkup(createElement(CrystalBall, { next: null, lib }))).toBe('')
   })
 
   it('uses spans only inside the button (valid HTML)', () => {
-    expect(html(false)).not.toMatch(/<(figure|div)/)
+    expect(html()).not.toMatch(/<(figure|div)/)
   })
 })
