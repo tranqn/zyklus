@@ -1,0 +1,399 @@
+{
+ "count": 21,
+ "hits": [
+  {
+   "code": "4047247382144",
+   "brands": [
+    "xx:aldi",
+    "xx:deutsch-extrakt-kaffee",
+    "xx:moreno"
+   ],
+   "serving_quantity": 150.0,
+   "nutriments": {
+    "energy-kcal_100g": 35.0,
+    "energy-kj_100g": 146.0,
+    "fat_100g": 1.0,
+    "saturated-fat_100g": 0.9,
+    "carbohydrates_100g": 5.5,
+    "sugars_100g": 5.4,
+    "proteins_100g": 0.7,
+    "salt_100g": 0.12,
+    "sodium_100g": 0.048
+   },
+   "product_name": "Cappuccino Schoko",
+   "product_name_de": "Cappuccino Schoko",
+   "_score": 12.819927
+  },
+  {
+   "code": "4052700005065",
+   "brands": [
+    "xx:K-Classic"
+   ],
+   "serving_quantity": 12.5,
+   "nutriments": {
+    "energy-kcal_100g": 272.0,
+    "energy-kj_100g": 1150.4,
+    "fat_100g": 5.6,
+    "saturated-fat_100g": 4.8,
+    "carbohydrates_100g": 49.6,
+    "sugars_100g": 46.4,
+    "proteins_100g": 4.0,
+    "fiber_100g": 4.0,
+    "salt_100g": 1.1,
+    "sodium_100g": 0.44
+   },
+   "product_name": "Cappuccino Schoko",
+   "product_name_de": "Cappuccino Schoko",
+   "product_name_en": "Cappuccino Schoko",
+   "_score": 12.66922
+  },
+  {
+   "code": "4262408840640",
+   "brands": [
+    "xx:Pelster's"
+   ],
+   "product_name": "Cappuccino Schoko",
+   "product_name_de": "Cappuccino Schoko",
+   "_score": 12.66922
+  },
+  {
+   "code": "4305615462202",
+   "brands": [
+    "xx:Rossmann"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 381.0,
+    "energy-kj_100g": 1614.0,
+    "fat_100g": 5.0,
+    "saturated-fat_100g": 4.7,
+    "carbohydrates_100g": 74.3,
+    "sugars_100g": 68.1,
+    "proteins_100g": 7.1,
+    "salt_100g": 1.04,
+    "sodium_100g": 0.416
+   },
+   "product_name": "Cappuccino  Schoko",
+   "product_name_de": "Cappuccino  Schoko",
+   "_score": 12.66922
+  },
+  {
+   "code": "4305615892580",
+   "brands": [
+    "xx:laudatio",
+    "xx:rossmann"
+   ],
+   "product_name": "Cappuccino Schoko",
+   "product_name_de": "Cappuccino Schoko",
+   "_score": 12.66922
+  },
+  {
+   "code": "20084035",
+   "brands": [
+    "xx:Lidl"
+   ],
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 32.0,
+    "energy-kj_100g": 153.0,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.5,
+    "carbohydrates_100g": 6.0,
+    "sugars_100g": 6.0,
+    "proteins_100g": 0.5,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Family Cappuccino Chocolate",
+   "product_name_de": "Cappuccino Schoko",
+   "product_name_en": "Family Cappuccino Schoko",
+   "_score": 12.598895
+  },
+  {
+   "code": "4262408840800",
+   "brands": [
+    "xx:Pelster's"
+   ],
+   "product_name": "Cappuccino Schoko",
+   "product_name_de": "Cappuccino Schoko",
+   "_score": 12.598895
+  },
+  {
+   "code": "4052700068398",
+   "brands": [
+    "xx:Krüger",
+    "xx:Krüger Family"
+   ],
+   "serving_quantity": 20.0,
+   "nutriments": {
+    "energy-kcal_100g": 388.0,
+    "energy-kj_100g": 1631.1,
+    "fat_100g": 3.1,
+    "saturated-fat_100g": 2.7,
+    "carbohydrates_100g": 86.0,
+    "sugars_100g": 82.0,
+    "proteins_100g": 3.2,
+    "fiber_100g": 0.0,
+    "salt_100g": 1.6,
+    "sodium_100g": 0.64
+   },
+   "product_name": "Cappuccino Schoko",
+   "product_name_en": "",
+   "product_name_de": "Cappuccino Schoko",
+   "_score": 12.597238
+  },
+  {
+   "code": "4316268719131",
+   "brands": [
+    "xx:CAFET"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 418.0,
+    "energy-kj_100g": 1719.0,
+    "fat_100g": 12.0,
+    "saturated-fat_100g": 10.0,
+    "carbohydrates_100g": 66.0,
+    "sugars_100g": 65.0,
+    "proteins_100g": 9.0,
+    "salt_100g": 1.2,
+    "sodium_100g": 0.48
+   },
+   "product_name": "Cappuccino Schoko",
+   "product_name_de": "Cappuccino Schoko",
+   "_score": 12.597238
+  },
+  {
+   "code": "4052700082837",
+   "brands": [
+    "xx:kruger"
+   ],
+   "serving_quantity": 20.0,
+   "nutriments": {
+    "energy-kcal_100g": 372.0,
+    "energy-kj_100g": 1549.3,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 3.1,
+    "carbohydrates_100g": 78.4,
+    "sugars_100g": 78.1,
+    "proteins_100g": 4.9,
+    "fiber_100g": 0.0,
+    "salt_100g": 1.59,
+    "sodium_100g": 0.636
+   },
+   "product_name": "Krüger, Schoko Cappuccino, Schoko Cappuccino Getränke",
+   "product_name_de": "Krüger, Schoko Cappuccino, Schoko Cappuccino Getränke",
+   "product_name_en": "Cappuccino Schoko",
+   "_score": 11.316767
+  },
+  {
+   "code": "4052700083902",
+   "brands": [
+    "xx:Krüger"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 400.0,
+    "energy-kj_100g": 1681.6,
+    "fat_100g": 5.2,
+    "saturated-fat_100g": 4.7,
+    "carbohydrates_100g": 85.0,
+    "sugars_100g": 79.0,
+    "proteins_100g": 2.6,
+    "salt_100g": 1.5,
+    "sodium_100g": 0.6
+   },
+   "product_name": "Cappuccino,Schoko-goldnuss",
+   "product_name_de": "Cappuccino Schoko-Goldnuss",
+   "_score": 10.807829
+  },
+  {
+   "code": "4311501664698",
+   "brands": [
+    "xx:Edeka",
+    "xx:Gut & Günstig"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 418.0,
+    "energy-kj_100g": 1758.2,
+    "fat_100g": 12.0,
+    "saturated-fat_100g": 10.0,
+    "carbohydrates_100g": 66.0,
+    "sugars_100g": 65.0,
+    "proteins_100g": 9.0,
+    "fiber_100g": 4.9,
+    "salt_100g": 1.2,
+    "sodium_100g": 0.48
+   },
+   "product_name": "Family Cappuccino Schoko",
+   "product_name_en": "",
+   "product_name_de": "Family Cappuccino Schoko",
+   "_score": 10.681753
+  },
+  {
+   "code": "4052700023526",
+   "brands": [
+    "xx:Krüger"
+   ],
+   "serving_quantity": 27.0,
+   "nutriments": {
+    "energy-kcal_100g": 404.0,
+    "energy-kj_100g": 1701.48,
+    "fat_100g": 6.67,
+    "saturated-fat_100g": 5.93,
+    "carbohydrates_100g": 81.5,
+    "sugars_100g": 77.8,
+    "proteins_100g": 4.07,
+    "salt_100g": 1.81,
+    "sodium_100g": 0.724
+   },
+   "product_name": "Cappuccino, Schoko-Mocca",
+   "product_name_en": "Cappuccino, Schoko-Mocca",
+   "product_name_de": "Cappuccino, Schoko-Mocca",
+   "_score": 10.624788
+  },
+  {
+   "code": "4068134079107",
+   "brands": [
+    "xx:laudatio",
+    "xx:Rossmann"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 379.0,
+    "energy-kj_100g": 1578.7,
+    "fat_100g": 4.9,
+    "saturated-fat_100g": 4.7,
+    "carbohydrates_100g": 75.1,
+    "sugars_100g": 68.8,
+    "proteins_100g": 7.1,
+    "salt_100g": 1.1125,
+    "sodium_100g": 0.445
+   },
+   "product_name": "Typ Schoko Cappuccino",
+   "product_name_de": "Typ Schoko Cappuccino",
+   "_score": 10.624788
+  },
+  {
+   "code": "4311596438457",
+   "brands": [
+    "xx:edeka"
+   ],
+   "product_name": "Cappuccino Family schoko",
+   "product_name_de": "Cappuccino Family schoko",
+   "_score": 10.624788
+  },
+  {
+   "code": "4052700089270",
+   "brands": [
+    "xx:Grandoccino"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 382.0,
+    "energy-kj_100g": 1593.5,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 3.2,
+    "carbohydrates_100g": 81.0,
+    "sugars_100g": 81.0,
+    "proteins_100g": 4.9,
+    "salt_100g": 1.46,
+    "sodium_100g": 0.584
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino mit Schoko-Note",
+   "_score": 10.616509
+  },
+  {
+   "code": "4311501639160",
+   "brands": [
+    "xx:edeka"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 394.0,
+    "energy-kj_100g": 1659.0,
+    "fat_100g": 9.9,
+    "saturated-fat_100g": 8.9,
+    "carbohydrates_100g": 65.7,
+    "sugars_100g": 65.1,
+    "proteins_100g": 8.0,
+    "fiber_100g": 4.3,
+    "salt_100g": 1.2,
+    "sodium_100g": 0.48
+   },
+   "product_name": "Family Cappuccino schoko",
+   "product_name_de": "Family Cappuccino schoko",
+   "_score": 10.616509
+  },
+  {
+   "code": "4052700078328",
+   "brands": [
+    "xx:kruger-family"
+   ],
+   "serving_quantity": 20.0,
+   "nutriments": {
+    "energy-kcal_100g": 389.0,
+    "energy-kj_100g": 1625.0,
+    "fat_100g": 3.9,
+    "saturated-fat_100g": 3.3,
+    "carbohydrates_100g": 83.0,
+    "sugars_100g": 81.0,
+    "proteins_100g": 4.1,
+    "salt_100g": 1.5,
+    "sodium_100g": 0.6
+   },
+   "product_name": "Cappuccino, Double Schoko Kaffeegetränke",
+   "product_name_de": "Cappuccino, Double Schoko Kaffeegetränke",
+   "_score": 9.34165
+  },
+  {
+   "code": "9010437046428",
+   "brands": [
+    "xx:Billa"
+   ],
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 82.0,
+    "energy-kj_100g": 339.1,
+    "fat_100g": 3.1,
+    "saturated-fat_100g": 2.0,
+    "carbohydrates_100g": 10.0,
+    "sugars_100g": 9.3,
+    "proteins_100g": 3.2,
+    "salt_100g": 0.1975,
+    "sodium_100g": 0.079
+   },
+   "product_name": "Cappuccino Schoko-Pistazien Geschmack",
+   "product_name_de": "Cappuccino Schoko-Pistazien Geschmack",
+   "_score": 9.34165
+  },
+  {
+   "code": "4337185533976",
+   "brands": [
+    "xx:k-classic"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 387.0,
+    "energy-kj_100g": 1633.0,
+    "fat_100g": 8.3,
+    "saturated-fat_100g": 7.4,
+    "carbohydrates_100g": 70.0,
+    "sugars_100g": 70.0,
+    "proteins_100g": 6.2,
+    "fiber_100g": 3.8,
+    "salt_100g": 1.6,
+    "sodium_100g": 0.64
+   },
+   "product_name": "Family Typ Cappuccino Schoko",
+   "product_name_de": "Family Typ Cappuccino Schoko",
+   "_score": 9.233292
+  },
+  {
+   "code": "29034093",
+   "brands": [
+    "xx:combo",
+    "xx:moreno"
+   ],
+   "product_name": "Family Cappuccino , Schoko, Schokolade",
+   "product_name_de": "Family Cappuccino , Schoko, Schokolade",
+   "product_name_en": "",
+   "_score": 9.185521
+  }
+ ]
+}

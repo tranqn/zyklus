@@ -1,4 +1,5 @@
 import { MICRO_UNIT, type MicroId, type Micros } from './micronutrients'
+import { macroKcal } from './plausibility'
 import type { Food } from './types'
 
 const BASE = 'https://world.openfoodfacts.org'
@@ -78,24 +79,37 @@ function offMicros(n: Record<string, number | string | undefined>): Micros | und
   return Object.keys(out).length ? out : undefined
 }
 
+/*
+ * Energy per 100 g of the product as sold. Only the `_100g` fields count: `_serving` and
+ * `_prepared_*` values describe another amount or another food (the powder stirred into milk), and
+ * a product that has only those is left out rather than logged with the wrong base. kcal comes
+ * first; kJ (`energy-kj_100g` in search hits, `energy_100g` in the product API) is converted when
+ * kcal is missing. When both are there and contradict each other, someone typed one of them
+ * wrong (often kJ into the kcal field), and the one the macros confirm wins.
+ */
+function energyKcal(n: Record<string, number | string | undefined>, estimate: number): number {
+  const kcal = num(n['energy-kcal_100g'])
+  const fromKj = (num(n['energy-kj_100g']) || num(n['energy_100g'])) / 4.184
+  if (!kcal || !fromKj) return kcal || fromKj
+  if (Math.abs(kcal - fromKj) <= Math.max(5, 0.15 * Math.max(kcal, fromKj)) || !estimate) return kcal
+  return Math.abs(fromKj - estimate) < Math.abs(kcal - estimate) ? fromKj : kcal
+}
+
 export function toFood(p: OffProduct, lang: 'de' | 'en' | 'vi' = 'de'): Food | undefined {
   const n = p.nutriments ?? {}
   const name = (p[`product_name_${lang}`] || p.product_name || p.product_name_de || p.product_name_en || '').trim()
-  let kcal = num(n['energy-kcal_100g'])
-  if (!kcal && n['energy_100g']) kcal = num(n['energy_100g']) / 4.184
+  const macros = { protein: num(n['proteins_100g']), carbs: num(n['carbohydrates_100g']), fat: num(n['fat_100g']) }
+  const kcal = energyKcal(n, macroKcal(macros))
   if (!name || !kcal) return undefined
   const portion = num(p.serving_quantity)
+  const brand = (Array.isArray(p.brands) ? p.brands[0] : p.brands?.split(',')[0])?.trim()
   return {
     id: `off-${p.code}`,
     name,
-    brand: (Array.isArray(p.brands) ? p.brands[0] : p.brands?.split(',')[0])?.trim(),
+    // the search API returns brand tags ("xx:aldi"), the product API the label text ("Aldi")
+    brand: brand?.replace(/^[a-z]{2}:/, '') || undefined,
     barcode: p.code,
-    per100: {
-      kcal: Math.round(kcal),
-      protein: num(n['proteins_100g']),
-      carbs: num(n['carbohydrates_100g']),
-      fat: num(n['fat_100g']),
-    },
+    per100: { kcal: Math.round(kcal), ...macros },
     micros: offMicros(n),
     portion: portion > 0 ? portion : undefined,
     portionLabel: portion > 0 ? '1 Portion' : undefined,

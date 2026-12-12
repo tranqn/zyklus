@@ -1,0 +1,52 @@
+{
+ "note": "recorded search.openfoodfacts.org hits 2026-12-12: kJ only (search hits carry no energy_100g), and a kcal field contradicting kJ and macros",
+ "hits": [
+  {
+   "code": "4056631000090",
+   "brands": [
+    "xx:milupa"
+   ],
+   "nutriments": {
+    "energy-kj_100g": 1558.0,
+    "fat_100g": 7.7,
+    "carbohydrates_100g": 68.0,
+    "sugars_100g": 23.2,
+    "fiber_100g": 4.6,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Profutura mama Beeren Mix",
+   "product_name_de": "Profutura mama Beeren Mix",
+   "_score": 9.69505
+  },
+  {
+   "code": "4041256000235",
+   "brands": [
+    "xx:Ebner"
+   ],
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kj_100g": 191.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft",
+   "_score": 9.084158
+  },
+  {
+   "code": "4260568680786",
+   "nutriments": {
+    "energy-kcal_100g": 330.0,
+    "energy-kj_100g": 658.6,
+    "fat_100g": 11.0,
+    "saturated-fat_100g": 3.7,
+    "carbohydrates_100g": 14.5,
+    "sugars_100g": 0.3,
+    "proteins_100g": 0.3,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  }
+ ]
+}

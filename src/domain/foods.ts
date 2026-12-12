@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n/lang'
 import type { Food } from './types'
+import { kcalIssue, type KcalIssue } from './plausibility'
 
 /**
  * Built-in foods, values per 100 g as orientation (Bundeslebensmittelschlüssel, USDA, and for
@@ -139,7 +140,7 @@ const ROWS: Row[] = [
   { id: 'bruehe', n: ['Brühe (zubereitet)', 'Broth (prepared)', 'Nước dùng'], m: [6, 0.6, 0.5, 0.2], p: [250] },
   { id: 'zucker', n: ['Zucker', 'Sugar', 'Đường'], m: [400, 0, 100, 0], p: [5, '1 TL', '1 tsp', '1 muỗng cà phê'] },
   { id: 'ahornsirup', n: ['Ahornsirup', 'Maple syrup', 'Siro lá phong'], m: [260, 0, 67, 0], p: [10, '1 TL', '1 tsp', '1 muỗng cà phê'] },
-  { id: 'kakao', n: ['Kakaopulver (ungesüßt)', 'Cocoa powder (unsweetened)', 'Bột ca cao (không đường)'], m: [360, 20, 11, 11], p: [5, '1 TL', '1 tsp', '1 muỗng cà phê'] },
+  { id: 'kakao', n: ['Kakaopulver (ungesüßt)', 'Cocoa powder (unsweetened)', 'Bột ca cao (không đường)'], m: [360, 20, 11, 21], p: [5, '1 TL', '1 tsp', '1 muỗng cà phê'] },
   { id: 'zartbitter', n: ['Zartbitterschokolade 70 %', 'Dark chocolate 70%', 'Sô cô la đen 70%'], m: [570, 9, 33, 43], p: [20, '2 Stück', '2 pieces', '2 miếng'] },
   { id: 'proteinriegel', n: ['Proteinriegel', 'Protein bar', 'Thanh protein'], m: [360, 33, 30, 12], p: [60, '1 Riegel', '1 bar', '1 thanh'] },
   { id: 'honig', n: ['Honig', 'Honey', 'Mật ong'], m: [305, 0.4, 76, 0], p: [20, '1 TL', '1 tsp', '1 muỗng'] },
@@ -231,6 +232,17 @@ export const FOODS: Food[] = ROWS.map((r) => {
     aliases: r.aka,
   }
 })
+
+const BUILT_IN = new Set(FOODS.map((f) => f.id))
+
+/**
+ * Whether the app should warn before this food is logged. Built-in foods are checked by a test
+ * instead (some, like mirin, get energy from alcohol, which the estimate cannot see); what comes
+ * from Open Food Facts or was typed in by the user is checked here.
+ */
+export function kcalCheck(f: Pick<Food, 'id' | 'per100'>): KcalIssue | undefined {
+  return BUILT_IN.has(f.id) ? undefined : kcalIssue(f.per100)
+}
 
 /** Name in the given language (custom and Open Food Facts foods keep their own name). */
 export function foodName(f: Food, lang: Lang): string {
