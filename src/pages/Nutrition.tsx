@@ -13,7 +13,8 @@ import { mealSpans } from '../domain/mealGrid'
 import { MealActions, MicronutrientsCard, RecipeTab, SaveRecipeSheet, SupplementsCard } from './NutritionExtras'
 import MealPlanner from './MealPlanner'
 import { getLang, t as tr, useT } from '../i18n'
-import { allFoods, foodName, foodPortion } from '../domain/foods'
+import { allFoods, foodName, foodPortion, kcalCheck } from '../domain/foods'
+import { macroKcal } from '../domain/plausibility'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -439,6 +440,7 @@ function FoodRow({ food, onPick }: { food: Food; onPick: (f: Food) => void }) {
         <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
           {food.brand ? `${food.brand} · ` : ''}
           {tr('nutrition.per100', { kcal: Math.round(food.per100.kcal), p: fmt(food.per100.protein, 1) })}
+          {kcalCheck(food) && <span style={{ color: 'var(--warn)', fontWeight: 600 }}> · {tr('nutrition.check.short')}</span>}
         </span>
       </span>
       <Icon name="plus" size={18} />
@@ -451,12 +453,18 @@ function AmountPicker({ food, onAdd, onCancel }: { food: Food; onAdd: (grams: nu
   const portion = foodPortion(food, lang)
   const [grams, setGrams] = useState(portion.grams ?? 100)
   const m = macrosOf({ grams, per100: food.per100 })
+  const issue = kcalCheck(food)
   return (
     <div className="flex flex-col gap-4">
       <div>
         <h3>{foodName(food, lang)}</h3>
         {food.brand && <p className="text-[0.85rem] text-muted-foreground">{food.brand}</p>}
       </div>
+      {issue && (
+        <p role="note" className="rounded-xl px-3 py-2 text-[0.85rem]" style={{ background: 'var(--warn-soft)' }} data-testid="nutrition.add.check">
+          {tr(`nutrition.check.${issue}`, { kcal: fmt(food.per100.kcal, 1), est: Math.round(macroKcal(food.per100)) })}
+        </p>
+      )}
       <div className="flex items-center flex-wrap gap-2">
         {portion.grams && (
           <Button variant="chip" onClick={() => setGrams(portion.grams!)}>

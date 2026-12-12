@@ -288,6 +288,9 @@ test.describe('nutrition with Open Food Facts', () => {
     const row = page.getByRole('dialog').getByRole('button', { name: /Testmüsli/ })
     await expect(row).toContainText('Testmarke')
     await row.click()
+    // plausible values: no hint
+    await expect(page.getByTestId('nutrition.add.grams')).toBeVisible()
+    await expect(page.getByTestId('nutrition.add.check')).toHaveCount(0)
     await page.getByRole('button', { name: '1 Portion (40 g)' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Eintragen', exact: true }).click()
     await expect(page.getByText('Testmüsli (Testmarke)')).toBeVisible()
@@ -350,6 +353,23 @@ test.describe('nutrition with Open Food Facts', () => {
     await page.getByRole('button', { name: /^Wie gestern/ }).click()
     await toast(page, '1 Eintrag von gestern übernommen')
     await expect(page.getByRole('button', { name: /^Skyr natur/ })).toBeVisible()
+  })
+
+  test('nutrition: implausible Open Food Facts values are flagged before logging', async ({ page }) => {
+    // recorded search hit 4306188393818 "Schoko Capuccino": 1 kcal per 100 g for a 500 g powder
+    const hit = JSON.parse(readFileSync('src/domain/__tests__/fixtures/off/search-schoko-capuccino.json', 'utf8')).hits[0]
+    await onboard(page)
+    await page.getByRole('link', { name: 'Ernährung' }).click()
+    await page.route('**/off/**', (route) => route.fulfill({ json: { hits: [hit, OFF_PRODUCT] } }))
+    await page.getByRole('button', { name: 'Zu Frühstück hinzufügen' }).click()
+    await page.getByLabel('Lebensmittel suchen').fill('Schoko Capuccino')
+    await page.getByRole('button', { name: /^In Open Food Facts suchen/ }).click()
+    const dialog = page.getByRole('dialog')
+    const suspicious = dialog.getByRole('button', { name: /Schoko Capuccino/ })
+    await expect(suspicious).toContainText('Nährwerte prüfen')
+    await expect(dialog.getByRole('button', { name: /Testmüsli/ })).not.toContainText('Nährwerte prüfen')
+    await suspicious.click()
+    await expect(dialog.getByTestId('nutrition.add.check')).toContainText('nur 1 kcal pro 100 g')
   })
 })
 

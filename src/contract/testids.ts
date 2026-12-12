@@ -135,6 +135,7 @@ export const TEST_IDS: TestId[] = [
     ['nutrition.add.result', 'one search result or recent food', true],
     ['nutrition.add.grams', 'grams of the picked food'],
     ['nutrition.add.confirm', 'log the picked food'],
+    ['nutrition.add.check', 'hint on the picked food: its nutrition values do not add up (Open Food Facts or own food)'],
     ['nutrition.add.cancel', 'back to the list'],
     ['nutrition.add.text', 'free-text field'],
     ['nutrition.add.text.confirm', 'log the recognised foods'],
