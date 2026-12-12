@@ -108,6 +108,8 @@ interface Actions {
   updateFood(id: string, patch: Partial<FoodEntry>): void
   removeFood(id: string): void
   saveCustomFood(f: Food): void
+  /** Patch an own or saved Open Food Facts food in place (same id, same position, other fields kept). Logged entries keep their values. */
+  updateCustomFood(id: string, patch: Partial<Omit<Food, 'id'>>): void
   addCustomExercise(e: Exercise): void
   logWeight(kg: number, date?: string): void
   removeWeight(date: string): void
@@ -407,6 +409,9 @@ export const useStore = create<State & Actions>()(
       },
       saveCustomFood(f) {
         set((s) => ({ customFoods: [...s.customFoods.filter((x) => x.id !== f.id), f] }))
+      },
+      updateCustomFood(id, patch) {
+        set((s) => (s.customFoods.some((x) => x.id === id) ? { customFoods: s.customFoods.map((x) => (x.id === id ? { ...x, ...patch, id } : x)) } : s))
       },
       addCustomExercise(e) {
         set((s) => ({ customExercises: [...s.customExercises, e] }))

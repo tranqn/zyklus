@@ -355,21 +355,62 @@ test.describe('nutrition with Open Food Facts', () => {
     await expect(page.getByRole('button', { name: /^Skyr natur/ })).toBeVisible()
   })
 
-  test('nutrition: implausible Open Food Facts values are flagged before logging', async ({ page }) => {
-    // recorded search hit 4306188393818 "Schoko Capuccino": 1 kcal per 100 g for a 500 g powder
+  test('nutrition: implausible Open Food Facts values are flagged, the saved copy is corrected, new logs use the correction', async ({ page }) => {
+    // recorded search hit and product 4306188393818 "Schoko Capuccino": 1 kcal per 100 g for a 500 g powder
     const hit = JSON.parse(readFileSync('src/domain/__tests__/fixtures/off/search-schoko-capuccino.json', 'utf8')).hits[0]
+    const product = JSON.parse(readFileSync('src/domain/__tests__/fixtures/off/product-4306188393818-schoko-capuccino.json', 'utf8'))
     await onboard(page)
     await page.getByRole('link', { name: 'Ernährung' }).click()
     await page.route('**/off/**', (route) => route.fulfill({ json: { hits: [hit, OFF_PRODUCT] } }))
+    await page.route('https://world.openfoodfacts.org/**', (route) => route.fulfill({ json: product }))
+    const dialog = page.getByRole('dialog')
+
+    // search: the row and the amount dialog say the values do not add up; logged anyway, 50 g = 1 kcal
     await page.getByRole('button', { name: 'Zu Frühstück hinzufügen' }).click()
     await page.getByLabel('Lebensmittel suchen').fill('Schoko Capuccino')
     await page.getByRole('button', { name: /^In Open Food Facts suchen/ }).click()
-    const dialog = page.getByRole('dialog')
     const suspicious = dialog.getByRole('button', { name: /Schoko Capuccino/ })
     await expect(suspicious).toContainText('Nährwerte prüfen')
     await expect(dialog.getByRole('button', { name: /Testmüsli/ })).not.toContainText('Nährwerte prüfen')
     await suspicious.click()
     await expect(dialog.getByTestId('nutrition.add.check')).toContainText('nur 1 kcal pro 100 g')
+    await dialog.getByRole('button', { name: '50 g', exact: true }).click()
+    await dialog.getByTestId('nutrition.add.confirm').click()
+    const first = page.getByTestId('nutrition.entry').filter({ hasText: 'Schoko Capuccino' })
+    await expect(first).toHaveCount(1)
+    await expect(first).toContainText('50 g')
+
+    // the saved copy in "Eigenes": edit it, the hint follows the values live
+    await page.getByRole('button', { name: 'Zu Frühstück hinzufügen' }).click()
+    await page.getByRole('radio', { name: 'Eigenes' }).click()
+    const item = dialog.getByTestId('nutrition.custom.item').filter({ hasText: 'Schoko Capuccino' })
+    await expect(item).toContainText('Nährwerte prüfen')
+    await item.getByTestId('nutrition.custom.edit').click()
+    const check = dialog.getByTestId('nutrition.custom.check')
+    await expect(check).toContainText('nur 1 kcal pro 100 g')
+    await expect(dialog.getByText(/Schon eingetragene Mahlzeiten ändern sich dadurch nicht/)).toBeVisible()
+    await dialog.getByTestId('nutrition.custom.kcal').fill('380')
+    await expect(check).toContainText('etwa 2 kcal')
+    await dialog.getByTestId('nutrition.custom.protein').fill('6')
+    await dialog.getByTestId('nutrition.custom.carbs').fill('70')
+    await dialog.getByTestId('nutrition.custom.fat').fill('8')
+    await expect(check).toHaveCount(0)
+    await dialog.getByTestId('nutrition.custom.save').click()
+    await expect(item).toContainText('380 kcal')
+    await expect(item).not.toContainText('Nährwerte prüfen')
+
+    // a new log uses the corrected values, the earlier entry keeps its own
+    await page.getByRole('radio', { name: 'Suche' }).click()
+    await page.getByLabel('Lebensmittel suchen').fill('Schoko Cap')
+    await dialog.getByRole('button', { name: /Schoko Capuccino/ }).first().click()
+    await expect(dialog.getByTestId('nutrition.add.check')).toHaveCount(0)
+    await dialog.getByRole('button', { name: '100 g', exact: true }).click()
+    await dialog.getByTestId('nutrition.add.confirm').click()
+    const entries = page.getByTestId('nutrition.entry').filter({ hasText: 'Schoko Capuccino' })
+    await expect(entries).toHaveCount(2)
+    // the kcal column of each row
+    await expect(entries.filter({ hasText: '100 g' }).locator('.tabular-nums')).toHaveText('380')
+    await expect(entries.filter({ hasText: '50 g' }).locator('.tabular-nums')).toHaveText('1')
   })
 })
 

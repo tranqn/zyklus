@@ -176,3 +176,31 @@ describe('store: restoring a backup', () => {
     expect(JSON.stringify(useStore.getState())).toBe(before)
   })
 })
+
+describe('store: own foods', () => {
+  beforeEach(() => useStore.getState().reset())
+  const muesli = { id: 'cf1', name: 'Mein Müsli', per100: { kcal: 1, protein: 0.2, carbs: 0.3, fat: 0 }, barcode: '4306188393818', micros: { iron: 2 }, portion: 40, portionLabel: '1 Portion', custom: true }
+
+  it('updateCustomFood patches the given fields, keeps the id, the position and every other field', () => {
+    useStore.getState().saveCustomFood(muesli)
+    useStore.getState().saveCustomFood({ id: 'cf2', name: 'Zweites', per100, custom: true })
+    useStore.getState().updateCustomFood('cf1', { name: 'Schoko-Cappuccino', per100: { kcal: 380, protein: 6, carbs: 70, fat: 8 } })
+    const [a, b] = useStore.getState().customFoods
+    expect(a).toEqual({ ...muesli, name: 'Schoko-Cappuccino', per100: { kcal: 380, protein: 6, carbs: 70, fat: 8 } })
+    expect(b.id).toBe('cf2')
+  })
+
+  it('updateCustomFood ignores an unknown id and a patched id', () => {
+    useStore.getState().saveCustomFood(muesli)
+    useStore.getState().updateCustomFood('nope', { name: 'X' })
+    useStore.getState().updateCustomFood('cf1', { id: 'other', name: 'Y' } as never)
+    expect(useStore.getState().customFoods).toEqual([{ ...muesli, name: 'Y' }])
+  })
+
+  it('logged entries keep the values they were logged with', () => {
+    useStore.getState().saveCustomFood(muesli)
+    useStore.getState().addFood({ date: today(), meal: 'fruehstueck', foodId: 'cf1', name: 'Mein Müsli', grams: 50, per100: muesli.per100 })
+    useStore.getState().updateCustomFood('cf1', { per100: { kcal: 380, protein: 6, carbs: 70, fat: 8 } })
+    expect(useStore.getState().foods[0].per100.kcal).toBe(1)
+  })
+})

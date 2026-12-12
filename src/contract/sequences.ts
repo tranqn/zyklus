@@ -162,6 +162,17 @@ function definitions(): Record<string, SequenceDef> {
         { now: at(12), action: 'removeMeasurement', args: ['2026-11-02'] },
       ],
     },
+    'custom-food-edit': {
+      description: 'updateCustomFood(id, patch) edits an own or saved Open Food Facts food in place: same id, same position in customFoods, the patched keys replaced, every other key kept (barcode, micros, portion, offCheck); the item stamp customFoods:<id> moves on. A patched id is ignored, an unknown id changes nothing. Logged entries keep the values they were logged with. The app sets custom: true when the user edits a saved Open Food Facts copy, so it is never refreshed from Open Food Facts again.',
+      steps: [
+        { now: at(0), action: 'saveCustomFood', note: 'a saved Open Food Facts copy (1 kcal per 100 g, wrong on Open Food Facts)', args: [{ id: 'off-4306188393818', name: 'Schoko Capuccino', barcode: '4306188393818', per100: { kcal: 1, protein: 0.2, carbs: 0.3, fat: 0 }, offCheck: { nearZeroSuspect: true } }] },
+        { now: at(1), action: 'saveCustomFood', args: [{ id: 'cf1', name: 'Mein Müsli', per100: { kcal: 380, protein: 12, carbs: 60, fat: 9 }, portion: 40, portionLabel: '1 Portion', custom: true }] },
+        { now: at(2), action: 'addFood', args: [{ date: '2026-11-02', meal: 'fruehstueck', foodId: 'off-4306188393818', name: 'Schoko Capuccino', grams: 50, per100: { kcal: 1, protein: 0.2, carbs: 0.3, fat: 0 } }] },
+        { now: at(3), action: 'updateCustomFood', note: 'the user corrects the copy: name and values replaced, custom set, barcode and offCheck kept, position kept, the logged entry unchanged', args: ['off-4306188393818', { name: 'Schoko-Cappuccino', per100: { kcal: 380, protein: 6, carbs: 70, fat: 8 }, custom: true }] },
+        { now: at(4), action: 'updateCustomFood', note: 'portion of an own food', args: ['cf1', { portion: 50 }] },
+        { now: at(5), action: 'updateCustomFood', note: 'unknown id: nothing changes', args: ['missing', { name: 'X' }] },
+      ],
+    },
     'meal-booking': {
       description: 'A planned meal is booked as a unit: entries get ids mp:<slot>:<booking>:<n> and planSlot/booking, the plan item the booking. Booking again replaces the entries; "eat again" and copies are ordinary entries.',
       steps: [

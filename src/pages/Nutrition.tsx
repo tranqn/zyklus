@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { macrosOf, normalize, parseMealText, suggestAdjustment, targets, totals, burnedToday, type ParsedItem } from '../domain/nutrition'
 import type { BarcodeDetector as Ponyfill } from 'barcode-detector/ponyfill'
-import { lookupBarcode, searchOff } from '../domain/openfoodfacts'
+import { lookupBarcode, offCopyPatch, refreshOffCopy, searchOff } from '../domain/openfoodfacts'
 import type { Food, FoodEntry, Meal } from '../domain/types'
 import { addDays, fmt, formatDate, today, uid } from '../domain/util'
 import { recentFoods, useStore } from '../store'
@@ -13,8 +13,8 @@ import { mealSpans } from '../domain/mealGrid'
 import { MealActions, MicronutrientsCard, RecipeTab, SaveRecipeSheet, SupplementsCard } from './NutritionExtras'
 import MealPlanner from './MealPlanner'
 import { getLang, t as tr, useT } from '../i18n'
-import { allFoods, foodName, foodPortion, kcalCheck } from '../domain/foods'
-import { macroKcal } from '../domain/plausibility'
+import { allFoods, energyFacts, foodName, foodPortion, kcalCheck, recentAsFood } from '../domain/foods'
+import { kcalIssue, macroKcal, type EnergyFacts, type KcalIssue } from '../domain/plausibility'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -281,8 +281,30 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
     const name = foodName(f, getLang())
     writeOpen(`nutrition.meal.${mealSel}`, true)
     s.addFood({ date: day, meal: mealSel, foodId: f.id, name: f.brand ? `${name} (${f.brand})` : name, grams, per100: f.per100 })
-    if (f.id.startsWith('off-')) s.saveCustomFood(f)
+    // the first log keeps a copy; later changes go through pick (refresh) or the edit form
+    if (f.id.startsWith('off-') && !useStore.getState().customFoods.some((x) => x.id === f.id)) s.saveCustomFood(f)
     toast(tr('nutrition.logged', { name }))
+  }
+  /*
+   * Picking an Open Food Facts product that already has a saved copy: values the user corrected
+   * (custom) win over Open Food Facts; otherwise the copy follows Open Food Facts, from the fresh
+   * search or scan result, or by looking the barcode up again. Offline the copy stays as it is.
+   */
+  const pick = (f: Food, fresh = false) => {
+    const saved = f.id.startsWith('off-') ? useStore.getState().customFoods.find((x) => x.id === f.id) : undefined
+    if (saved?.custom && !f.custom) return setPicked(saved)
+    setPicked(f)
+    if (!saved || saved.custom) return
+    if (fresh) {
+      const patch = offCopyPatch(saved, f)
+      if (patch) s.updateCustomFood(saved.id, patch)
+      return
+    }
+    void refreshOffCopy(saved, (code) => lookupBarcode(code, getLang())).then((patch) => {
+      if (!patch) return
+      useStore.getState().updateCustomFood(saved.id, patch)
+      setPicked((cur) => (cur?.id === saved.id ? { ...cur, ...patch } : cur))
+    })
   }
   return (
     <Sheet open onClose={onClose} title={tr('nutrition.addTitle')} testId="nutrition.add">
@@ -319,7 +341,7 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
                 { value: 'eigen', label: tr('nutrition.tab.eigen') },
               ]}
             />
-            {tab === 'suche' && <SearchTab onPick={setPicked} />}
+            {tab === 'suche' && <SearchTab onPick={pick} />}
             {tab === 'text' && (
               <TextTab
                 onAdd={(items) => {
@@ -328,7 +350,7 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
                 }}
               />
             )}
-            {tab === 'scan' && <ScanTab onFound={setPicked} />}
+            {tab === 'scan' && <ScanTab onFound={pick} />}
             {tab === 'rezepte' && <RecipeTab
                 day={day}
                 meal={mealSel}
@@ -338,8 +360,8 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
                 }}
               />}
             {tab === 'eigen' && (
-              <CustomFoodForm
-                onSave={(f) => {
+              <OwnFoodsTab
+                onCreate={(f) => {
                   s.saveCustomFood(f)
                   setPicked(f)
                 }}
@@ -352,13 +374,14 @@ function AddFoodSheet({ meal, day, onClose }: { meal: Meal | null; day: string; 
   )
 }
 
-function SearchTab({ onPick }: { onPick: (f: Food) => void }) {
+function SearchTab({ onPick }: { onPick: (f: Food, fresh?: boolean) => void }) {
   const s = useStore()
   const [q, setQ] = useState('')
   const [online, setOnline] = useState<Food[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const foods = useMemo(() => allFoods(s), [s])
+  const byId = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods])
   const recents = recentFoods(s.foods)
   const lang = getLang()
   const nq = normalize(q)
@@ -402,7 +425,7 @@ function SearchTab({ onPick }: { onPick: (f: Food) => void }) {
           <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('nutrition.recent')}</span>
           <Card className="flex flex-col divide-y divide-border" style={{ padding: '0 16px' }}>
             {recents.map((r) => (
-              <FoodRow key={r.id} food={{ id: r.foodId ?? r.id, name: r.name, per100: r.per100, portion: r.grams, portionLabel: tr('nutrition.lastAmount') }} onPick={onPick} />
+              <FoodRow key={r.id} food={recentAsFood(r, byId, tr('nutrition.lastAmount'))} onPick={onPick} />
             ))}
           </Card>
         </>
@@ -423,9 +446,11 @@ function SearchTab({ onPick }: { onPick: (f: Food) => void }) {
       {online && (
         <Card className="flex flex-col divide-y divide-border" style={{ padding: '0 16px' }}>
           {online.length === 0 && <p className="empty-state">{tr('nutrition.nothing')}</p>}
-          {online.map((f) => (
-            <FoodRow key={f.id} food={f} onPick={onPick} />
-          ))}
+          {online.map((f) => {
+            // a copy the user corrected is shown with the corrected values
+            const own = byId.get(f.id)
+            return own?.custom ? <FoodRow key={f.id} food={own} onPick={onPick} /> : <FoodRow key={f.id} food={f} onPick={(x) => onPick(x, true)} />
+          })}
         </Card>
       )}
     </div>
@@ -460,11 +485,7 @@ function AmountPicker({ food, onAdd, onCancel }: { food: Food; onAdd: (grams: nu
         <h3>{foodName(food, lang)}</h3>
         {food.brand && <p className="text-[0.85rem] text-muted-foreground">{food.brand}</p>}
       </div>
-      {issue && (
-        <p role="note" className="rounded-xl px-3 py-2 text-[0.85rem]" style={{ background: 'var(--warn-soft)' }} data-testid="nutrition.add.check">
-          {tr(`nutrition.check.${issue}`, { kcal: fmt(food.per100.kcal, 1), est: Math.round(macroKcal(food.per100)) })}
-        </p>
-      )}
+      {issue && <CheckNote issue={issue} per100={food.per100} facts={energyFacts(food)} testId="nutrition.add.check" />}
       <div className="flex items-center flex-wrap gap-2">
         {portion.grams && (
           <Button variant="chip" onClick={() => setGrams(portion.grams!)}>
@@ -542,7 +563,7 @@ function TextTab({ onAdd }: { onAdd: (items: ParsedItem[]) => void }) {
   )
 }
 
-function ScanTab({ onFound }: { onFound: (f: Food) => void }) {
+function ScanTab({ onFound }: { onFound: (f: Food, fresh?: boolean) => void }) {
   const s = useStore()
   const video = useRef<HTMLVideoElement>(null)
   const [code, setCode] = useState('')
@@ -555,7 +576,7 @@ function ScanTab({ onFound }: { onFound: (f: Food) => void }) {
     setStatus(tr('nutrition.scanSearching'))
     try {
       const f = await lookupBarcode(c, getLang())
-      if (f) onFound(f)
+      if (f) onFound(f, true)
       else setStatus(tr('nutrition.scanNotFound', { code: c }))
     } catch {
       setStatus(tr('nutrition.scanNoConnection'))
@@ -637,41 +658,122 @@ function ScanTab({ onFound }: { onFound: (f: Food) => void }) {
   )
 }
 
-function CustomFoodForm({ onSave }: { onSave: (f: Food) => void }) {
-  const [name, setName] = useState('')
-  const [kcal, setKcal] = useState('')
-  const [p, setP] = useState('')
-  const [c, setC] = useState('')
-  const [f, setF] = useState('')
-  const [portion, setPortion] = useState('')
+/** The plausibility hint: why the values do not add up, with the numbers that show it. */
+function CheckNote({ issue, per100, facts, testId }: { issue: KcalIssue; per100: Food['per100']; facts?: EnergyFacts; testId: string }) {
+  return (
+    <p role="note" className="rounded-xl px-3 py-2 text-[0.85rem]" style={{ background: 'var(--warn-soft)' }} data-testid={testId}>
+      {tr(`nutrition.check.${issue}`, { kcal: fmt(per100.kcal, 1), est: Math.round(macroKcal(per100, facts?.adjust)), alt: Math.round(facts?.kcalFromKj ?? 0) })}
+    </p>
+  )
+}
+
+/** Own foods and saved Open Food Facts copies: the list with an edit button each, and the form for a new one. */
+function OwnFoodsTab({ onCreate }: { onCreate: (f: Food) => void }) {
+  const s = useStore()
+  const [editing, setEditing] = useState<Food | null>(null)
+  if (editing)
+    return (
+      <CustomFoodForm
+        key={editing.id}
+        initial={editing}
+        onCancel={() => setEditing(null)}
+        onSave={(patch) => {
+          s.updateCustomFood(editing.id, patch)
+          toast(tr('nutrition.custom.saved', { name: patch.name ?? editing.name }))
+          setEditing(null)
+        }}
+      />
+    )
+  return (
+    <div className="flex flex-col gap-4">
+      {s.customFoods.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <span className="text-[0.85rem] font-semibold text-muted-foreground">{tr('nutrition.custom.mine')}</span>
+          <Card className="flex flex-col divide-y divide-border" style={{ padding: '0 16px' }}>
+            {s.customFoods.map((f) => (
+              <div key={f.id} className="list-row" data-testid="nutrition.custom.item">
+                <span className="min-w-0 flex-1">
+                  <span style={{ fontWeight: 600 }}>{f.name}</span>
+                  <span className="text-[0.85rem] text-muted-foreground" style={{ display: 'block' }}>
+                    {f.brand ? `${f.brand} · ` : ''}
+                    {tr('nutrition.per100', { kcal: Math.round(f.per100.kcal), p: fmt(f.per100.protein, 1) })}
+                    {kcalCheck(f) && <span style={{ color: 'var(--warn)', fontWeight: 600 }}> · {tr('nutrition.check.short')}</span>}
+                  </span>
+                </span>
+                <Button variant="ghost" size="icon" aria-label={tr('nutrition.custom.editLabel', { name: f.name })} onClick={() => setEditing(f)} data-testid="nutrition.custom.edit">
+                  <Icon name="edit" size={18} />
+                </Button>
+              </div>
+            ))}
+          </Card>
+        </div>
+      )}
+      <CustomFoodForm onSave={(patch) => onCreate({ ...patch, id: `eigen-${uid()}`, custom: true } as Food)} />
+    </div>
+  )
+}
+
+/** a number as the person would type it: comma in de/vi, no thousands separator */
+const typed = (n: number | undefined) => (n === undefined ? '' : n.toLocaleString(getLang() === 'en' ? 'en' : 'de', { maximumFractionDigits: 2, useGrouping: false }))
+
+/*
+ * New own food, or editing an own food or a saved Open Food Facts copy. The plausibility hint
+ * shows live. Values that came from Open Food Facts are checked as such until the person changes
+ * them; from then on they are the person's values (custom), for which near-zero energy counts as
+ * meant and Open Food Facts never overwrites them again. Logged entries keep their values.
+ */
+function CustomFoodForm({ initial, onSave, onCancel }: { initial?: Food; onSave: (patch: Pick<Food, 'name' | 'per100' | 'portion' | 'portionLabel'> & { custom?: true }) => void; onCancel?: () => void }) {
+  const [name, setName] = useState(initial?.name ?? '')
+  const [kcal, setKcal] = useState(typed(initial?.per100.kcal))
+  const [p, setP] = useState(typed(initial?.per100.protein))
+  const [c, setC] = useState(typed(initial?.per100.carbs))
+  const [f, setF] = useState(typed(initial?.per100.fat))
+  const [portion, setPortion] = useState(typed(initial?.portion))
   const n = (v: string) => parseFloat(v.replace(',', '.')) || 0
+  const per100 = { kcal: n(kcal), protein: n(p), carbs: n(c), fat: n(f) }
+  const changed = !initial || JSON.stringify(per100) !== JSON.stringify(initial.per100) || name.trim() !== initial.name || n(portion) !== (initial.portion ?? 0)
+  const facts: EnergyFacts | undefined =
+    initial && !initial.custom && !changed
+      ? energyFacts(initial)
+      : { nearZero: false, adjust: initial?.offCheck?.adjust, alcoholic: initial?.offCheck?.alcoholic, macrosIncomplete: [p, c, f].some((v) => !v.trim()) }
+  const issue = per100.kcal > 0 && facts ? kcalIssue(per100, facts) : undefined
   return (
     <div className="flex flex-col gap-2">
+      {initial && <h3>{tr('nutrition.custom.editTitle')}</h3>}
       <p className="text-[0.85rem] text-muted-foreground">{tr('nutrition.customHint')}</p>
-      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('nutrition.customName')} aria-label={tr('nutrition.recipe.name')} />
+      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('nutrition.customName')} aria-label={tr('nutrition.recipe.name')} data-testid="nutrition.custom.name" />
       <div className="grid grid-cols-2 gap-3">
-        <Input inputMode="decimal" value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder="kcal" aria-label={tr('nutrition.customKcal')} />
-        <Input inputMode="decimal" value={p} onChange={(e) => setP(e.target.value)} placeholder={tr('nutrition.customProtein')} aria-label={tr('nutrition.customProteinLabel')} />
-        <Input inputMode="decimal" value={c} onChange={(e) => setC(e.target.value)} placeholder={tr('nutrition.customCarbs')} aria-label={tr('nutrition.customCarbsLabel')} />
-        <Input inputMode="decimal" value={f} onChange={(e) => setF(e.target.value)} placeholder={tr('nutrition.customFat')} aria-label={tr('nutrition.customFatLabel')} />
+        <Input inputMode="decimal" value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder="kcal" aria-label={tr('nutrition.customKcal')} data-testid="nutrition.custom.kcal" />
+        <Input inputMode="decimal" value={p} onChange={(e) => setP(e.target.value)} placeholder={tr('nutrition.customProtein')} aria-label={tr('nutrition.customProteinLabel')} data-testid="nutrition.custom.protein" />
+        <Input inputMode="decimal" value={c} onChange={(e) => setC(e.target.value)} placeholder={tr('nutrition.customCarbs')} aria-label={tr('nutrition.customCarbsLabel')} data-testid="nutrition.custom.carbs" />
+        <Input inputMode="decimal" value={f} onChange={(e) => setF(e.target.value)} placeholder={tr('nutrition.customFat')} aria-label={tr('nutrition.customFatLabel')} data-testid="nutrition.custom.fat" />
       </div>
-      <Input inputMode="decimal" value={portion} onChange={(e) => setPortion(e.target.value)} placeholder={tr('nutrition.customPortion')} aria-label={tr('nutrition.customPortionLabel')} />
-      <Button
-        className="w-full whitespace-normal text-center leading-tight py-2.5"
-        disabled={!name.trim() || !n(kcal)}
-        onClick={() =>
-          onSave({
-            id: `eigen-${uid()}`,
-            name: name.trim(),
-            per100: { kcal: n(kcal), protein: n(p), carbs: n(c), fat: n(f) },
-            portion: n(portion) || undefined,
-            portionLabel: n(portion) ? tr('nutrition.onePortion') : undefined,
-            custom: true,
-          })
-        }
-      >
-        {tr('nutrition.saveAndLog')}
-      </Button>
+      <Input inputMode="decimal" value={portion} onChange={(e) => setPortion(e.target.value)} placeholder={tr('nutrition.customPortion')} aria-label={tr('nutrition.customPortionLabel')} data-testid="nutrition.custom.portion" />
+      {issue && <CheckNote issue={issue} per100={per100} facts={facts} testId="nutrition.custom.check" />}
+      {initial && <p className="text-[0.85rem] text-muted-foreground">{tr('nutrition.custom.pastEntries')}</p>}
+      <div className="flex items-center gap-2">
+        {onCancel && (
+          <Button variant="secondary" className="min-w-0 flex-1" onClick={onCancel} data-testid="nutrition.custom.cancel">
+            {tr('common.back')}
+          </Button>
+        )}
+        <Button
+          className="min-w-0 flex-1 whitespace-normal text-center leading-tight py-2.5"
+          disabled={!name.trim() || !n(kcal) || (!!initial && !changed)}
+          data-testid="nutrition.custom.save"
+          onClick={() =>
+            onSave({
+              name: name.trim(),
+              per100,
+              portion: n(portion) || undefined,
+              portionLabel: n(portion) ? (initial?.portion === n(portion) && initial.portionLabel ? initial.portionLabel : tr('nutrition.onePortion')) : undefined,
+              ...(initial ? { custom: true as const } : {}),
+            })
+          }
+        >
+          {initial ? tr('nutrition.custom.save') : tr('nutrition.saveAndLog')}
+        </Button>
+      </div>
     </div>
   )
 }
