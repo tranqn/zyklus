@@ -2,13 +2,3360 @@
  "note": "recorded search.openfoodfacts.org hits 2026-12-12, queries: cappuccino kakao müsli joghurt orangensaft milch proteinpulver müsliriegel \"heiße schokolade\" haferflocken (page_size 25, langs=de)",
  "hits": [
   {
+   "code": "20707569",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:coffee-drinks",
+    "en:latte-macchiato"
+   ],
+   "brands": [
+    "xx:penny-ready"
+   ],
+   "quantity": "250 ml",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 57.0,
+    "energy-kj_100g": 239.0,
+    "fat_100g": 1.3,
+    "saturated-fat_100g": 0.9,
+    "carbohydrates_100g": 8.6,
+    "sugars_100g": 8.6,
+    "proteins_100g": 2.6,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.18,
+    "sodium_100g": 0.072
+   },
+   "product_name": "Caffè Latte - Cappuccino",
+   "product_name_de": "Caffè Latte - Cappuccino"
+  },
+  {
+   "code": "29033973",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:coffee-drinks",
+    "en:instant-coffees",
+    "en:powdered-cappucino",
+    "en:sweetened-beverages"
+   ],
+   "brands": [
+    "xx:combo"
+   ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 150.0,
+   "nutriments": {
+    "energy-kcal_100g": 35.0,
+    "energy-kj_100g": 149.0,
+    "fat_100g": 1.2,
+    "saturated-fat_100g": 1.1,
+    "carbohydrates_100g": 5.0,
+    "sugars_100g": 3.7,
+    "proteins_100g": 1.0,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4047247382120",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:coffees",
+    "en:instant-coffees",
+    "en:Instant Cappuccino"
+   ],
+   "brands": [
+    "xx:Moreno"
+   ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 14.0,
+   "product_name": "Cappuccino caramel",
+   "product_name_de": "Cappuccino caramel"
+  },
+  {
+   "code": "7613036306294",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:hot-beverages",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:capsules",
+    "en:coffees",
+    "en:instant-coffees",
+    "en:dolce-gusto-compatible-capsules",
+    "en:powdered-cappucino",
+    "en:sweetened-beverages"
+   ],
+   "brands": [
+    "xx:nescafe",
+    "xx:Nescafé Dolce Gusto"
+   ],
+   "quantity": "8port",
+   "serving_quantity": 240.0,
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino",
+   "product_name_en": "Cappuccino"
+  },
+  {
+   "code": "4316268595407",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "fr:produit soluble"
+   ],
+   "brands": [
+    "xx:Cafèt",
+    "xx:Netto Marken-Discount"
+   ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 15.0,
+   "nutriments": {
+    "energy-kcal_100g": 430.0,
+    "energy-kj_100g": 1811.0,
+    "fat_100g": 13.0,
+    "saturated-fat_100g": 12.0,
+    "carbohydrates_100g": 67.0,
+    "sugars_100g": 51.0,
+    "proteins_100g": 10.0,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.8,
+    "sodium_100g": 0.32
+   },
+   "product_name": "Typ Cappuccino Classico",
+   "product_name_de": "Typ Cappuccino Classico"
+  },
+  {
+   "code": "20941109",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:coffees"
+   ],
+   "brands": [
+    "xx:Lidl"
+   ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 382.4,
+    "energy-kj_100g": 1563.1,
+    "fat_100g": 15.0,
+    "saturated-fat_100g": 13.0,
+    "carbohydrates_100g": 50.0,
+    "sugars_100g": 34.0,
+    "proteins_100g": 9.3,
+    "fiber_100g": 0.0,
+    "salt_100g": 2.89,
+    "sodium_100g": 1.156
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino",
+   "product_name_en": "Cappuccino"
+  },
+  {
+   "code": "4002720012000",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
+   "brands": [
+    "xx:melitta"
+   ],
+   "quantity": "330g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 411.0,
+    "energy-kj_100g": 1697.5,
+    "fat_100g": 10.5,
+    "saturated-fat_100g": 10.2,
+    "carbohydrates_100g": 70.1,
+    "sugars_100g": 55.9,
+    "proteins_100g": 6.9,
+    "salt_100g": 1.0,
+    "sodium_100g": 0.4
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4017194432216",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:coffees",
+    "en:arabica-coffees",
+    "en:coffee-drinks",
+    "en:coffee-with-milk-with-sugar",
+    "en:latte-macchiato"
+   ],
+   "brands": [
+    "xx:Schrozberger Milchbauern"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 75.0,
+    "energy-kj_100g": 305.45,
+    "fat_100g": 3.5,
+    "saturated-fat_100g": 2.2,
+    "carbohydrates_100g": 7.1,
+    "sugars_100g": 6.7,
+    "proteins_100g": 3.25,
+    "salt_100g": 0.12,
+    "sodium_100g": 0.048
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4051895030647",
+   "categories": [
+    "fr:aliment médical"
+   ],
+   "brands": [
+    "xx:Fresubin"
+   ],
+   "quantity": "1pcs",
+   "serving_quantity": 200.0,
+   "nutriments": {
+    "energy-kcal_100g": 100.0,
+    "energy-kj_100g": 420.0,
+    "fat_100g": 3.9,
+    "saturated-fat_100g": 0.3,
+    "carbohydrates_100g": 10.9,
+    "sugars_100g": 2.5,
+    "proteins_100g": 5.0,
+    "fiber_100g": 0.75,
+    "salt_100g": 0.725,
+    "sodium_100g": 0.29,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4056489671398",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:coffees",
+    "en:coffee-drinks"
+   ],
+   "brands": [
+    "xx:milbona"
+   ],
+   "quantity": "1000 ml",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 59.0,
+    "energy-kj_100g": 248.0,
+    "fat_100g": 1.3,
+    "saturated-fat_100g": 0.8,
+    "carbohydrates_100g": 8.6,
+    "sugars_100g": 8.5,
+    "proteins_100g": 3.0,
+    "salt_100g": 0.18,
+    "sodium_100g": 0.072
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4068706575013",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
+   "brands": [
+    "xx:barissimo"
+   ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 250.0,
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4260171022218",
+   "brands": [
+    "xx:Precon"
+   ],
+   "quantity": "360g",
+   "product_quantity_unit": "g",
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4311501158708",
+   "brands": [
+    "xx:edeka"
+   ],
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4337256002394",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverage-preparations",
+    "en:instant-beverages"
+   ],
+   "brands": [
+    "xx:JA!"
+   ],
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 36.0,
+    "energy-kj_100g": 149.5,
+    "fat_100g": 1.1,
+    "saturated-fat_100g": 1.0,
+    "carbohydrates_100g": 5.6,
+    "sugars_100g": 3.2,
+    "proteins_100g": 0.8,
+    "salt_100g": 0.26,
+    "sodium_100g": 0.104
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "5060428438187",
+   "brands": [
+    "xx:convar"
+   ],
+   "quantity": "40g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 327.0,
+    "energy-kj_100g": 1309.0,
+    "fat_100g": 0.0,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 62.0,
+    "sugars_100g": 37.0,
+    "proteins_100g": 15.0,
+    "salt_100g": 1.0,
+    "sodium_100g": 0.4
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "7610900227976",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:dairies",
+    "en:aliments-d'origine-végétale",
+    "en:aliments-et-boissons-à-base-de-végétaux",
+    "en:boissons",
+    "en:boissons-au-café",
+    "en:boissons-lactées",
+    "en:boissons-lactées-au-café",
+    "en:café-froid",
+    "en:cafés",
+    "en:cafés-glacés",
+    "en:groceries",
+    "en:laits-aromatisés",
+    "en:produits-laitiers"
+   ],
+   "brands": [
+    "xx:emmi",
+    "xx:Republic of blends"
+   ],
+   "quantity": "230 ml",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 61.6104,
+    "energy-kj_100g": 258.0,
+    "fat_100g": 1.2,
+    "saturated-fat_100g": 0.7,
+    "carbohydrates_100g": 9.5,
+    "sugars_100g": 9.1,
+    "proteins_100g": 2.9,
+    "fiber_100g": 0.05,
+    "salt_100g": 0.08,
+    "sodium_100g": 0.032,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "",
+   "product_name_de": "Cappuccino",
+   "product_name_en": ""
+  },
+  {
+   "code": "8711000300008",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:hot-beverages",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:capsules",
+    "en:coffee-capsules",
+    "en:senseo-compatible-coffee-capsules"
+   ],
+   "brands": [
+    "xx:Senseo"
+   ],
+   "quantity": "92 g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 37.0,
+    "energy-kj_100g": 151.6,
+    "fat_100g": 1.8,
+    "saturated-fat_100g": 1.7,
+    "carbohydrates_100g": 4.6,
+    "sugars_100g": 3.1,
+    "proteins_100g": 0.4,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Cappuccino",
+   "product_name_en": "Senseo Cappuccino (8 Coffee Pads)",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "20148287",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:dairies",
+    "en:dairy-drinks",
+    "en:evaporated-milks",
+    "en:non-alcoholic-beverages",
+    "en:coffee-drinks",
+    "en:coffee-milks",
+    "en:sweetened-beverages"
+   ],
+   "brands": [
+    "xx:milbona"
+   ],
+   "quantity": "330ml, 347g",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 330.0,
+   "nutriments": {
+    "energy-kcal_100g": 64.0,
+    "energy-kj_100g": 267.4,
+    "fat_100g": 1.3,
+    "saturated-fat_100g": 0.8,
+    "carbohydrates_100g": 9.7,
+    "sugars_100g": 9.6,
+    "proteins_100g": 3.2,
+    "salt_100g": 0.2,
+    "sodium_100g": 0.08
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4002720014004",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:coffees",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
+   "quantity": "330g",
+   "product_quantity_unit": "g",
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4009041111337",
+   "nutriments": {
+    "energy-kcal_100g": 36.0,
+    "energy-kj_100g": 148.61,
+    "fat_100g": 1.2,
+    "saturated-fat_100g": 1.1,
+    "carbohydrates_100g": 5.3,
+    "sugars_100g": 3.7,
+    "proteins_100g": 0.83,
+    "salt_100g": 0.11,
+    "sodium_100g": 0.044
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4012429052207",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "brands": [
+    "xx:Wilthener"
+   ],
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4014500510132",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:coffee-drinks",
+    "en:sweetened-beverages"
+   ],
+   "brands": [
+    "xx:zott"
+   ],
+   "quantity": "200 ml",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 61.4,
+    "energy-kj_100g": 263.0,
+    "fat_100g": 1.4,
+    "saturated-fat_100g": 0.9,
+    "carbohydrates_100g": 8.8,
+    "sugars_100g": 8.6,
+    "proteins_100g": 3.4,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0
+   },
+   "product_name": "Cappuccino",
+   "product_name_en": "",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4021155104289",
+   "brands": [
+    "xx:massimo"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4025500304867",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:dairies",
+    "en:dairy-drinks",
+    "en:coffee-drinks",
+    "en:cappuccino"
+   ],
+   "brands": [
+    "xx:Lavazza"
+   ],
+   "quantity": "220 ml",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 72.0,
+    "energy-kj_100g": 302.0,
+    "fat_100g": 2.8,
+    "saturated-fat_100g": 1.8,
+    "carbohydrates_100g": 8.5,
+    "sugars_100g": 7.9,
+    "proteins_100g": 3.0,
+    "salt_100g": 0.19,
+    "sodium_100g": 0.076
+   },
+   "product_name": ". Cappuccino lavazza",
+   "product_name_en": ". Cappuccino lavazza",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "4032300017804",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverage-preparations",
+    "en:instant-beverages"
+   ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 406.0,
+    "energy-kj_100g": 1677.2,
+    "fat_100g": 7.7,
+    "saturated-fat_100g": 7.3,
+    "carbohydrates_100g": 75.0,
+    "sugars_100g": 60.3,
+    "proteins_100g": 6.9,
+    "salt_100g": 0.92,
+    "sodium_100g": 0.368
+   },
+   "product_name": "Cappuccino",
+   "product_name_de": "Cappuccino"
+  },
+  {
+   "code": "0433718501068",
+   "brands": [
+    "xx:kaufland"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "3664346307673",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-beverages",
+    "en:instant-chocolate-powders"
+   ],
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 380.0,
+    "energy-kj_100g": 1601.6,
+    "fat_100g": 3.0,
+    "saturated-fat_100g": 1.4,
+    "carbohydrates_100g": 81.0,
+    "sugars_100g": 78.0,
+    "proteins_100g": 4.0,
+    "fiber_100g": 5.7,
+    "salt_100g": 0.34,
+    "sodium_100g": 0.136
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4001743047044",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders"
+   ],
+   "brands": [
+    "xx:bensdorp"
+   ],
+   "quantity": "250g",
+   "product_quantity_unit": "g",
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4045317054304",
+   "nutriments": {
+    "energy-kcal_100g": 71.0,
+    "energy-kj_100g": 296.7,
+    "fat_100g": 2.0,
+    "saturated-fat_100g": 1.3,
+    "carbohydrates_100g": 9.5,
+    "sugars_100g": 9.4,
+    "proteins_100g": 3.6,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Der Kakao",
+   "product_name_de": "Der Kakao"
+  },
+  {
+   "code": "4045317058081",
+   "brands": [
+    "xx:Baären Marke"
+   ],
+   "serving_quantity": 500.0,
+   "nutriments": {
+    "energy-kcal_100g": 71.0,
+    "energy-kj_100g": 298.4,
+    "fat_100g": 2.0,
+    "saturated-fat_100g": 1.3,
+    "carbohydrates_100g": 9.6,
+    "sugars_100g": 9.5,
+    "proteins_100g": 3.6
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4061459891959",
+   "brands": [
+    "xx:Bella"
+   ],
+   "quantity": "250g",
+   "product_quantity_unit": "g",
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4063367185526",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders",
+    "en:kakao--und-schokoladenpulver"
+   ],
+   "brands": [
+    "xx:bio"
+   ],
+   "quantity": "1pcs",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 407.0,
+    "energy-kj_100g": 1745.0,
+    "fat_100g": 21.0,
+    "saturated-fat_100g": 13.0,
+    "carbohydrates_100g": 19.0,
+    "sugars_100g": 0.5,
+    "proteins_100g": 22.0,
+    "fiber_100g": 27.0,
+    "salt_100g": 0.05,
+    "sodium_100g": 0.02
+   },
+   "product_name": "Kakao",
+   "product_name_en": "Kakao schwach entölt",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4260348157200",
+   "categories": [
+    "en:cocoa-and-its-products",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders"
+   ],
+   "brands": [
+    "xx:bio-so"
+   ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 386.0,
+    "energy-kj_100g": 1615.0,
+    "fat_100g": 21.0,
+    "saturated-fat_100g": 13.2,
+    "carbohydrates_100g": 12.4,
+    "sugars_100g": 0.3,
+    "proteins_100g": 22.3,
+    "salt_100g": 0.01,
+    "sodium_100g": 0.004
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4262373865488",
+   "brands": [
+    "xx:capi-cones"
+   ],
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4337185372971",
+   "categories": [
+    "en:cocoa-and-its-products",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders"
+   ],
+   "brands": [
+    "xx:kaufland"
+   ],
+   "quantity": "100g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 360.0,
+    "energy-kj_100g": 1266.6,
+    "fat_100g": 21.0,
+    "saturated-fat_100g": 13.0,
+    "carbohydrates_100g": 8.8,
+    "sugars_100g": 0.5,
+    "proteins_100g": 20.0
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "7610807015010",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders"
+   ],
+   "brands": [
+    "xx:coop",
+    "xx:Naturaplan"
+   ],
+   "quantity": "200g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 10.0,
+   "nutriments": {
+    "energy-kcal_100g": 352.0,
+    "energy-kj_100g": 1470.0,
+    "fat_100g": 12.0,
+    "saturated-fat_100g": 7.0,
+    "carbohydrates_100g": 19.0,
+    "sugars_100g": 0.0,
+    "proteins_100g": 26.0,
+    "fiber_100g": 32.0,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Cacao maigre",
+   "product_name_de": "Kakao",
+   "product_name_en": "Cacao"
+  },
+  {
+   "code": "8601346322379",
+   "quantity": "125g",
+   "product_quantity_unit": "g",
+   "product_name": "Kakao",
+   "product_name_de": "Kakao",
+   "product_name_en": "Kakao Suchard"
+  },
+  {
+   "code": "8711000487808",
+   "quantity": "1pcs",
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "9000331606200",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders",
+    "en:instant-chocolate-powders"
+   ],
+   "brands": [
+    "xx:Manner"
+   ],
+   "quantity": "450 g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 200.0,
+   "nutriments": {
+    "energy-kcal_100g": 393.0,
+    "energy-kj_100g": 1655.0,
+    "fat_100g": 1.9,
+    "saturated-fat_100g": 1.1,
+    "carbohydrates_100g": 84.0,
+    "sugars_100g": 75.0,
+    "proteins_100g": 6.3,
+    "salt_100g": 0.03,
+    "sodium_100g": 0.012
+   },
+   "product_name": "Kakao",
+   "product_name_en": "",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "9012500000337",
+   "brands": [
+    "xx:Clio"
+   ],
+   "quantity": "250g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 349.0,
+    "energy-kj_100g": 1457.0,
+    "fat_100g": 21.0,
+    "carbohydrates_100g": 18.0,
+    "sugars_100g": 2.2,
+    "proteins_100g": 22.0
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "90440137",
+   "categories": [
+    "en:cocoa-and-its-products",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders"
+   ],
+   "brands": [
+    "xx:Schärdinger"
+   ],
+   "quantity": "500 ml",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 500.0,
+   "nutriments": {
+    "energy-kcal_100g": 82.0,
+    "energy-kj_100g": 343.0,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 2.5,
+    "carbohydrates_100g": 8.6,
+    "sugars_100g": 8.4,
+    "proteins_100g": 3.5,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.12,
+    "sodium_100g": 0.048,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "9066001419907",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:dairies",
+    "en:dairy-drinks",
+    "en:flavoured-milks",
+    "en:chocolate-milks"
+   ],
+   "brands": [
+    "xx:tirol-milch"
+   ],
+   "quantity": "0,2 l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 82.0,
+    "energy-kj_100g": 344.0,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 2.3,
+    "carbohydrates_100g": 8.7,
+    "sugars_100g": 8.4,
+    "proteins_100g": 3.5,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "kakao",
+   "product_name_de": "kakao"
+  },
+  {
+   "code": "20240172",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:biscuits-and-cakes",
+    "en:biscuits-and-crackers",
+    "en:biscuits",
+    "en:wafers"
+   ],
+   "brands": [
+    "xx:delicia"
+   ],
+   "quantity": "148 g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 554.0,
+    "energy-kj_100g": 2312.0,
+    "fat_100g": 33.0,
+    "saturated-fat_100g": 23.0,
+    "carbohydrates_100g": 58.0,
+    "sugars_100g": 39.0,
+    "proteins_100g": 4.5,
+    "fiber_100g": 3.4
+   },
+   "product_name": "KAKAO",
+   "product_name_de": "KAKAO"
+  },
+  {
+   "code": "25805413",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders",
+    "en:instant-chocolate-powders"
+   ],
+   "brands": [
+    "xx:penny"
+   ],
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 378.0,
+    "energy-kj_100g": 1599.9,
+    "fat_100g": 3.1,
+    "saturated-fat_100g": 1.4,
+    "carbohydrates_100g": 79.9,
+    "sugars_100g": 78.0,
+    "proteins_100g": 4.5,
+    "fiber_100g": 6.3,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao",
+   "product_name_en": ""
+  },
+  {
+   "code": "3664346307703",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:cocoa-and-chocolate-powders"
+   ],
+   "brands": [
+    "xx:benco"
+   ],
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 380.0,
+    "energy-kj_100g": 1610.0,
+    "fat_100g": 3.0,
+    "saturated-fat_100g": 1.4,
+    "carbohydrates_100g": 81.0,
+    "sugars_100g": 78.0,
+    "proteins_100g": 4.0,
+    "fiber_100g": 5.7,
+    "salt_100g": 0.34,
+    "sodium_100g": 0.136,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao",
+   "product_name_en": "Benco"
+  },
+  {
+   "code": "3664346340571",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:beverage-preparations",
+    "en:cocoa-and-its-products",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
+   "brands": [
+    "xx:suchard express"
+   ],
+   "quantity": "400g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 384.0,
+    "energy-kj_100g": 1618.6,
+    "fat_100g": 3.0,
+    "carbohydrates_100g": 82.0,
+    "sugars_100g": 79.0,
+    "proteins_100g": 4.0,
+    "fiber_100g": 5.7,
+    "salt_100g": 0.34,
+    "sodium_100g": 0.136
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4000539106040",
+   "brands": [
+    "xx:lindt"
+   ],
+   "quantity": "20g",
+   "product_quantity_unit": "g",
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4002309015217",
+   "categories": [
+    "en:cocoa-and-its-products",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders"
+   ],
+   "brands": [
+    "xx:suchard express"
+   ],
+   "quantity": "125g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 388.0,
+    "energy-kj_100g": 1607.0,
+    "fat_100g": 22.0,
+    "saturated-fat_100g": 14.0,
+    "carbohydrates_100g": 10.0,
+    "sugars_100g": 0.9,
+    "proteins_100g": 23.0,
+    "fiber_100g": 29.0,
+    "salt_100g": 0.03,
+    "sodium_100g": 0.012
+   },
+   "product_name": "Kakao",
+   "product_name_en": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "4002309015279",
+   "brands": [
+    "xx:Suchard"
+   ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
+   "product_name": "Kakao",
+   "product_name_de": "Kakao",
+   "product_name_en": "Kakao Suchard"
+  },
+  {
+   "code": "4014400926934",
+   "brands": [
+    "xx:Van Delden"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 383.0,
+    "energy-kj_100g": 1611.8,
+    "fat_100g": 3.1,
+    "saturated-fat_100g": 1.4,
+    "carbohydrates_100g": 80.6,
+    "sugars_100g": 78.7,
+    "proteins_100g": 4.5,
+    "fiber_100g": 6.3,
+    "salt_100g": 0.1275,
+    "sodium_100g": 0.051
+   },
+   "product_name": "Kakao",
+   "product_name_de": "Kakao"
+  },
+  {
+   "code": "19383737",
+   "brands": [
+    "xx:linwoods"
+   ],
+   "product_name": "müsli",
+   "product_name_de": "müsli"
+  },
+  {
+   "code": "4099200059143",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:chocolate-cereals",
+    "en:mueslis",
+    "en:mueslis-with-chocolate"
+   ],
+   "brands": [
+    "xx:Happy Harvest"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 404.0,
+    "energy-kj_100g": 1691.0,
+    "fat_100g": 11.0,
+    "saturated-fat_100g": 4.7,
+    "carbohydrates_100g": 61.0,
+    "sugars_100g": 17.0,
+    "proteins_100g": 11.0,
+    "fiber_100g": 8.4,
+    "salt_100g": 0.12,
+    "sodium_100g": 0.048
+   },
+   "product_name": "Muesli",
+   "product_name_de": "Muesli",
+   "product_name_en": "muesli"
+  },
+  {
+   "code": "7617027800600",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:cereals-with-fruits",
+    "en:mueslis",
+    "en:mueslis-with-fruits"
+   ],
+   "brands": [
+    "xx:M-Budget"
+   ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
+   "serving_quantity": 45.0,
+   "nutriments": {
+    "energy-kcal_100g": 352.0,
+    "energy-kj_100g": 1487.0,
+    "fat_100g": 2.2,
+    "saturated-fat_100g": 0.4,
+    "carbohydrates_100g": 68.0,
+    "sugars_100g": 7.1,
+    "proteins_100g": 10.0,
+    "fiber_100g": 10.0,
+    "salt_100g": 0.07,
+    "sodium_100g": 0.028,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Muesli",
+   "product_name_de": "Muesli"
+  },
+  {
+   "code": "4056489694120",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:mueslis",
+    "en:cereals-with-nuts",
+    "en:mueslis-with-nuts"
+   ],
+   "brands": [
+    "xx:crownfield"
+   ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 50.0,
+   "nutriments": {
+    "energy-kcal_100g": 475.0,
+    "energy-kj_100g": 1989.0,
+    "fat_100g": 21.7,
+    "saturated-fat_100g": 2.9,
+    "carbohydrates_100g": 55.3,
+    "sugars_100g": 11.9,
+    "proteins_100g": 11.0,
+    "fiber_100g": 7.0,
+    "salt_100g": 0.01,
+    "sodium_100g": 0.004
+   },
+   "product_name": "Premium Crunchy Muesli Nuts",
+   "product_name_en": "Premium Crunchy Muesli Nuts",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4099200066103",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:chocolate-cereals",
+    "en:mueslis",
+    "en:mueslis-with-chocolate"
+   ],
+   "brands": [
+    "xx:Happy Harvest"
+   ],
+   "quantity": "600 g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 383.0,
+    "energy-kj_100g": 1614.5,
+    "fat_100g": 8.1,
+    "saturated-fat_100g": 2.2,
+    "carbohydrates_100g": 62.0,
+    "sugars_100g": 8.0,
+    "proteins_100g": 12.0,
+    "fiber_100g": 7.1,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Musli",
+   "product_name_de": "Musli"
+  },
+  {
+   "code": "4251680804693",
+   "brands": [
+    "xx:my-musli"
+   ],
+   "quantity": "575g",
+   "product_quantity_unit": "g",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4260350922704",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:cereals-with-fruits",
+    "en:mueslis",
+    "en:mueslis-with-fruits"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 412.0,
+    "energy-kj_100g": 1734.6,
+    "fat_100g": 11.0,
+    "saturated-fat_100g": 1.5,
+    "carbohydrates_100g": 64.0,
+    "sugars_100g": 20.0,
+    "proteins_100g": 10.0,
+    "fiber_100g": 8.7,
+    "salt_100g": 0.16,
+    "sodium_100g": 0.064
+   },
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4304218736772",
+   "brands": [
+    "xx:globus"
+   ],
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "5010029219326",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:cereals-with-fruits",
+    "en:mueslis",
+    "en:mueslis-with-fruits"
+   ],
+   "brands": [
+    "xx:weetabix",
+    "xx:Alpen"
+   ],
+   "quantity": "560g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 45.0,
+   "nutriments": {
+    "energy-kcal_100g": 369.0,
+    "energy-kj_100g": 1556.0,
+    "fat_100g": 5.8,
+    "saturated-fat_100g": 0.405,
+    "carbohydrates_100g": 63.0,
+    "sugars_100g": 16.0,
+    "proteins_100g": 12.0,
+    "fiber_100g": 8.3,
+    "salt_100g": 0.275,
+    "sodium_100g": 0.11
+   },
+   "product_name": "No Added Sugar Muesli imp",
+   "product_name_de": "Müsli",
+   "product_name_en": "No Added Sugar Muesli imp"
+  },
+  {
+   "code": "9120085340158",
+   "quantity": "1pcs",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "20292546",
+   "quantity": "1pcs",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4000521045753",
+   "brands": [
+    "xx:Dt. Oetker"
+   ],
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4005967005071",
+   "brands": [
+    "xx:Rosengarten"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4260316390233",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4260445960123",
+   "brands": [
+    "xx:seeberger"
+   ],
+   "quantity": "315 g",
+   "product_quantity_unit": "g",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4260492959040",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals"
+   ],
+   "brands": [
+    "xx:Panifactum"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4270002885189",
+   "brands": [
+    "xx:frida"
+   ],
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4311501029190",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:mueslis",
+    "en:cereals-with-nuts",
+    "en:mueslis-with-nuts"
+   ],
+   "brands": [
+    "xx:edeka"
+   ],
+   "quantity": "1pcs",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 471.0,
+    "energy-kj_100g": 1971.4,
+    "fat_100g": 20.0,
+    "saturated-fat_100g": 6.0,
+    "carbohydrates_100g": 58.2,
+    "sugars_100g": 17.2,
+    "proteins_100g": 10.8,
+    "fiber_100g": 7.3,
+    "salt_100g": 0.28,
+    "sodium_100g": 0.112
+   },
+   "product_name": "Müsli",
+   "product_name_en": "Knusper Müsli Honig-Nuss",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4388844299191",
+   "brands": [
+    "xx:rewe"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 463.0,
+    "energy-kj_100g": 1900.6,
+    "fat_100g": 17.0,
+    "saturated-fat_100g": 3.4,
+    "carbohydrates_100g": 65.0,
+    "sugars_100g": 29.0,
+    "proteins_100g": 9.8,
+    "salt_100g": 0.29,
+    "sodium_100g": 0.116
+   },
+   "product_name": "Musli",
+   "product_name_de": "Musli"
+  },
+  {
+   "code": "7627534588021",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:cereals-with-fruits",
+    "en:mueslis",
+    "en:mueslis-with-fruits"
+   ],
+   "brands": [
+    "xx:coop-naturaplan"
+   ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 362.0,
+    "energy-kj_100g": 1528.0,
+    "fat_100g": 3.9,
+    "saturated-fat_100g": 0.7,
+    "carbohydrates_100g": 66.0,
+    "sugars_100g": 7.3,
+    "proteins_100g": 11.0,
+    "fiber_100g": 9.3,
+    "salt_100g": 0.26,
+    "sodium_100g": 0.104
+   },
+   "product_name": "Muesli",
+   "product_name_de": "Muesli"
+  },
+  {
+   "code": "8720618707130",
+   "brands": [
+    "xx:tasty-basics"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "9002033130281",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:cereals-with-fruits",
+    "en:mueslis",
+    "en:mueslis-with-fruits"
+   ],
+   "brands": [
+    "xx:Knusperli"
+   ],
+   "quantity": "1pkg",
+   "nutriments": {
+    "energy-kcal_100g": 371.0,
+    "energy-kj_100g": 1552.0,
+    "fat_100g": 9.1,
+    "saturated-fat_100g": 1.3,
+    "carbohydrates_100g": 58.0,
+    "sugars_100g": 2.2,
+    "proteins_100g": 9.6,
+    "fiber_100g": 18.0,
+    "salt_100g": 0.54,
+    "sodium_100g": 0.216,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "0745114494917",
+   "brands": [
+    "xx:erlenmuhle"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4014500509310",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:fermented-dairy-desserts-with-fruits",
+    "en:yogurts",
+    "en:fruit-yogurts"
+   ],
+   "brands": [
+    "xx:Mertinger Milchhof"
+   ],
+   "quantity": "125",
+   "nutriments": {
+    "energy-kcal_100g": 87.0,
+    "energy-kj_100g": 368.0,
+    "fat_100g": 3.0,
+    "saturated-fat_100g": 2.0,
+    "carbohydrates_100g": 10.5,
+    "sugars_100g": 10.5,
+    "proteins_100g": 3.7,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Müsli",
+   "product_name_de": "Müsli"
+  },
+  {
+   "code": "4046097800037",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:mueslis"
+   ],
+   "brands": [
+    "xx:Kaufland Bio"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 355.0,
+    "energy-kj_100g": 1494.0,
+    "fat_100g": 7.0,
+    "saturated-fat_100g": 1.0,
+    "carbohydrates_100g": 55.0,
+    "sugars_100g": 1.0,
+    "proteins_100g": 12.0,
+    "fiber_100g": 12.0,
+    "salt_100g": 0.02,
+    "sodium_100g": 0.008
+   },
+   "product_name": "Müsli",
+   "product_name_de": "Müsli",
+   "product_name_en": "Basis-Müsli"
+  },
+  {
+   "code": "4002970001199",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:heimatgluck"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 95.0,
+    "energy-kj_100g": 397.0,
+    "fat_100g": 2.8,
+    "saturated-fat_100g": 2.0,
+    "carbohydrates_100g": 13.0,
+    "sugars_100g": 12.4,
+    "proteins_100g": 3.8,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4008471486503",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:fermented-dairy-desserts-with-fruits",
+    "en:yogurts",
+    "en:fruit-yogurts"
+   ],
+   "brands": [
+    "xx:Söbbeke"
+   ],
+   "quantity": "1000g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 99.0,
+    "energy-kj_100g": 416.0,
+    "fat_100g": 3.1,
+    "saturated-fat_100g": 2.0,
+    "carbohydrates_100g": 13.1,
+    "sugars_100g": 13.1,
+    "proteins_100g": 4.4,
+    "fiber_100g": 0.5,
+    "salt_100g": 0.14,
+    "sodium_100g": 0.056
+   },
+   "product_name": "Joghurt",
+   "product_name_en": "",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4008471497448",
+   "brands": [
+    "xx:Söbbecke"
+   ],
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4040600081593",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:landliebe"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 96.0,
+    "energy-kj_100g": 400.3,
+    "fat_100g": 3.1,
+    "saturated-fat_100g": 2.2,
+    "carbohydrates_100g": 13.0,
+    "sugars_100g": 12.0,
+    "proteins_100g": 3.8,
+    "salt_100g": 0.16,
+    "sodium_100g": 0.064
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4040600125662",
+   "nutriments": {
+    "energy-kcal_100g": 98.0,
+    "energy-kj_100g": 410.8,
+    "fat_100g": 3.2,
+    "saturated-fat_100g": 2.1,
+    "carbohydrates_100g": 13.0,
+    "sugars_100g": 12.0,
+    "proteins_100g": 4.2,
+    "salt_100g": 0.16,
+    "sodium_100g": 0.064
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4056489926276",
+   "brands": [
+    "xx:Pilos"
+   ],
+   "quantity": "400g",
+   "product_quantity_unit": "g",
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4061461370466",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:milsana"
+   ],
+   "quantity": "150g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 150.0,
+   "nutriments": {
+    "energy-kcal_100g": 70.0,
+    "energy-kj_100g": 292.7,
+    "fat_100g": 3.5,
+    "saturated-fat_100g": 2.3,
+    "carbohydrates_100g": 5.3,
+    "sugars_100g": 5.3,
+    "proteins_100g": 4.3
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4065400002104",
+   "brands": [
+    "xx:naarmann"
+   ],
+   "quantity": "1000g",
+   "product_quantity_unit": "g",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4067517001148",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:cheeses",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:fermented-dairy-desserts-with-fruits",
+    "en:yogurts",
+    "en:fruit-yogurts"
+   ],
+   "brands": [
+    "xx:Landliebe"
+   ],
+   "quantity": "150 g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 93.0,
+    "energy-kj_100g": 378.2,
+    "fat_100g": 3.1,
+    "carbohydrates_100g": 12.0,
+    "proteins_100g": 3.5
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt",
+   "product_name_en": "Yogurt"
+  },
+  {
+   "code": "4260122920099",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:kaserei-hohenberg"
+   ],
+   "quantity": "389gr",
+   "product_quantity_unit": "g",
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4260388930009",
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4311501760383",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:edeka",
+    "xx:Gut und Günstig"
+   ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 79.0,
+    "energy-kj_100g": 329.0,
+    "fat_100g": 3.5,
+    "saturated-fat_100g": 2.4,
+    "carbohydrates_100g": 6.2,
+    "sugars_100g": 6.2,
+    "proteins_100g": 5.1,
+    "salt_100g": 0.18,
+    "sodium_100g": 0.072
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4316268502832",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "quantity": "8 x 150 g",
+   "product_quantity_unit": "g",
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4337256072755",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts",
+    "en:low-fat-yogurts"
+   ],
+   "brands": [
+    "xx:rewe-bio"
+   ],
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 51.0,
+    "energy-kj_100g": 212.8,
+    "fat_100g": 1.8,
+    "saturated-fat_100g": 1.2,
+    "carbohydrates_100g": 3.8,
+    "sugars_100g": 3.8,
+    "proteins_100g": 4.8,
+    "salt_100g": 0.2,
+    "sodium_100g": 0.08
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4337256539890",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts",
+    "en:low-fat-yogurts"
+   ],
+   "brands": [
+    "xx:ja!"
+   ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 61.0,
+    "energy-kj_100g": 256.0,
+    "fat_100g": 1.5,
+    "saturated-fat_100g": 1.0,
+    "carbohydrates_100g": 6.1,
+    "sugars_100g": 6.1,
+    "proteins_100g": 5.0,
+    "salt_100g": 0.18,
+    "sodium_100g": 0.072
+   },
+   "product_name": "Joghurt",
+   "product_name_en": "Fettarmer Joghurt Mild",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "4337256866989",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts",
+    "en:flavoured-fermented-dairy-desserts",
+    "en:flavoured-yogurts"
+   ],
+   "brands": [
+    "xx:ja"
+   ],
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 53.0592734225621,
+    "energy-kj_100g": 221.9,
+    "fat_100g": 2.0,
+    "saturated-fat_100g": 1.3,
+    "carbohydrates_100g": 3.4,
+    "sugars_100g": 3.4,
+    "proteins_100g": 5.3,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.1275,
+    "sodium_100g": 0.051
+   },
+   "product_name": "joghurt",
+   "product_name_en": "Joghurtzeugnis nach griechischer Art",
+   "product_name_de": "joghurt"
+  },
+  {
+   "code": "5202234611440",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts",
+    "en:plain-fermented-dairy-desserts",
+    "en:greek-style-yogurts",
+    "en:plain-yogurts"
+   ],
+   "brands": [
+    "xx:Kri Kri"
+   ],
+   "quantity": "200g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 59.0,
+    "energy-kj_100g": 252.0,
+    "fat_100g": 0.0,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 4.5,
+    "sugars_100g": 3.5,
+    "proteins_100g": 10.3,
+    "salt_100g": 0.25,
+    "sodium_100g": 0.1
+   },
+   "product_name": "Joghurt",
+   "product_name_en": "mein original griechischer Joghurt 0% Fett",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "73681021",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:Rewe bio"
+   ],
+   "serving_quantity": 500.0,
+   "nutriments": {
+    "energy-kcal_100g": 51.0,
+    "energy-kj_100g": 212.8,
+    "fat_100g": 1.8,
+    "saturated-fat_100g": 1.2,
+    "carbohydrates_100g": 3.8,
+    "sugars_100g": 1.8,
+    "proteins_100g": 4.8,
+    "salt_100g": 0.18,
+    "sodium_100g": 0.072
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "7610100725265",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:fermented-dairy-desserts-with-fruits",
+    "en:yogurts",
+    "en:fruit-yogurts",
+    "en:banana-yogurts"
+   ],
+   "brands": [
+    "xx:nestle"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 117.0,
+    "energy-kj_100g": 478.5,
+    "fat_100g": 4.6,
+    "saturated-fat_100g": 2.69,
+    "carbohydrates_100g": 13.6,
+    "sugars_100g": 13.0,
+    "proteins_100g": 4.3,
+    "fiber_100g": 0.5,
+    "salt_100g": 0.08,
+    "sodium_100g": 0.032
+   },
+   "product_name": "Bananasplit",
+   "product_name_en": "Yogurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "7622300220938",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:fermented-milk-products",
+    "en:desserts",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:philadelphia"
+   ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 30.0,
+   "nutriments": {
+    "energy-kcal_100g": 158.0,
+    "energy-kj_100g": 673.0,
+    "fat_100g": 12.0,
+    "saturated-fat_100g": 7.9,
+    "carbohydrates_100g": 5.0,
+    "sugars_100g": 5.0,
+    "proteins_100g": 7.3,
+    "fiber_100g": 0.4,
+    "salt_100g": 0.78,
+    "sodium_100g": 0.312
+   },
+   "product_name": "Yogourt",
+   "product_name_de": "Joghurt",
+   "product_name_en": "Yogurt"
+  },
+  {
+   "code": "7640114391095",
+   "brands": [
+    "xx:Stössi"
+   ],
+   "quantity": "250mg",
+   "product_quantity_unit": "g",
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "9007833008716",
+   "product_name": "joghurt",
+   "product_name_de": "joghurt"
+  },
+  {
+   "code": "9010158016267",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts",
+    "en:plain-fermented-dairy-desserts",
+    "en:greek-style-yogurts",
+    "en:plain-yogurts",
+    "en:greek-style-yogurts-plain"
+   ],
+   "brands": [
+    "xx:clever"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 124.0,
+    "energy-kj_100g": 516.0,
+    "fat_100g": 10.0,
+    "saturated-fat_100g": 6.7,
+    "carbohydrates_100g": 4.0,
+    "sugars_100g": 4.0,
+    "proteins_100g": 4.6,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt",
+   "product_name_en": "Joghurt Griechische Art"
+  },
+  {
+   "code": "9066001389804",
+   "brands": [
+    "xx:bergbauern"
+   ],
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "9100000022857",
+   "categories": [
+    "en:dairies",
+    "en:fermented-foods",
+    "en:desserts",
+    "en:fermented-milk-products",
+    "en:dairy-desserts",
+    "en:fermented-dairy-desserts",
+    "en:yogurts"
+   ],
+   "brands": [
+    "xx:Spar"
+   ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
+   "nutriments": {
+    "energy-kcal_100g": 43.0,
+    "energy-kj_100g": 181.5,
+    "fat_100g": 1.0,
+    "saturated-fat_100g": 0.6,
+    "carbohydrates_100g": 4.2,
+    "sugars_100g": 4.2,
+    "proteins_100g": 4.3,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Joghurt",
+   "product_name_de": "Joghurt"
+  },
+  {
+   "code": "0590008673493",
+   "brands": [
+    "xx:Rauch"
+   ],
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "0791732010824",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:milke-s"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 43.0,
+    "energy-kj_100g": 185.0,
+    "fat_100g": 0.2,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 9.0,
+    "proteins_100g": 0.7,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "2871360010002",
+   "quantity": "500 ml",
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4002184205086",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:Oma Miele"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 40.0,
+    "energy-kj_100g": 160.0,
+    "fat_100g": 0.1,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 8.4,
+    "sugars_100g": 8.4,
+    "proteins_100g": 0.7,
+    "fiber_100g": 0.2,
+    "salt_100g": 0.0125,
+    "sodium_100g": 0.005,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft",
+   "product_name_en": "Oma Miele"
+  },
+  {
+   "code": "4004154020231",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:Fauna",
+    "xx:GEFAKO"
+   ],
+   "quantity": "1 l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 40.6,
+    "energy-kj_100g": 185.0,
+    "fat_100g": 0.2,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 9.0,
+    "proteins_100g": 0.7,
+    "salt_100g": 0.0025,
+    "sodium_100g": 0.001
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4004154020552",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "brands": [
+    "xx:burkhardt"
+   ],
+   "quantity": "10l",
+   "product_quantity_unit": "ml",
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4005517004134",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:Amecke"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 42.0,
+    "energy-kj_100g": 179.0,
+    "fat_100g": 0.1,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 9.0,
+    "proteins_100g": 0.5,
+    "fiber_100g": 0.6,
+    "salt_100g": 0.01,
+    "sodium_100g": 0.004
+   },
+   "product_name": "Orangensaft",
+   "product_name_en": "Amecke Sanfte Säfte Orange Mit Fruchtfleisch (1,59 Eur / 1 L)",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4008486005607",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:fruit-juices-from-concentrate",
+    "en:orange-juices",
+    "en:orange-juices-from-concentrate"
+   ],
+   "brands": [
+    "xx:Neuhöfer"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 43.0,
+    "energy-kj_100g": 183.0,
+    "fat_100g": 0.2,
+    "saturated-fat_100g": 0.04,
+    "carbohydrates_100g": 8.8,
+    "sugars_100g": 8.8,
+    "proteins_100g": 0.69,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4009198110016",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:Pölz"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 44.5,
+    "energy-kj_100g": 179.09,
+    "fat_100g": 0.1,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 9.62,
+    "sugars_100g": 9.62,
+    "proteins_100g": 0.65,
+    "fiber_100g": 0.1,
+    "salt_100g": 0.0025,
+    "sodium_100g": 0.001
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4013265007611",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4015533000638",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:Voelkel"
+   ],
+   "quantity": "0.75l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 43.0,
+    "energy-kj_100g": 183.4,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 9.0,
+    "proteins_100g": 0.7,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.01,
+    "sodium_100g": 0.004
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4016389043022",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:bauer"
+   ],
+   "quantity": "0,2",
+   "nutriments": {
+    "energy-kcal_100g": 43.0,
+    "energy-kj_100g": 183.0,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 8.8,
+    "proteins_100g": 0.7,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4017522523609",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:Werder Frucht"
+   ],
+   "quantity": "1 l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 43.0,
+    "energy-kj_100g": 185.0,
+    "fat_100g": 0.2,
+    "saturated-fat_100g": 0.04,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 8.8,
+    "proteins_100g": 1.0,
+    "salt_100g": 0.01,
+    "sodium_100g": 0.004
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4021851710418",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "brands": [
+    "xx:dennree"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4021851710425",
+   "brands": [
+    "xx:dennree"
+   ],
+   "serving_quantity": 1000.0,
+   "nutriments": {
+    "energy-kcal_100g": 42.0,
+    "energy-kj_100g": 171.2,
+    "fat_100g": 0.4,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 9.0,
+    "proteins_100g": 0.2
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4022648000316",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "brands": [
+    "xx:gunkel"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4031049700060",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "brands": [
+    "xx:lagenser-fruchtsafte"
+   ],
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 44.0,
+    "energy-kj_100g": 200.4,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 10.0,
+    "sugars_100g": 8.2,
+    "proteins_100g": 0.7
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4041256000235",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "brands": [
+    "xx:Ebner"
+   ],
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kj_100g": 191.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4047247274166",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:fruit-juices-from-concentrate",
+    "en:orange-juices",
+    "en:orange-juices-from-concentrate"
+   ],
+   "brands": [
+    "xx:rio-d-oro"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 44.0,
+    "energy-kj_100g": 186.0,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 9.0,
+    "proteins_100g": 0.8,
+    "salt_100g": 0.01,
+    "sodium_100g": 0.004
+   },
+   "product_name": "Orangensaft",
+   "product_name_en": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4056489013303",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices",
+    "de:Saft"
+   ],
+   "brands": [
+    "xx:Fairglobe"
+   ],
+   "quantity": "1 l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 43.0,
+    "energy-kj_100g": 184.0,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 9.0,
+    "sugars_100g": 9.0,
+    "proteins_100g": 0.7,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.01,
+    "sodium_100g": 0.004
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4056489578352",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:solevita"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 39.0,
+    "energy-kj_100g": 171.5,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.1,
+    "carbohydrates_100g": 8.7,
+    "sugars_100g": 8.7,
+    "proteins_100g": 0.3
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4056489675419",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:solevita"
+   ],
+   "quantity": "1pcs",
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 44.0,
+    "energy-kj_100g": 187.0,
+    "fat_100g": 0.5,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 11.0,
+    "sugars_100g": 11.0,
+    "proteins_100g": 0.7,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4056489675457",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
+   "brands": [
+    "xx:solevita"
+   ],
+   "quantity": "0.33l",
+   "product_quantity_unit": "ml",
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "4061458037877",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices",
+    "en:squeezed-fruit-juices",
+    "en:orange-juices-with-pulp",
+    "en:squeezed-orange-juices"
+   ],
+   "brands": [
+    "xx:Rio doro"
+   ],
+   "quantity": "1liter",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 44.0,
+    "energy-kj_100g": 178.8,
+    "fat_100g": 0.1,
+    "saturated-fat_100g": 0.05,
+    "carbohydrates_100g": 9.6,
+    "sugars_100g": 9.6,
+    "proteins_100g": 0.7,
+    "salt_100g": 0.03,
+    "sodium_100g": 0.012,
+    "alcohol_100g": 0.0
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft",
+   "product_name_en": "Orangensaft"
+  },
+  {
+   "code": "4061458061124",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:fruit-based-foods-and-beverages",
+    "en:plant-based-beverages",
+    "en:fruit-based-beverages",
+    "en:juices-and-nectars",
+    "en:fruit-juices",
+    "en:orange-juices"
+   ],
+   "brands": [
+    "xx:rio-d-oro"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 17.6,
+    "energy-kj_100g": 74.4,
+    "fat_100g": 0.2,
+    "saturated-fat_100g": 0.04,
+    "carbohydrates_100g": 3.6,
+    "sugars_100g": 3.6,
+    "proteins_100g": 0.32,
+    "salt_100g": 0.004,
+    "sodium_100g": 0.0016
+   },
+   "product_name": "Orangensaft",
+   "product_name_de": "Orangensaft"
+  },
+  {
+   "code": "00005552",
+   "brands": [
+    "xx:thorsten"
+   ],
+   "product_name": "milch",
+   "product_name_de": "milch"
+  },
+  {
+   "code": "0093302330197",
+   "quantity": "1pcs",
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "01001001",
+   "quantity": "1pcs",
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "0607830814311",
+   "quantity": "1pcs",
+   "product_name": "milch",
+   "product_name_de": "milch"
+  },
+  {
+   "code": "20304188",
+   "quantity": "1pcs",
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "20986483",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks",
+    "en:semi-skimmed-milks"
+   ],
+   "brands": [
+    "xx:lidl"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 46.0,
+    "energy-kj_100g": 194.9,
+    "fat_100g": 1.5,
+    "saturated-fat_100g": 0.9,
+    "carbohydrates_100g": 4.8,
+    "sugars_100g": 4.8,
+    "proteins_100g": 3.4,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Latte parzialmente scremato",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "21810831",
+   "brands": [
+    "xx:penny"
+   ],
+   "quantity": "1pcs",
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "2303915007088",
+   "brands": [
+    "xx:VollCorner Bionarkt"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 348.0,
+    "energy-kj_100g": 1432.1,
+    "fat_100g": 28.0,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 1.3,
+    "sugars_100g": 1.3,
+    "proteins_100g": 22.0,
+    "salt_100g": 1.575,
+    "sodium_100g": 0.63
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "26179247",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks"
+   ],
+   "brands": [
+    "xx:Milprima"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 47.0,
+    "energy-kj_100g": 198.3,
+    "fat_100g": 1.5,
+    "saturated-fat_100g": 1.0,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.5,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch",
+   "product_name_en": "Haltbare fettarme Milch"
+  },
+  {
+   "code": "28125563",
+   "brands": [
+    "xx:milfina"
+   ],
+   "quantity": "1000 ml",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 55.8,
+    "energy-kj_100g": 230.0,
+    "fat_100g": 2.6,
+    "saturated-fat_100g": 1.6,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.2,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Lait",
+   "product_name_de": "Milch",
+   "product_name_en": "Milk"
+  },
+  {
+   "code": "28126768",
+   "categories": [
+    "en:dairies",
+    "en:milks"
+   ],
+   "quantity": "1500 ml",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 64.8,
+    "energy-kj_100g": 270.0,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 2.2,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.2,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Lait",
+   "product_name_de": "Milch",
+   "product_name_en": "Mlik"
+  },
+  {
+   "code": "4000436107256",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks"
+   ],
+   "brands": [
+    "xx:Ammerländer"
+   ],
+   "nutriments": {
+    "energy-kcal_100g": 68.0,
+    "energy-kj_100g": 283.7,
+    "fat_100g": 3.9,
+    "saturated-fat_100g": 2.5,
+    "carbohydrates_100g": 4.8,
+    "sugars_100g": 4.8,
+    "proteins_100g": 3.4,
+    "salt_100g": 0.0875,
+    "sodium_100g": 0.035
+   },
+   "product_name": "Frische Bio Weidemilch",
+   "product_name_de": "Milch",
+   "product_name_en": "Frische Bio Weidemilch"
+  },
+  {
+   "code": "4016241015259",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks"
+   ],
+   "brands": [
+    "xx:arla"
+   ],
+   "quantity": "500ml",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 69.0,
+    "energy-kj_100g": 289.0,
+    "fat_100g": 4.0,
+    "saturated-fat_100g": 2.7,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.4,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Weide Milch",
+   "product_name_de": "Milch",
+   "product_name_en": "Weide Milch"
+  },
+  {
+   "code": "4018905628591",
+   "brands": [
+    "xx:aro"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 47.0,
+    "energy-kj_100g": 197.0,
+    "fat_100g": 1.5,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.4,
+    "salt_100g": 0.1275,
+    "sodium_100g": 0.051
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch",
+   "product_name_en": "Fettarme H-milch"
+  },
+  {
+   "code": "4040600011941",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks",
+    "en:homogenized-milks",
+    "en:fresh-milks",
+    "en:whole-milks",
+    "en:esl-milks"
+   ],
+   "brands": [
+    "xx:landliebe"
+   ],
+   "quantity": "1,5 l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 65.0,
+    "energy-kj_100g": 272.0,
+    "fat_100g": 3.8,
+    "saturated-fat_100g": 2.6,
+    "carbohydrates_100g": 4.4,
+    "sugars_100g": 4.4,
+    "proteins_100g": 3.3,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "4040900121647",
+   "brands": [
+    "xx:thuringer-land"
+   ],
+   "quantity": "1pcs",
+   "product_name": "milch",
+   "product_name_de": "milch"
+  },
+  {
+   "code": "4046700027042",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks"
+   ],
+   "brands": [
+    "xx:schwarzwaldmilch"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 48.0,
+    "energy-kj_100g": 200.0,
+    "fat_100g": 1.5,
+    "saturated-fat_100g": 1.0,
+    "carbohydrates_100g": 5.0,
+    "sugars_100g": 5.0,
+    "proteins_100g": 3.5,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.12,
+    "sodium_100g": 0.048
+   },
+   "product_name": "Milch",
+   "product_name_en": "H-Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "4056489108603",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks",
+    "en:homogenized-milks",
+    "en:pasteurised-products",
+    "en:uht-milks",
+    "en:whole-milks"
+   ],
+   "brands": [
+    "xx:milbona"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 65.0,
+    "energy-kj_100g": 270.9,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 2.3,
+    "carbohydrates_100g": 4.8,
+    "sugars_100g": 4.8,
+    "proteins_100g": 3.3,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "4061462864803",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks",
+    "en:homogenized-milks",
+    "en:semi-skimmed-milks",
+    "en:fresh-milks",
+    "en:esl-milks"
+   ],
+   "brands": [
+    "xx:Milsani"
+   ],
+   "quantity": "1l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 47.0,
+    "energy-kj_100g": 198.3,
+    "fat_100g": 1.5,
+    "saturated-fat_100g": 1.0,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.5,
+    "salt_100g": 0.09,
+    "sodium_100g": 0.036
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch",
+   "product_name_en": "Frische Fettarme Milch"
+  },
+  {
+   "code": "4063367418655",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks",
+    "en:pasteurised-products",
+    "en:pasteurised-milks",
+    "en:skimmed-milks",
+    "en:pasteurised-skimmed-milk"
+   ],
+   "brands": [
+    "xx:k-classic"
+   ],
+   "quantity": "1000ml",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 35.0,
+    "energy-kj_100g": 150.0,
+    "fat_100g": 0.1,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 5.0,
+    "sugars_100g": 5.0,
+    "proteins_100g": 3.6,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Milch",
+   "product_name_en": "",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "4065400006133",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks"
+   ],
+   "brands": [
+    "xx:joL"
+   ],
+   "quantity": "12pcs",
+   "nutriments": {
+    "energy-kcal_100g": 65.0,
+    "energy-kj_100g": 273.0,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 2.2,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.3,
+    "salt_100g": 0.13,
+    "sodium_100g": 0.052
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "4068134027412",
+   "brands": [
+    "xx:enerbio"
+   ],
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 33.0,
+    "energy-kj_100g": 138.7,
+    "fat_100g": 1.8,
+    "saturated-fat_100g": 0.2,
+    "carbohydrates_100g": 3.3,
+    "sugars_100g": 1.4,
+    "proteins_100g": 0.8,
+    "fiber_100g": 0.3,
+    "salt_100g": 0.1275,
+    "sodium_100g": 0.051
+   },
+   "product_name": "keine Milch",
+   "product_name_de": "keine Milch"
+  },
+  {
+   "code": "4099200403601",
+   "categories": [
+    "en:dairies",
+    "en:milks-liquid-and-powder",
+    "en:milks"
+   ],
+   "brands": [
+    "xx:Milfina"
+   ],
+   "quantity": "1.5l",
+   "product_quantity_unit": "ml",
+   "nutriments": {
+    "energy-kcal_100g": 65.0,
+    "energy-kj_100g": 270.9,
+    "fat_100g": 3.6,
+    "saturated-fat_100g": 2.2,
+    "carbohydrates_100g": 4.9,
+    "sugars_100g": 4.9,
+    "proteins_100g": 3.2,
+    "salt_100g": 0.1,
+    "sodium_100g": 0.04
+   },
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
+   "code": "42454151",
+   "quantity": "1pcs",
+   "nutriments": {
+    "energy-kcal_100g": 71.0,
+    "fat_100g": 1.7,
+    "sugars_100g": 9.8,
+    "salt_100g": 0.25,
+    "sodium_100g": 0.1
+   },
+   "product_name": "Müllermilch Type Salted Caramel Brownie",
+   "product_name_de": "milch",
+   "product_name_en": "Müllermilch Type Salted Caramel Brownie"
+  },
+  {
+   "code": "4250780325220",
+   "quantity": "1pcs",
+   "product_name": "Milch",
+   "product_name_de": "Milch"
+  },
+  {
    "code": "4170000005186",
    "brands": [
     "xx:schokolade"
    ],
+   "quantity": "1pcs",
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 12.160765
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "4260580712687",
@@ -27,8 +3374,7 @@
     "sodium_100g": 0.32
    },
    "product_name": "Pure vegana protein",
-   "product_name_de": "Proteinpulver",
-   "_score": 12.160765
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "5060952359125",
@@ -44,8 +3390,7 @@
     "proteins_100g": 83.3333333333333
    },
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 12.160765
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "8719326331058",
@@ -61,8 +3406,7 @@
     "sodium_100g": 0.2
    },
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 12.160765
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "4061289005496",
@@ -78,11 +3422,15 @@
     "sodium_100g": 0.224
    },
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 12.034396
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "4260644040398",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:Perroulaz Nutrition"
    ],
@@ -99,14 +3447,14 @@
     "sodium_100g": 0.088
    },
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 12.034396
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "4061289005717",
    "brands": [
     "xx:maxi-nutrition"
    ],
+   "quantity": "1pcs",
    "serving_quantity": 30.0,
    "nutriments": {
     "energy-kcal_100g": 392.0,
@@ -121,14 +3469,14 @@
    },
    "product_name": "Proteinpulver",
    "product_name_de": "Proteinpulver",
-   "product_name_en": "MaxWhey vanilla",
-   "_score": 11.698239
+   "product_name_en": "MaxWhey vanilla"
   },
   {
    "code": "4061462186226",
    "brands": [
     "xx:multiform"
    ],
+   "quantity": "2pcs",
    "serving_quantity": 10.0,
    "nutriments": {
     "energy-kcal_100g": 340.0,
@@ -140,8 +3488,7 @@
     "fiber_100g": 23.0
    },
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 11.698239
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "4260562944570",
@@ -163,26 +3510,32 @@
    },
    "product_name": "PROTEINPULVER",
    "product_name_en": "Vegan Protein Chocolate Hazelnut",
-   "product_name_de": "PROTEINPULVER",
-   "_score": 11.698239
+   "product_name_de": "PROTEINPULVER"
   },
   {
    "code": "6097528145102",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
    "brands": [
     "xx:vice-sports"
    ],
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 11.698239
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "4260446289407",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:sinob"
    ],
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 11.595144
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "4260665640478",
@@ -200,14 +3553,20 @@
     "proteins_100g": 75.3333333333333
    },
    "product_name": "Proteinpulver",
-   "product_name_de": "Proteinpulver",
-   "_score": 11.595144
+   "product_name_de": "Proteinpulver"
   },
   {
    "code": "2000000150449",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:bodybuilding-depot"
    ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
    "serving_quantity": 50.0,
    "nutriments": {
     "energy-kcal_100g": 385.0,
@@ -223,14 +3582,20 @@
    },
    "product_name": "WPC-80 Creme-Keks",
    "product_name_en": "",
-   "product_name_de": "WPC-80 Creme-Keks",
-   "_score": 10.790819
+   "product_name_de": "WPC-80 Creme-Keks"
   },
   {
    "code": "7613312320747",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:Migros"
    ],
+   "quantity": "750 g",
+   "product_quantity_unit": "g",
    "serving_quantity": 100.0,
    "nutriments": {
     "energy-kcal_100g": 382.0,
@@ -245,14 +3610,19 @@
    },
    "product_name": "Whey protéines en poudre, Arôme vanille",
    "product_name_en": "Whey protéines en poudre, Arôme vanille",
-   "product_name_de": "Whey Proteinpulver Vanillearoma",
-   "_score": 10.790819
+   "product_name_de": "Whey Proteinpulver Vanillearoma"
   },
   {
    "code": "2000000149700",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements"
+   ],
    "brands": [
     "xx:bodybuilding-depot"
    ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
    "serving_quantity": 50.0,
    "nutriments": {
     "energy-kcal_100g": 387.0,
@@ -268,14 +3638,20 @@
    },
    "product_name": "WPC-80 Vanille LTD Edition",
    "product_name_de": "WPC-80 Vanille LTD Edition",
-   "product_name_en": "",
-   "_score": 10.739824
+   "product_name_en": ""
   },
   {
    "code": "2000000149774",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:bodybuilding-depot"
    ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
    "serving_quantity": 50.0,
    "nutriments": {
     "energy-kcal_100g": 388.0,
@@ -291,14 +3667,22 @@
    },
    "product_name": "WPC-80 neutral",
    "product_name_de": "WPC-80 neutral",
-   "product_name_en": "",
-   "_score": 10.739824
+   "product_name_en": ""
   },
   {
    "code": "2000000149797",
+   "categories": [
+    "en:dairies",
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders",
+    "en:whey-powder"
+   ],
    "brands": [
     "xx:bodybuilding-depot"
    ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
    "serving_quantity": 50.0,
    "nutriments": {
     "energy-kcal_100g": 381.0,
@@ -314,14 +3698,20 @@
    },
    "product_name": "WPC-80 Zimt-Cookies",
    "product_name_en": "",
-   "product_name_de": "WPC-80 Zimt-Cookies",
-   "_score": 10.735233
+   "product_name_de": "WPC-80 Zimt-Cookies"
   },
   {
    "code": "2000000150391",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:bodybuilding-depot"
    ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
    "serving_quantity": 50.0,
    "nutriments": {
     "energy-kcal_100g": 384.0,
@@ -337,14 +3727,20 @@
    },
    "product_name": "WPC-80 Himbeere",
    "product_name_de": "WPC-80 Himbeere",
-   "product_name_en": "",
-   "_score": 10.735233
+   "product_name_en": ""
   },
   {
    "code": "2000000150562",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:bodybuilding-depot"
    ],
+   "quantity": "1 kg",
+   "product_quantity_unit": "g",
    "serving_quantity": 50.0,
    "nutriments": {
     "energy-kcal_100g": 387.0,
@@ -360,11 +3756,15 @@
    },
    "product_name": "WPC-80 Vanille",
    "product_name_de": "WPC-80 Vanille",
-   "product_name_en": "",
-   "_score": 10.735233
+   "product_name_en": ""
   },
   {
    "code": "2200276797910",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:Müller Bio"
    ],
@@ -381,11 +3781,15 @@
     "sodium_100g": 0.0004
    },
    "product_name": "Hanf Proteinpulver",
-   "product_name_de": "Hanf Proteinpulver",
-   "_score": 9.89679
+   "product_name_de": "Hanf Proteinpulver"
   },
   {
    "code": "4260220030805",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:erdschwalbe"
    ],
@@ -402,8 +3806,7 @@
     "sodium_100g": 0.04
    },
    "product_name": "Hanf Proteinpulver",
-   "product_name_de": "Hanf Proteinpulver",
-   "_score": 9.89679
+   "product_name_de": "Hanf Proteinpulver"
   },
   {
    "code": "4270003251242",
@@ -424,14 +3827,20 @@
     "sodium_100g": 0.000333333333333333
    },
    "product_name": "Proteinpulver Cacao",
-   "product_name_de": "Proteinpulver Cacao",
-   "_score": 9.89679
+   "product_name_de": "Proteinpulver Cacao"
   },
   {
    "code": "2200276824494",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:bio-primo"
    ],
+   "quantity": "400g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 420.0,
     "energy-kj_100g": 1774.0,
@@ -445,11 +3854,15 @@
     "sodium_100g": 0.44
    },
    "product_name": "Erbsen Proteinpulver",
-   "product_name_de": "Erbsen Proteinpulver",
-   "_score": 9.798384
+   "product_name_de": "Erbsen Proteinpulver"
   },
   {
    "code": "4270000406997",
+   "categories": [
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:protein-powders"
+   ],
    "brands": [
     "xx:Strive"
    ],
@@ -468,423 +3881,31 @@
    },
    "product_name": "Proteinpulver Ultimate",
    "product_name_de": "Proteinpulver Ultimate",
-   "product_name_en": "Proteinpulver Ultimate",
-   "_score": 9.798384
+   "product_name_en": "Proteinpulver Ultimate"
   },
   {
    "code": "7610491084613",
+   "quantity": "350g",
+   "product_quantity_unit": "g",
    "product_name": "Proteinpulver Kürbiskern",
-   "product_name_de": "Proteinpulver Kürbiskern",
-   "_score": 9.798384
-  },
-  {
-   "code": "4002970001199",
-   "brands": [
-    "xx:heimatgluck"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 95.0,
-    "energy-kj_100g": 397.0,
-    "fat_100g": 2.8,
-    "saturated-fat_100g": 2.0,
-    "carbohydrates_100g": 13.0,
-    "sugars_100g": 12.4,
-    "proteins_100g": 3.8,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4008471486503",
-   "brands": [
-    "xx:Söbbeke"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 99.0,
-    "energy-kj_100g": 416.0,
-    "fat_100g": 3.1,
-    "saturated-fat_100g": 2.0,
-    "carbohydrates_100g": 13.1,
-    "sugars_100g": 13.1,
-    "proteins_100g": 4.4,
-    "fiber_100g": 0.5,
-    "salt_100g": 0.14,
-    "sodium_100g": 0.056
-   },
-   "product_name": "Joghurt",
-   "product_name_en": "",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4008471497448",
-   "brands": [
-    "xx:Söbbecke"
-   ],
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4040600081593",
-   "brands": [
-    "xx:landliebe"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 96.0,
-    "energy-kj_100g": 400.3,
-    "fat_100g": 3.1,
-    "saturated-fat_100g": 2.2,
-    "carbohydrates_100g": 13.0,
-    "sugars_100g": 12.0,
-    "proteins_100g": 3.8,
-    "salt_100g": 0.16,
-    "sodium_100g": 0.064
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4040600125662",
-   "nutriments": {
-    "energy-kcal_100g": 98.0,
-    "energy-kj_100g": 410.8,
-    "fat_100g": 3.2,
-    "saturated-fat_100g": 2.1,
-    "carbohydrates_100g": 13.0,
-    "sugars_100g": 12.0,
-    "proteins_100g": 4.2,
-    "salt_100g": 0.16,
-    "sodium_100g": 0.064
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4056489926276",
-   "brands": [
-    "xx:Pilos"
-   ],
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4061461370466",
-   "brands": [
-    "xx:milsana"
-   ],
-   "serving_quantity": 150.0,
-   "nutriments": {
-    "energy-kcal_100g": 70.0,
-    "energy-kj_100g": 292.7,
-    "fat_100g": 3.5,
-    "saturated-fat_100g": 2.3,
-    "carbohydrates_100g": 5.3,
-    "sugars_100g": 5.3,
-    "proteins_100g": 4.3
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4065400002104",
-   "brands": [
-    "xx:naarmann"
-   ],
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4067517001148",
-   "brands": [
-    "xx:Landliebe"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 93.0,
-    "energy-kj_100g": 378.2,
-    "fat_100g": 3.1,
-    "carbohydrates_100g": 12.0,
-    "proteins_100g": 3.5
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "product_name_en": "Yogurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4260122920099",
-   "brands": [
-    "xx:kaserei-hohenberg"
-   ],
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4260388930009",
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4311501760383",
-   "brands": [
-    "xx:edeka",
-    "xx:Gut und Günstig"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 79.0,
-    "energy-kj_100g": 329.0,
-    "fat_100g": 3.5,
-    "saturated-fat_100g": 2.4,
-    "carbohydrates_100g": 6.2,
-    "sugars_100g": 6.2,
-    "proteins_100g": 5.1,
-    "salt_100g": 0.18,
-    "sodium_100g": 0.072
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4316268502832",
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4337256072755",
-   "brands": [
-    "xx:rewe-bio"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 51.0,
-    "energy-kj_100g": 212.8,
-    "fat_100g": 1.8,
-    "saturated-fat_100g": 1.2,
-    "carbohydrates_100g": 3.8,
-    "sugars_100g": 3.8,
-    "proteins_100g": 4.8,
-    "salt_100g": 0.2,
-    "sodium_100g": 0.08
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4337256539890",
-   "brands": [
-    "xx:ja!"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 61.0,
-    "energy-kj_100g": 256.0,
-    "fat_100g": 1.5,
-    "saturated-fat_100g": 1.0,
-    "carbohydrates_100g": 6.1,
-    "sugars_100g": 6.1,
-    "proteins_100g": 5.0,
-    "salt_100g": 0.18,
-    "sodium_100g": 0.072
-   },
-   "product_name": "Joghurt",
-   "product_name_en": "Fettarmer Joghurt Mild",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "4337256866989",
-   "brands": [
-    "xx:ja"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 53.0592734225621,
-    "energy-kj_100g": 221.9,
-    "fat_100g": 2.0,
-    "saturated-fat_100g": 1.3,
-    "carbohydrates_100g": 3.4,
-    "sugars_100g": 3.4,
-    "proteins_100g": 5.3,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.1275,
-    "sodium_100g": 0.051
-   },
-   "product_name": "joghurt",
-   "product_name_en": "Joghurtzeugnis nach griechischer Art",
-   "product_name_de": "joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "5202234611440",
-   "brands": [
-    "xx:Kri Kri"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 59.0,
-    "energy-kj_100g": 252.0,
-    "fat_100g": 0.0,
-    "saturated-fat_100g": 0.0,
-    "carbohydrates_100g": 4.5,
-    "sugars_100g": 3.5,
-    "proteins_100g": 10.3,
-    "salt_100g": 0.25,
-    "sodium_100g": 0.1
-   },
-   "product_name": "Joghurt",
-   "product_name_en": "mein original griechischer Joghurt 0% Fett",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "73681021",
-   "brands": [
-    "xx:Rewe bio"
-   ],
-   "serving_quantity": 500.0,
-   "nutriments": {
-    "energy-kcal_100g": 51.0,
-    "energy-kj_100g": 212.8,
-    "fat_100g": 1.8,
-    "saturated-fat_100g": 1.2,
-    "carbohydrates_100g": 3.8,
-    "sugars_100g": 1.8,
-    "proteins_100g": 4.8,
-    "salt_100g": 0.18,
-    "sodium_100g": 0.072
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "7610100725265",
-   "brands": [
-    "xx:nestle"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 117.0,
-    "energy-kj_100g": 478.5,
-    "fat_100g": 4.6,
-    "saturated-fat_100g": 2.69,
-    "carbohydrates_100g": 13.6,
-    "sugars_100g": 13.0,
-    "proteins_100g": 4.3,
-    "fiber_100g": 0.5,
-    "salt_100g": 0.08,
-    "sodium_100g": 0.032
-   },
-   "product_name": "Bananasplit",
-   "product_name_en": "Yogurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "7622300220938",
-   "brands": [
-    "xx:philadelphia"
-   ],
-   "serving_quantity": 30.0,
-   "nutriments": {
-    "energy-kcal_100g": 158.0,
-    "energy-kj_100g": 673.0,
-    "fat_100g": 12.0,
-    "saturated-fat_100g": 7.9,
-    "carbohydrates_100g": 5.0,
-    "sugars_100g": 5.0,
-    "proteins_100g": 7.3,
-    "fiber_100g": 0.4,
-    "salt_100g": 0.78,
-    "sodium_100g": 0.312
-   },
-   "product_name": "Yogourt",
-   "product_name_de": "Joghurt",
-   "product_name_en": "Yogurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "7640114391095",
-   "brands": [
-    "xx:Stössi"
-   ],
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "9007833008716",
-   "product_name": "joghurt",
-   "product_name_de": "joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "9010158016267",
-   "brands": [
-    "xx:clever"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 124.0,
-    "energy-kj_100g": 516.0,
-    "fat_100g": 10.0,
-    "saturated-fat_100g": 6.7,
-    "carbohydrates_100g": 4.0,
-    "sugars_100g": 4.0,
-    "proteins_100g": 4.6,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "product_name_en": "Joghurt Griechische Art",
-   "_score": 6.170306
-  },
-  {
-   "code": "9066001389804",
-   "brands": [
-    "xx:bergbauern"
-   ],
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
-  },
-  {
-   "code": "9100000022857",
-   "brands": [
-    "xx:Spar"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 43.0,
-    "energy-kj_100g": 181.5,
-    "fat_100g": 1.0,
-    "saturated-fat_100g": 0.6,
-    "carbohydrates_100g": 4.2,
-    "sugars_100g": 4.2,
-    "proteins_100g": 4.3,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Joghurt",
-   "product_name_de": "Joghurt",
-   "_score": 6.170306
+   "product_name_de": "Proteinpulver Kürbiskern"
   },
   {
    "code": "4008713713299",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars",
+    "en:fruits-cereal-bars",
+    "en:banana-cereal-bars"
+   ],
    "brands": [
     "xx:K Classic",
     "xx:Kaufland"
    ],
+   "quantity": "8pcs",
    "nutriments": {
     "energy-kcal_100g": 429.0,
     "energy-kj_100g": 1805.7,
@@ -899,8 +3920,7 @@
    },
    "product_name": "müsliriegel",
    "product_name_de": "müsliriegel",
-   "product_name_en": "",
-   "_score": 10.726882
+   "product_name_en": ""
   },
   {
    "code": "4011800001728",
@@ -921,20 +3941,20 @@
    },
    "product_name": "Müsliriegel",
    "product_name_de": "Müsliriegel",
-   "product_name_en": "Müsliriegel",
-   "_score": 10.726882
+   "product_name_en": "Müsliriegel"
   },
   {
    "code": "4099200164922",
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.726882
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4311501615171",
    "brands": [
     "xx:edeka"
    ],
+   "quantity": "8 x 25 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 379.0,
     "energy-kj_100g": 1565.2,
@@ -947,14 +3967,24 @@
     "sodium_100g": 0.14
    },
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.726882
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "20223236",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:cereal-bars-with-nuts",
+    "en:cereal-bars-with-hazelnuts",
+    "en:cereal-bar-with-almonds-or-hazelnuts"
+   ],
    "brands": [
     "xx:Delicia"
    ],
+   "quantity": "200g",
+   "product_quantity_unit": "g",
    "serving_quantity": 25.0,
    "nutriments": {
     "energy-kcal_100g": 408.0,
@@ -969,14 +3999,21 @@
     "sodium_100g": 0.032
    },
    "product_name": "",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.677763
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4011800524210",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars"
+   ],
    "brands": [
     "xx:Corny"
    ],
+   "quantity": "150g",
+   "product_quantity_unit": "g",
    "serving_quantity": 25.0,
    "nutriments": {
     "energy-kcal_100g": 448.0,
@@ -992,14 +4029,22 @@
    },
    "product_name": "müsliriegel",
    "product_name_de": "müsliriegel",
-   "product_name_en": "Strawberry-Jogurt",
-   "_score": 10.677763
+   "product_name_en": "Strawberry-Jogurt"
   },
   {
    "code": "4306188017448",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
    "brands": [
     "xx:jeden-tag"
    ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 442.0,
     "energy-kj_100g": 1812.2,
@@ -1012,14 +4057,23 @@
     "sodium_100g": 0.09
    },
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.677763
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4311501761168",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars",
+    "en:fruits-cereal-bars",
+    "en:banana-cereal-bars"
+   ],
    "brands": [
     "xx:gut-gunstig"
    ],
+   "quantity": "1pcs",
    "serving_quantity": 25.0,
    "nutriments": {
     "energy-kcal_100g": 438.0,
@@ -1034,8 +4088,7 @@
     "sodium_100g": 0.16
    },
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.677763
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4008713714067",
@@ -1053,23 +4106,39 @@
     "fiber_100g": 4.1
    },
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.625403
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4061459728682",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
    "brands": [
     "xx:golden-bridge"
    ],
+   "quantity": "8pcs",
    "product_name": "müsliriegel",
-   "product_name_de": "müsliriegel",
-   "_score": 10.625403
+   "product_name_de": "müsliriegel"
   },
   {
    "code": "4063367002892",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:fruits-cereal-bars",
+    "en:strawberry-cereal-bars"
+   ],
    "brands": [
     "xx:k-classic"
    ],
+   "quantity": "200gram",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 396.0,
     "energy-kj_100g": 1663.5,
@@ -1084,14 +4153,23 @@
    },
    "product_name": "müsliriegel",
    "product_name_de": "müsliriegel",
-   "product_name_en": "MÜSLIRIEGEL",
-   "_score": 10.625403
+   "product_name_en": "MÜSLIRIEGEL"
   },
   {
    "code": "9010437007603",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:mueslis"
+   ],
    "brands": [
     "xx:clever"
    ],
+   "quantity": "8pcs",
    "nutriments": {
     "energy-kcal_100g": 411.0,
     "energy-kj_100g": 1728.0,
@@ -1104,8 +4182,7 @@
     "sodium_100g": 0.088
    },
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.625403
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4011800002855",
@@ -1127,8 +4204,7 @@
    },
    "product_name": "Müsliriegel",
    "product_name_de": "Müsliriegel",
-   "product_name_en": "Müsliriegel",
-   "_score": 10.558659
+   "product_name_en": "Müsliriegel"
   },
   {
    "code": "4056631000014",
@@ -1147,14 +4223,22 @@
     "sodium_100g": 0.04
    },
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.558659
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4306188047261",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
    "brands": [
     "xx:jeden-tag"
    ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 446.0,
     "energy-kj_100g": 1871.0,
@@ -1167,15 +4251,22 @@
     "sodium_100g": 0.2
    },
    "product_name": "Müsliriegel",
-   "product_name_de": "Müsliriegel",
-   "_score": 10.558659
+   "product_name_de": "Müsliriegel"
   },
   {
    "code": "4056631000038",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars"
+   ],
    "brands": [
     "xx:muslir-schwangerschaft-beeren-mix",
     "xx:profutura-mama"
    ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
    "serving_quantity": 40.0,
    "nutriments": {
     "energy-kcal_100g": 385.0,
@@ -1190,14 +4281,21 @@
     "sodium_100g": 0.06
    },
    "product_name": "Profutura Mama Müsliriegel für Schwangere Beeren-Mix 200g",
-   "product_name_de": "Profutura Mama Müsliriegel für Schwangere Beeren-Mix 200g",
-   "_score": 9.69505
+   "product_name_de": "Profutura Mama Müsliriegel für Schwangere Beeren-Mix 200g"
   },
   {
    "code": "4056631000090",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars"
+   ],
    "brands": [
     "xx:milupa"
    ],
+   "quantity": "40 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kj_100g": 1558.0,
     "fat_100g": 7.7,
@@ -1208,14 +4306,22 @@
     "sodium_100g": 0.04
    },
    "product_name": "Profutura mama Beeren Mix",
-   "product_name_de": "Profutura mama Beeren Mix",
-   "_score": 9.69505
+   "product_name_de": "Profutura mama Beeren Mix"
   },
   {
    "code": "20104214",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:fruits-cereal-bars"
+   ],
    "brands": [
     "xx:crownfield"
    ],
+   "quantity": "200g",
+   "product_quantity_unit": "g",
    "serving_quantity": 25.0,
    "nutriments": {
     "energy-kcal_100g": 356.0,
@@ -1231,16 +4337,30 @@
    },
    "product_name": "Musli bar apple",
    "product_name_de": "Müsliriegel Apfel",
-   "product_name_en": "Musli bar apple",
-   "_score": 8.729854
+   "product_name_en": "Musli bar apple"
   },
   {
    "code": "20142186",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:mueslis",
+    "en:bircher-style-mueslis",
+    "en:cereals-with-nuts",
+    "en:crunchy-cereal-clusters",
+    "en:cereal-clusters-with-nuts"
+   ],
    "brands": [
     "xx:Bell Deutschland GmbH & Co. KG",
     "xx:Granola",
     "xx:Lidl"
    ],
+   "quantity": "175 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 388.0,
     "energy-kj_100g": 1627.0,
@@ -1254,14 +4374,30 @@
     "sodium_100g": 0.192
    },
    "product_name": "Müsliriegel Haselnuss",
-   "product_name_de": "Müsliriegel Haselnuss",
-   "_score": 8.729854
+   "product_name_de": "Müsliriegel Haselnuss"
   },
   {
    "code": "20223120",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:sweet-snacks",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:bars",
+    "en:chocolate-cereals",
+    "en:mueslis",
+    "en:cereal-bars",
+    "en:mueslis-with-chocolate"
+   ],
    "brands": [
     "xx:Delicia"
    ],
+   "quantity": "200 g (8 x 25 g)",
+   "product_quantity_unit": "g",
    "serving_quantity": 25.0,
    "nutriments": {
     "energy-kcal_100g": 408.0,
@@ -1276,16 +4412,23 @@
     "sodium_100g": 0.016
    },
    "product_name": "Müsliriegel -Schoko",
-   "product_name_de": "Müsliriegel -Schoko",
-   "_score": 8.729854
+   "product_name_de": "Müsliriegel -Schoko"
   },
   {
    "code": "26129495",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars"
+   ],
    "brands": [
     "xx:DE-VAU-GE",
     "xx:Granola",
     "xx:Penny"
    ],
+   "quantity": "200 g",
+   "product_quantity_unit": "g",
    "serving_quantity": 25.0,
    "nutriments": {
     "energy-kcal_100g": 473.0,
@@ -1300,14 +4443,22 @@
     "sodium_100g": 0.352
    },
    "product_name": "Müsliriegel Erdnuss",
-   "product_name_de": "Müsliriegel Erdnuss",
-   "_score": 8.729854
+   "product_name_de": "Müsliriegel Erdnuss"
   },
   {
    "code": "4008713713282",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
    "brands": [
     "xx:k-classic"
    ],
+   "quantity": "200 g (8x25g)",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 436.0,
     "energy-kj_100g": 1831.7,
@@ -1322,15 +4473,23 @@
    },
    "product_name": "Schoko Müsliriegel",
    "product_name_de": "Schoko Müsliriegel",
-   "product_name_en": "Schoko Müsli Riegel",
-   "_score": 8.729854
+   "product_name_en": "Schoko Müsli Riegel"
   },
   {
    "code": "4056489204060",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
    "brands": [
     "xx:crownfield",
     "xx:Lidl"
    ],
+   "quantity": "200g",
+   "product_quantity_unit": "g",
    "serving_quantity": 25.0,
    "nutriments": {
     "energy-kcal_100g": 349.0,
@@ -1346,11 +4505,17 @@
    },
    "product_name": "Müsliriegel Schokolade",
    "product_name_de": "Müsliriegel Schokolade",
-   "product_name_en": "Muesli Bar Chocolate with Sweetener",
-   "_score": 8.729854
+   "product_name_en": "Muesli Bar Chocolate with Sweetener"
   },
   {
    "code": "4311501133262",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
    "brands": [
     "xx:edeka"
    ],
@@ -1369,15 +4534,22 @@
    },
    "product_name": "Müsliriegel Schokolade",
    "product_name_en": "Müsli Riegel Schokolade",
-   "product_name_de": "Müsliriegel Schokolade",
-   "_score": 8.729854
+   "product_name_de": "Müsliriegel Schokolade"
   },
   {
    "code": "4311501734001",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
    "brands": [
     "xx:edeka",
     "xx:gut-gunstig"
    ],
+   "quantity": "8pcs",
    "nutriments": {
     "energy-kcal_100g": 421.0,
     "energy-kj_100g": 1771.0,
@@ -1392,2069 +4564,41 @@
     "alcohol_100g": 0.0
    },
    "product_name": "Müsliriegel Schoko",
-   "product_name_de": "Müsliriegel Schoko",
-   "_score": 8.729854
-  },
-  {
-   "code": "00005552",
-   "brands": [
-    "xx:thorsten"
-   ],
-   "product_name": "milch",
-   "product_name_de": "milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "0093302330197",
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "01001001",
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "0607830814311",
-   "product_name": "milch",
-   "product_name_de": "milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "20304188",
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "20986483",
-   "brands": [
-    "xx:lidl"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 46.0,
-    "energy-kj_100g": 194.9,
-    "fat_100g": 1.5,
-    "saturated-fat_100g": 0.9,
-    "carbohydrates_100g": 4.8,
-    "sugars_100g": 4.8,
-    "proteins_100g": 3.4,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Latte parzialmente scremato",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "21810831",
-   "brands": [
-    "xx:penny"
-   ],
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "2303915007088",
-   "brands": [
-    "xx:VollCorner Bionarkt"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 348.0,
-    "energy-kj_100g": 1432.1,
-    "fat_100g": 28.0,
-    "saturated-fat_100g": 0.0,
-    "carbohydrates_100g": 1.3,
-    "sugars_100g": 1.3,
-    "proteins_100g": 22.0,
-    "salt_100g": 1.575,
-    "sodium_100g": 0.63
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "26179247",
-   "brands": [
-    "xx:Milprima"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 47.0,
-    "energy-kj_100g": 198.3,
-    "fat_100g": 1.5,
-    "saturated-fat_100g": 1.0,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.5,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "product_name_en": "Haltbare fettarme Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "28125563",
-   "brands": [
-    "xx:milfina"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 55.8,
-    "energy-kj_100g": 230.0,
-    "fat_100g": 2.6,
-    "saturated-fat_100g": 1.6,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.2,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Lait",
-   "product_name_de": "Milch",
-   "product_name_en": "Milk",
-   "_score": 6.9563026
-  },
-  {
-   "code": "28126768",
-   "serving_quantity": 250.0,
-   "nutriments": {
-    "energy-kcal_100g": 64.8,
-    "energy-kj_100g": 270.0,
-    "fat_100g": 3.6,
-    "saturated-fat_100g": 2.2,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.2,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Lait",
-   "product_name_de": "Milch",
-   "product_name_en": "Mlik",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4000436107256",
-   "brands": [
-    "xx:Ammerländer"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 68.0,
-    "energy-kj_100g": 283.7,
-    "fat_100g": 3.9,
-    "saturated-fat_100g": 2.5,
-    "carbohydrates_100g": 4.8,
-    "sugars_100g": 4.8,
-    "proteins_100g": 3.4,
-    "salt_100g": 0.0875,
-    "sodium_100g": 0.035
-   },
-   "product_name": "Frische Bio Weidemilch",
-   "product_name_de": "Milch",
-   "product_name_en": "Frische Bio Weidemilch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4016241015259",
-   "brands": [
-    "xx:arla"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 69.0,
-    "energy-kj_100g": 289.0,
-    "fat_100g": 4.0,
-    "saturated-fat_100g": 2.7,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.4,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Weide Milch",
-   "product_name_de": "Milch",
-   "product_name_en": "Weide Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4018905628591",
-   "brands": [
-    "xx:aro"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 47.0,
-    "energy-kj_100g": 197.0,
-    "fat_100g": 1.5,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.4,
-    "salt_100g": 0.1275,
-    "sodium_100g": 0.051
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "product_name_en": "Fettarme H-milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4040600011941",
-   "brands": [
-    "xx:landliebe"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 65.0,
-    "energy-kj_100g": 272.0,
-    "fat_100g": 3.8,
-    "saturated-fat_100g": 2.6,
-    "carbohydrates_100g": 4.4,
-    "sugars_100g": 4.4,
-    "proteins_100g": 3.3,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4040900121647",
-   "brands": [
-    "xx:thuringer-land"
-   ],
-   "product_name": "milch",
-   "product_name_de": "milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4046700027042",
-   "brands": [
-    "xx:schwarzwaldmilch"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 48.0,
-    "energy-kj_100g": 200.0,
-    "fat_100g": 1.5,
-    "saturated-fat_100g": 1.0,
-    "carbohydrates_100g": 5.0,
-    "sugars_100g": 5.0,
-    "proteins_100g": 3.5,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.12,
-    "sodium_100g": 0.048
-   },
-   "product_name": "Milch",
-   "product_name_en": "H-Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4056489108603",
-   "brands": [
-    "xx:milbona"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 65.0,
-    "energy-kj_100g": 270.9,
-    "fat_100g": 3.6,
-    "saturated-fat_100g": 2.3,
-    "carbohydrates_100g": 4.8,
-    "sugars_100g": 4.8,
-    "proteins_100g": 3.3,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4061462864803",
-   "brands": [
-    "xx:Milsani"
-   ],
-   "serving_quantity": 250.0,
-   "nutriments": {
-    "energy-kcal_100g": 47.0,
-    "energy-kj_100g": 198.3,
-    "fat_100g": 1.5,
-    "saturated-fat_100g": 1.0,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.5,
-    "salt_100g": 0.09,
-    "sodium_100g": 0.036
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "product_name_en": "Frische Fettarme Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4063367418655",
-   "brands": [
-    "xx:k-classic"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 35.0,
-    "energy-kj_100g": 150.0,
-    "fat_100g": 0.1,
-    "saturated-fat_100g": 0.0,
-    "carbohydrates_100g": 5.0,
-    "sugars_100g": 5.0,
-    "proteins_100g": 3.6,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Milch",
-   "product_name_en": "",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4065400006133",
-   "brands": [
-    "xx:joL"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 65.0,
-    "energy-kj_100g": 273.0,
-    "fat_100g": 3.6,
-    "saturated-fat_100g": 2.2,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.3,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4068134027412",
-   "brands": [
-    "xx:enerbio"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 33.0,
-    "energy-kj_100g": 138.7,
-    "fat_100g": 1.8,
-    "saturated-fat_100g": 0.2,
-    "carbohydrates_100g": 3.3,
-    "sugars_100g": 1.4,
-    "proteins_100g": 0.8,
-    "fiber_100g": 0.3,
-    "salt_100g": 0.1275,
-    "sodium_100g": 0.051
-   },
-   "product_name": "keine Milch",
-   "product_name_de": "keine Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4099200403601",
-   "brands": [
-    "xx:Milfina"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 65.0,
-    "energy-kj_100g": 270.9,
-    "fat_100g": 3.6,
-    "saturated-fat_100g": 2.2,
-    "carbohydrates_100g": 4.9,
-    "sugars_100g": 4.9,
-    "proteins_100g": 3.2,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "42454151",
-   "nutriments": {
-    "energy-kcal_100g": 71.0,
-    "fat_100g": 1.7,
-    "sugars_100g": 9.8,
-    "salt_100g": 0.25,
-    "sodium_100g": 0.1
-   },
-   "product_name": "Müllermilch Type Salted Caramel Brownie",
-   "product_name_de": "milch",
-   "product_name_en": "Müllermilch Type Salted Caramel Brownie",
-   "_score": 6.9563026
-  },
-  {
-   "code": "4250780325220",
-   "product_name": "Milch",
-   "product_name_de": "Milch",
-   "_score": 6.9563026
-  },
-  {
-   "code": "0433718501068",
-   "brands": [
-    "xx:kaufland"
-   ],
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "3664346307673",
-   "nutriments": {
-    "energy-kcal_100g": 380.0,
-    "energy-kj_100g": 1601.6,
-    "fat_100g": 3.0,
-    "saturated-fat_100g": 1.4,
-    "carbohydrates_100g": 81.0,
-    "sugars_100g": 78.0,
-    "proteins_100g": 4.0,
-    "fiber_100g": 5.7,
-    "salt_100g": 0.34,
-    "sodium_100g": 0.136
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4001743047044",
-   "brands": [
-    "xx:bensdorp"
-   ],
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4045317054304",
-   "nutriments": {
-    "energy-kcal_100g": 71.0,
-    "energy-kj_100g": 296.7,
-    "fat_100g": 2.0,
-    "saturated-fat_100g": 1.3,
-    "carbohydrates_100g": 9.5,
-    "sugars_100g": 9.4,
-    "proteins_100g": 3.6,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Der Kakao",
-   "product_name_de": "Der Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4045317058081",
-   "brands": [
-    "xx:Baären Marke"
-   ],
-   "serving_quantity": 500.0,
-   "nutriments": {
-    "energy-kcal_100g": 71.0,
-    "energy-kj_100g": 298.4,
-    "fat_100g": 2.0,
-    "saturated-fat_100g": 1.3,
-    "carbohydrates_100g": 9.6,
-    "sugars_100g": 9.5,
-    "proteins_100g": 3.6
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4061459891959",
-   "brands": [
-    "xx:Bella"
-   ],
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4063367185526",
-   "brands": [
-    "xx:bio"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 407.0,
-    "energy-kj_100g": 1745.0,
-    "fat_100g": 21.0,
-    "saturated-fat_100g": 13.0,
-    "carbohydrates_100g": 19.0,
-    "sugars_100g": 0.5,
-    "proteins_100g": 22.0,
-    "fiber_100g": 27.0,
-    "salt_100g": 0.05,
-    "sodium_100g": 0.02
-   },
-   "product_name": "Kakao",
-   "product_name_en": "Kakao schwach entölt",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4260348157200",
-   "brands": [
-    "xx:bio-so"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 386.0,
-    "energy-kj_100g": 1615.0,
-    "fat_100g": 21.0,
-    "saturated-fat_100g": 13.2,
-    "carbohydrates_100g": 12.4,
-    "sugars_100g": 0.3,
-    "proteins_100g": 22.3,
-    "salt_100g": 0.01,
-    "sodium_100g": 0.004
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4262373865488",
-   "brands": [
-    "xx:capi-cones"
-   ],
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "4337185372971",
-   "brands": [
-    "xx:kaufland"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 360.0,
-    "energy-kj_100g": 1266.6,
-    "fat_100g": 21.0,
-    "saturated-fat_100g": 13.0,
-    "carbohydrates_100g": 8.8,
-    "sugars_100g": 0.5,
-    "proteins_100g": 20.0
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "7610807015010",
-   "brands": [
-    "xx:coop",
-    "xx:Naturaplan"
-   ],
-   "serving_quantity": 10.0,
-   "nutriments": {
-    "energy-kcal_100g": 352.0,
-    "energy-kj_100g": 1470.0,
-    "fat_100g": 12.0,
-    "saturated-fat_100g": 7.0,
-    "carbohydrates_100g": 19.0,
-    "sugars_100g": 0.0,
-    "proteins_100g": 26.0,
-    "fiber_100g": 32.0,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Cacao maigre",
-   "product_name_de": "Kakao",
-   "product_name_en": "Cacao",
-   "_score": 7.838916
-  },
-  {
-   "code": "8601346322379",
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "product_name_en": "Kakao Suchard",
-   "_score": 7.838916
-  },
-  {
-   "code": "8711000487808",
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "9000331606200",
-   "brands": [
-    "xx:Manner"
-   ],
-   "serving_quantity": 200.0,
-   "nutriments": {
-    "energy-kcal_100g": 393.0,
-    "energy-kj_100g": 1655.0,
-    "fat_100g": 1.9,
-    "saturated-fat_100g": 1.1,
-    "carbohydrates_100g": 84.0,
-    "sugars_100g": 75.0,
-    "proteins_100g": 6.3,
-    "salt_100g": 0.03,
-    "sodium_100g": 0.012
-   },
-   "product_name": "Kakao",
-   "product_name_en": "",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "9012500000337",
-   "brands": [
-    "xx:Clio"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 349.0,
-    "energy-kj_100g": 1457.0,
-    "fat_100g": 21.0,
-    "carbohydrates_100g": 18.0,
-    "sugars_100g": 2.2,
-    "proteins_100g": 22.0
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "90440137",
-   "brands": [
-    "xx:Schärdinger"
-   ],
-   "serving_quantity": 500.0,
-   "nutriments": {
-    "energy-kcal_100g": 82.0,
-    "energy-kj_100g": 343.0,
-    "fat_100g": 3.6,
-    "saturated-fat_100g": 2.5,
-    "carbohydrates_100g": 8.6,
-    "sugars_100g": 8.4,
-    "proteins_100g": 3.5,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.12,
-    "sodium_100g": 0.048,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "9066001419907",
-   "brands": [
-    "xx:tirol-milch"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 82.0,
-    "energy-kj_100g": 344.0,
-    "fat_100g": 3.6,
-    "saturated-fat_100g": 2.3,
-    "carbohydrates_100g": 8.7,
-    "sugars_100g": 8.4,
-    "proteins_100g": 3.5,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "kakao",
-   "product_name_de": "kakao",
-   "_score": 7.838916
-  },
-  {
-   "code": "20240172",
-   "brands": [
-    "xx:delicia"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 554.0,
-    "energy-kj_100g": 2312.0,
-    "fat_100g": 33.0,
-    "saturated-fat_100g": 23.0,
-    "carbohydrates_100g": 58.0,
-    "sugars_100g": 39.0,
-    "proteins_100g": 4.5,
-    "fiber_100g": 3.4
-   },
-   "product_name": "KAKAO",
-   "product_name_de": "KAKAO",
-   "_score": 7.8202477
-  },
-  {
-   "code": "25805413",
-   "brands": [
-    "xx:penny"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 378.0,
-    "energy-kj_100g": 1599.9,
-    "fat_100g": 3.1,
-    "saturated-fat_100g": 1.4,
-    "carbohydrates_100g": 79.9,
-    "sugars_100g": 78.0,
-    "proteins_100g": 4.5,
-    "fiber_100g": 6.3,
-    "salt_100g": 0.0,
-    "sodium_100g": 0.0
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "product_name_en": "",
-   "_score": 7.8202477
-  },
-  {
-   "code": "3664346307703",
-   "brands": [
-    "xx:benco"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 380.0,
-    "energy-kj_100g": 1610.0,
-    "fat_100g": 3.0,
-    "saturated-fat_100g": 1.4,
-    "carbohydrates_100g": 81.0,
-    "sugars_100g": 78.0,
-    "proteins_100g": 4.0,
-    "fiber_100g": 5.7,
-    "salt_100g": 0.34,
-    "sodium_100g": 0.136,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "product_name_en": "Benco",
-   "_score": 7.8202477
-  },
-  {
-   "code": "3664346340571",
-   "brands": [
-    "xx:suchard express"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 384.0,
-    "energy-kj_100g": 1618.6,
-    "fat_100g": 3.0,
-    "carbohydrates_100g": 82.0,
-    "sugars_100g": 79.0,
-    "proteins_100g": 4.0,
-    "fiber_100g": 5.7,
-    "salt_100g": 0.34,
-    "sodium_100g": 0.136
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.8202477
-  },
-  {
-   "code": "4000539106040",
-   "brands": [
-    "xx:lindt"
-   ],
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.8202477
-  },
-  {
-   "code": "4002309015217",
-   "brands": [
-    "xx:suchard express"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 388.0,
-    "energy-kj_100g": 1607.0,
-    "fat_100g": 22.0,
-    "saturated-fat_100g": 14.0,
-    "carbohydrates_100g": 10.0,
-    "sugars_100g": 0.9,
-    "proteins_100g": 23.0,
-    "fiber_100g": 29.0,
-    "salt_100g": 0.03,
-    "sodium_100g": 0.012
-   },
-   "product_name": "Kakao",
-   "product_name_en": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.8202477
-  },
-  {
-   "code": "4002309015279",
-   "brands": [
-    "xx:Suchard"
-   ],
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "product_name_en": "Kakao Suchard",
-   "_score": 7.8202477
-  },
-  {
-   "code": "4014400926934",
-   "brands": [
-    "xx:Van Delden"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 383.0,
-    "energy-kj_100g": 1611.8,
-    "fat_100g": 3.1,
-    "saturated-fat_100g": 1.4,
-    "carbohydrates_100g": 80.6,
-    "sugars_100g": 78.7,
-    "proteins_100g": 4.5,
-    "fiber_100g": 6.3,
-    "salt_100g": 0.1275,
-    "sodium_100g": 0.051
-   },
-   "product_name": "Kakao",
-   "product_name_de": "Kakao",
-   "_score": 7.8202477
-  },
-  {
-   "code": "20707569",
-   "brands": [
-    "xx:penny-ready"
-   ],
-   "serving_quantity": 250.0,
-   "nutriments": {
-    "energy-kcal_100g": 57.0,
-    "energy-kj_100g": 239.0,
-    "fat_100g": 1.3,
-    "saturated-fat_100g": 0.9,
-    "carbohydrates_100g": 8.6,
-    "sugars_100g": 8.6,
-    "proteins_100g": 2.6,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.18,
-    "sodium_100g": 0.072
-   },
-   "product_name": "Caffè Latte - Cappuccino",
-   "product_name_de": "Caffè Latte - Cappuccino",
-   "_score": 10.750639
-  },
-  {
-   "code": "29033973",
-   "brands": [
-    "xx:combo"
-   ],
-   "serving_quantity": 150.0,
-   "nutriments": {
-    "energy-kcal_100g": 35.0,
-    "energy-kj_100g": 149.0,
-    "fat_100g": 1.2,
-    "saturated-fat_100g": 1.1,
-    "carbohydrates_100g": 5.0,
-    "sugars_100g": 3.7,
-    "proteins_100g": 1.0,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 10.739824
-  },
-  {
-   "code": "4047247382120",
-   "brands": [
-    "xx:Moreno"
-   ],
-   "serving_quantity": 14.0,
-   "product_name": "Cappuccino caramel",
-   "product_name_de": "Cappuccino caramel",
-   "_score": 9.3323765
-  },
-  {
-   "code": "7613036306294",
-   "brands": [
-    "xx:nescafe",
-    "xx:Nescafé Dolce Gusto"
-   ],
-   "serving_quantity": 240.0,
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "product_name_en": "Cappuccino",
-   "_score": 9.3323765
-  },
-  {
-   "code": "4316268595407",
-   "brands": [
-    "xx:Cafèt",
-    "xx:Netto Marken-Discount"
-   ],
-   "serving_quantity": 15.0,
-   "nutriments": {
-    "energy-kcal_100g": 430.0,
-    "energy-kj_100g": 1811.0,
-    "fat_100g": 13.0,
-    "saturated-fat_100g": 12.0,
-    "carbohydrates_100g": 67.0,
-    "sugars_100g": 51.0,
-    "proteins_100g": 10.0,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.8,
-    "sodium_100g": 0.32
-   },
-   "product_name": "Typ Cappuccino Classico",
-   "product_name_de": "Typ Cappuccino Classico",
-   "_score": 9.315654
-  },
-  {
-   "code": "20941109",
-   "brands": [
-    "xx:Lidl"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 382.4,
-    "energy-kj_100g": 1563.1,
-    "fat_100g": 15.0,
-    "saturated-fat_100g": 13.0,
-    "carbohydrates_100g": 50.0,
-    "sugars_100g": 34.0,
-    "proteins_100g": 9.3,
-    "fiber_100g": 0.0,
-    "salt_100g": 2.89,
-    "sodium_100g": 1.156
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "product_name_en": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4002720012000",
-   "brands": [
-    "xx:melitta"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 411.0,
-    "energy-kj_100g": 1697.5,
-    "fat_100g": 10.5,
-    "saturated-fat_100g": 10.2,
-    "carbohydrates_100g": 70.1,
-    "sugars_100g": 55.9,
-    "proteins_100g": 6.9,
-    "salt_100g": 1.0,
-    "sodium_100g": 0.4
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4017194432216",
-   "brands": [
-    "xx:Schrozberger Milchbauern"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 75.0,
-    "energy-kj_100g": 305.45,
-    "fat_100g": 3.5,
-    "saturated-fat_100g": 2.2,
-    "carbohydrates_100g": 7.1,
-    "sugars_100g": 6.7,
-    "proteins_100g": 3.25,
-    "salt_100g": 0.12,
-    "sodium_100g": 0.048
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4051895030647",
-   "brands": [
-    "xx:Fresubin"
-   ],
-   "serving_quantity": 200.0,
-   "nutriments": {
-    "energy-kcal_100g": 100.0,
-    "energy-kj_100g": 420.0,
-    "fat_100g": 3.9,
-    "saturated-fat_100g": 0.3,
-    "carbohydrates_100g": 10.9,
-    "sugars_100g": 2.5,
-    "proteins_100g": 5.0,
-    "fiber_100g": 0.75,
-    "salt_100g": 0.725,
-    "sodium_100g": 0.29,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4056489671398",
-   "brands": [
-    "xx:milbona"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 59.0,
-    "energy-kj_100g": 248.0,
-    "fat_100g": 1.3,
-    "saturated-fat_100g": 0.8,
-    "carbohydrates_100g": 8.6,
-    "sugars_100g": 8.5,
-    "proteins_100g": 3.0,
-    "salt_100g": 0.18,
-    "sodium_100g": 0.072
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4068706575013",
-   "brands": [
-    "xx:barissimo"
-   ],
-   "serving_quantity": 250.0,
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4260171022218",
-   "brands": [
-    "xx:Precon"
-   ],
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4311501158708",
-   "brands": [
-    "xx:edeka"
-   ],
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "4337256002394",
-   "brands": [
-    "xx:JA!"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 36.0,
-    "energy-kj_100g": 149.5,
-    "fat_100g": 1.1,
-    "saturated-fat_100g": 1.0,
-    "carbohydrates_100g": 5.6,
-    "sugars_100g": 3.2,
-    "proteins_100g": 0.8,
-    "salt_100g": 0.26,
-    "sodium_100g": 0.104
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "5060428438187",
-   "brands": [
-    "xx:convar"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 327.0,
-    "energy-kj_100g": 1309.0,
-    "fat_100g": 0.0,
-    "saturated-fat_100g": 0.0,
-    "carbohydrates_100g": 62.0,
-    "sugars_100g": 37.0,
-    "proteins_100g": 15.0,
-    "salt_100g": 1.0,
-    "sodium_100g": 0.4
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "7610900227976",
-   "brands": [
-    "xx:emmi",
-    "xx:Republic of blends"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 61.6104,
-    "energy-kj_100g": 258.0,
-    "fat_100g": 1.2,
-    "saturated-fat_100g": 0.7,
-    "carbohydrates_100g": 9.5,
-    "sugars_100g": 9.1,
-    "proteins_100g": 2.9,
-    "fiber_100g": 0.05,
-    "salt_100g": 0.08,
-    "sodium_100g": 0.032,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "",
-   "product_name_de": "Cappuccino",
-   "product_name_en": "",
-   "_score": 9.292995
-  },
-  {
-   "code": "8711000300008",
-   "brands": [
-    "xx:Senseo"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 37.0,
-    "energy-kj_100g": 151.6,
-    "fat_100g": 1.8,
-    "saturated-fat_100g": 1.7,
-    "carbohydrates_100g": 4.6,
-    "sugars_100g": 3.1,
-    "proteins_100g": 0.4,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Cappuccino",
-   "product_name_en": "Senseo Cappuccino (8 Coffee Pads)",
-   "product_name_de": "Cappuccino",
-   "_score": 9.292995
-  },
-  {
-   "code": "20148287",
-   "brands": [
-    "xx:milbona"
-   ],
-   "serving_quantity": 330.0,
-   "nutriments": {
-    "energy-kcal_100g": 64.0,
-    "energy-kj_100g": 267.4,
-    "fat_100g": 1.3,
-    "saturated-fat_100g": 0.8,
-    "carbohydrates_100g": 9.7,
-    "sugars_100g": 9.6,
-    "proteins_100g": 3.2,
-    "salt_100g": 0.2,
-    "sodium_100g": 0.08
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "4002720014004",
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "4009041111337",
-   "nutriments": {
-    "energy-kcal_100g": 36.0,
-    "energy-kj_100g": 148.61,
-    "fat_100g": 1.2,
-    "saturated-fat_100g": 1.1,
-    "carbohydrates_100g": 5.3,
-    "sugars_100g": 3.7,
-    "proteins_100g": 0.83,
-    "salt_100g": 0.11,
-    "sodium_100g": 0.044
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "4012429052207",
-   "brands": [
-    "xx:Wilthener"
-   ],
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "4014500510132",
-   "brands": [
-    "xx:zott"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 61.4,
-    "energy-kj_100g": 263.0,
-    "fat_100g": 1.4,
-    "saturated-fat_100g": 0.9,
-    "carbohydrates_100g": 8.8,
-    "sugars_100g": 8.6,
-    "proteins_100g": 3.4,
-    "salt_100g": 0.0,
-    "sodium_100g": 0.0
-   },
-   "product_name": "Cappuccino",
-   "product_name_en": "",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "4021155104289",
-   "brands": [
-    "xx:massimo"
-   ],
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "4025500304867",
-   "brands": [
-    "xx:Lavazza"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 72.0,
-    "energy-kj_100g": 302.0,
-    "fat_100g": 2.8,
-    "saturated-fat_100g": 1.8,
-    "carbohydrates_100g": 8.5,
-    "sugars_100g": 7.9,
-    "proteins_100g": 3.0,
-    "salt_100g": 0.19,
-    "sodium_100g": 0.076
-   },
-   "product_name": ". Cappuccino lavazza",
-   "product_name_en": ". Cappuccino lavazza",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "4032300017804",
-   "nutriments": {
-    "energy-kcal_100g": 406.0,
-    "energy-kj_100g": 1677.2,
-    "fat_100g": 7.7,
-    "saturated-fat_100g": 7.3,
-    "carbohydrates_100g": 75.0,
-    "sugars_100g": 60.3,
-    "proteins_100g": 6.9,
-    "salt_100g": 0.92,
-    "sodium_100g": 0.368
-   },
-   "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino",
-   "_score": 9.064653
-  },
-  {
-   "code": "0590008673493",
-   "brands": [
-    "xx:Rauch"
-   ],
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "0791732010824",
-   "brands": [
-    "xx:milke-s"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 43.0,
-    "energy-kj_100g": 185.0,
-    "fat_100g": 0.2,
-    "saturated-fat_100g": 0.0,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 9.0,
-    "proteins_100g": 0.7,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.0,
-    "sodium_100g": 0.0
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "2871360010002",
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4002184205086",
-   "brands": [
-    "xx:Oma Miele"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 40.0,
-    "energy-kj_100g": 160.0,
-    "fat_100g": 0.1,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 8.4,
-    "sugars_100g": 8.4,
-    "proteins_100g": 0.7,
-    "fiber_100g": 0.2,
-    "salt_100g": 0.0125,
-    "sodium_100g": 0.005,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "product_name_en": "Oma Miele",
-   "_score": 9.084158
-  },
-  {
-   "code": "4004154020231",
-   "brands": [
-    "xx:Fauna",
-    "xx:GEFAKO"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 40.6,
-    "energy-kj_100g": 185.0,
-    "fat_100g": 0.2,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 9.0,
-    "proteins_100g": 0.7,
-    "salt_100g": 0.0025,
-    "sodium_100g": 0.001
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4004154020552",
-   "brands": [
-    "xx:burkhardt"
-   ],
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4005517004134",
-   "brands": [
-    "xx:Amecke"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 42.0,
-    "energy-kj_100g": 179.0,
-    "fat_100g": 0.1,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 9.0,
-    "proteins_100g": 0.5,
-    "fiber_100g": 0.6,
-    "salt_100g": 0.01,
-    "sodium_100g": 0.004
-   },
-   "product_name": "Orangensaft",
-   "product_name_en": "Amecke Sanfte Säfte Orange Mit Fruchtfleisch (1,59 Eur / 1 L)",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4008486005607",
-   "brands": [
-    "xx:Neuhöfer"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 43.0,
-    "energy-kj_100g": 183.0,
-    "fat_100g": 0.2,
-    "saturated-fat_100g": 0.04,
-    "carbohydrates_100g": 8.8,
-    "sugars_100g": 8.8,
-    "proteins_100g": 0.69,
-    "salt_100g": 0.0,
-    "sodium_100g": 0.0,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4009198110016",
-   "brands": [
-    "xx:Pölz"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 44.5,
-    "energy-kj_100g": 179.09,
-    "fat_100g": 0.1,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 9.62,
-    "sugars_100g": 9.62,
-    "proteins_100g": 0.65,
-    "fiber_100g": 0.1,
-    "salt_100g": 0.0025,
-    "sodium_100g": 0.001
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4013265007611",
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4015533000638",
-   "brands": [
-    "xx:Voelkel"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 43.0,
-    "energy-kj_100g": 183.4,
-    "fat_100g": 0.5,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 9.0,
-    "proteins_100g": 0.7,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.01,
-    "sodium_100g": 0.004
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4016389043022",
-   "brands": [
-    "xx:bauer"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 43.0,
-    "energy-kj_100g": 183.0,
-    "fat_100g": 0.5,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 8.8,
-    "proteins_100g": 0.7,
-    "salt_100g": 0.0,
-    "sodium_100g": 0.0
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4017522523609",
-   "brands": [
-    "xx:Werder Frucht"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 43.0,
-    "energy-kj_100g": 185.0,
-    "fat_100g": 0.2,
-    "saturated-fat_100g": 0.04,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 8.8,
-    "proteins_100g": 1.0,
-    "salt_100g": 0.01,
-    "sodium_100g": 0.004
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4021851710418",
-   "brands": [
-    "xx:dennree"
-   ],
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4021851710425",
-   "brands": [
-    "xx:dennree"
-   ],
-   "serving_quantity": 1000.0,
-   "nutriments": {
-    "energy-kcal_100g": 42.0,
-    "energy-kj_100g": 171.2,
-    "fat_100g": 0.4,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 9.0,
-    "proteins_100g": 0.2
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4022648000316",
-   "brands": [
-    "xx:gunkel"
-   ],
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4031049700060",
-   "brands": [
-    "xx:lagenser-fruchtsafte"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 44.0,
-    "energy-kj_100g": 200.4,
-    "fat_100g": 0.5,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 10.0,
-    "sugars_100g": 8.2,
-    "proteins_100g": 0.7
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4041256000235",
-   "brands": [
-    "xx:Ebner"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kj_100g": 191.0
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4047247274166",
-   "brands": [
-    "xx:rio-d-oro"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 44.0,
-    "energy-kj_100g": 186.0,
-    "fat_100g": 0.5,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 9.0,
-    "proteins_100g": 0.8,
-    "salt_100g": 0.01,
-    "sodium_100g": 0.004
-   },
-   "product_name": "Orangensaft",
-   "product_name_en": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4056489013303",
-   "brands": [
-    "xx:Fairglobe"
-   ],
-   "serving_quantity": 250.0,
-   "nutriments": {
-    "energy-kcal_100g": 43.0,
-    "energy-kj_100g": 184.0,
-    "fat_100g": 0.5,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 9.0,
-    "sugars_100g": 9.0,
-    "proteins_100g": 0.7,
-    "fiber_100g": 0.0,
-    "salt_100g": 0.01,
-    "sodium_100g": 0.004
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4056489578352",
-   "brands": [
-    "xx:solevita"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 39.0,
-    "energy-kj_100g": 171.5,
-    "fat_100g": 0.5,
-    "saturated-fat_100g": 0.1,
-    "carbohydrates_100g": 8.7,
-    "sugars_100g": 8.7,
-    "proteins_100g": 0.3
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4056489675419",
-   "brands": [
-    "xx:solevita"
-   ],
-   "serving_quantity": 250.0,
-   "nutriments": {
-    "energy-kcal_100g": 44.0,
-    "energy-kj_100g": 187.0,
-    "fat_100g": 0.5,
-    "saturated-fat_100g": 0.0,
-    "carbohydrates_100g": 11.0,
-    "sugars_100g": 11.0,
-    "proteins_100g": 0.7,
-    "salt_100g": 0.0,
-    "sodium_100g": 0.0
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4056489675457",
-   "brands": [
-    "xx:solevita"
-   ],
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4061458037877",
-   "brands": [
-    "xx:Rio doro"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 44.0,
-    "energy-kj_100g": 178.8,
-    "fat_100g": 0.1,
-    "saturated-fat_100g": 0.05,
-    "carbohydrates_100g": 9.6,
-    "sugars_100g": 9.6,
-    "proteins_100g": 0.7,
-    "salt_100g": 0.03,
-    "sodium_100g": 0.012,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "product_name_en": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "4061458061124",
-   "brands": [
-    "xx:rio-d-oro"
-   ],
-   "serving_quantity": 250.0,
-   "nutriments": {
-    "energy-kcal_100g": 17.6,
-    "energy-kj_100g": 74.4,
-    "fat_100g": 0.2,
-    "saturated-fat_100g": 0.04,
-    "carbohydrates_100g": 3.6,
-    "sugars_100g": 3.6,
-    "proteins_100g": 0.32,
-    "salt_100g": 0.004,
-    "sodium_100g": 0.0016
-   },
-   "product_name": "Orangensaft",
-   "product_name_de": "Orangensaft",
-   "_score": 9.084158
-  },
-  {
-   "code": "19383737",
-   "brands": [
-    "xx:linwoods"
-   ],
-   "product_name": "müsli",
-   "product_name_de": "müsli",
-   "_score": 7.3478403
-  },
-  {
-   "code": "4099200059143",
-   "brands": [
-    "xx:Happy Harvest"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 404.0,
-    "energy-kj_100g": 1691.0,
-    "fat_100g": 11.0,
-    "saturated-fat_100g": 4.7,
-    "carbohydrates_100g": 61.0,
-    "sugars_100g": 17.0,
-    "proteins_100g": 11.0,
-    "fiber_100g": 8.4,
-    "salt_100g": 0.12,
-    "sodium_100g": 0.048
-   },
-   "product_name": "Muesli",
-   "product_name_de": "Muesli",
-   "product_name_en": "muesli",
-   "_score": 7.3478403
-  },
-  {
-   "code": "7617027800600",
-   "brands": [
-    "xx:M-Budget"
-   ],
-   "serving_quantity": 45.0,
-   "nutriments": {
-    "energy-kcal_100g": 352.0,
-    "energy-kj_100g": 1487.0,
-    "fat_100g": 2.2,
-    "saturated-fat_100g": 0.4,
-    "carbohydrates_100g": 68.0,
-    "sugars_100g": 7.1,
-    "proteins_100g": 10.0,
-    "fiber_100g": 10.0,
-    "salt_100g": 0.07,
-    "sodium_100g": 0.028,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Muesli",
-   "product_name_de": "Muesli",
-   "_score": 7.3478403
-  },
-  {
-   "code": "4056489694120",
-   "brands": [
-    "xx:crownfield"
-   ],
-   "serving_quantity": 50.0,
-   "nutriments": {
-    "energy-kcal_100g": 475.0,
-    "energy-kj_100g": 1989.0,
-    "fat_100g": 21.7,
-    "saturated-fat_100g": 2.9,
-    "carbohydrates_100g": 55.3,
-    "sugars_100g": 11.9,
-    "proteins_100g": 11.0,
-    "fiber_100g": 7.0,
-    "salt_100g": 0.01,
-    "sodium_100g": 0.004
-   },
-   "product_name": "Premium Crunchy Muesli Nuts",
-   "product_name_en": "Premium Crunchy Muesli Nuts",
-   "product_name_de": "Müsli",
-   "_score": 7.130778
-  },
-  {
-   "code": "4099200066103",
-   "brands": [
-    "xx:Happy Harvest"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 383.0,
-    "energy-kj_100g": 1614.5,
-    "fat_100g": 8.1,
-    "saturated-fat_100g": 2.2,
-    "carbohydrates_100g": 62.0,
-    "sugars_100g": 8.0,
-    "proteins_100g": 12.0,
-    "fiber_100g": 7.1,
-    "salt_100g": 0.1,
-    "sodium_100g": 0.04
-   },
-   "product_name": "Musli",
-   "product_name_de": "Musli",
-   "_score": 7.130778
-  },
-  {
-   "code": "4251680804693",
-   "brands": [
-    "xx:my-musli"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.130778
-  },
-  {
-   "code": "4260350922704",
-   "nutriments": {
-    "energy-kcal_100g": 412.0,
-    "energy-kj_100g": 1734.6,
-    "fat_100g": 11.0,
-    "saturated-fat_100g": 1.5,
-    "carbohydrates_100g": 64.0,
-    "sugars_100g": 20.0,
-    "proteins_100g": 10.0,
-    "fiber_100g": 8.7,
-    "salt_100g": 0.16,
-    "sodium_100g": 0.064
-   },
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.130778
-  },
-  {
-   "code": "4304218736772",
-   "brands": [
-    "xx:globus"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.130778
-  },
-  {
-   "code": "5010029219326",
-   "brands": [
-    "xx:weetabix",
-    "xx:Alpen"
-   ],
-   "serving_quantity": 45.0,
-   "nutriments": {
-    "energy-kcal_100g": 369.0,
-    "energy-kj_100g": 1556.0,
-    "fat_100g": 5.8,
-    "saturated-fat_100g": 0.405,
-    "carbohydrates_100g": 63.0,
-    "sugars_100g": 16.0,
-    "proteins_100g": 12.0,
-    "fiber_100g": 8.3,
-    "salt_100g": 0.275,
-    "sodium_100g": 0.11
-   },
-   "product_name": "No Added Sugar Muesli imp",
-   "product_name_de": "Müsli",
-   "product_name_en": "No Added Sugar Muesli imp",
-   "_score": 7.130778
-  },
-  {
-   "code": "9120085340158",
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.130778
-  },
-  {
-   "code": "20292546",
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4000521045753",
-   "brands": [
-    "xx:Dt. Oetker"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4005967005071",
-   "brands": [
-    "xx:Rosengarten"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4260316390233",
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4260445960123",
-   "brands": [
-    "xx:seeberger"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4260492959040",
-   "brands": [
-    "xx:Panifactum"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4270002885189",
-   "brands": [
-    "xx:frida"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4311501029190",
-   "brands": [
-    "xx:edeka"
-   ],
-   "serving_quantity": 100.0,
-   "nutriments": {
-    "energy-kcal_100g": 471.0,
-    "energy-kj_100g": 1971.4,
-    "fat_100g": 20.0,
-    "saturated-fat_100g": 6.0,
-    "carbohydrates_100g": 58.2,
-    "sugars_100g": 17.2,
-    "proteins_100g": 10.8,
-    "fiber_100g": 7.3,
-    "salt_100g": 0.28,
-    "sodium_100g": 0.112
-   },
-   "product_name": "Müsli",
-   "product_name_en": "Knusper Müsli Honig-Nuss",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "4388844299191",
-   "brands": [
-    "xx:rewe"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 463.0,
-    "energy-kj_100g": 1900.6,
-    "fat_100g": 17.0,
-    "saturated-fat_100g": 3.4,
-    "carbohydrates_100g": 65.0,
-    "sugars_100g": 29.0,
-    "proteins_100g": 9.8,
-    "salt_100g": 0.29,
-    "sodium_100g": 0.116
-   },
-   "product_name": "Musli",
-   "product_name_de": "Musli",
-   "_score": 7.121821
-  },
-  {
-   "code": "7627534588021",
-   "brands": [
-    "xx:coop-naturaplan"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 362.0,
-    "energy-kj_100g": 1528.0,
-    "fat_100g": 3.9,
-    "saturated-fat_100g": 0.7,
-    "carbohydrates_100g": 66.0,
-    "sugars_100g": 7.3,
-    "proteins_100g": 11.0,
-    "fiber_100g": 9.3,
-    "salt_100g": 0.26,
-    "sodium_100g": 0.104
-   },
-   "product_name": "Muesli",
-   "product_name_de": "Muesli",
-   "_score": 7.121821
-  },
-  {
-   "code": "8720618707130",
-   "brands": [
-    "xx:tasty-basics"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "9002033130281",
-   "brands": [
-    "xx:Knusperli"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 371.0,
-    "energy-kj_100g": 1552.0,
-    "fat_100g": 9.1,
-    "saturated-fat_100g": 1.3,
-    "carbohydrates_100g": 58.0,
-    "sugars_100g": 2.2,
-    "proteins_100g": 9.6,
-    "fiber_100g": 18.0,
-    "salt_100g": 0.54,
-    "sodium_100g": 0.216,
-    "alcohol_100g": 0.0
-   },
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.121821
-  },
-  {
-   "code": "0745114494917",
-   "brands": [
-    "xx:erlenmuhle"
-   ],
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.0795097
-  },
-  {
-   "code": "4014500509310",
-   "brands": [
-    "xx:Mertinger Milchhof"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 87.0,
-    "energy-kj_100g": 368.0,
-    "fat_100g": 3.0,
-    "saturated-fat_100g": 2.0,
-    "carbohydrates_100g": 10.5,
-    "sugars_100g": 10.5,
-    "proteins_100g": 3.7,
-    "salt_100g": 0.13,
-    "sodium_100g": 0.052
-   },
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "_score": 7.0795097
-  },
-  {
-   "code": "4046097800037",
-   "brands": [
-    "xx:Kaufland Bio"
-   ],
-   "nutriments": {
-    "energy-kcal_100g": 355.0,
-    "energy-kj_100g": 1494.0,
-    "fat_100g": 7.0,
-    "saturated-fat_100g": 1.0,
-    "carbohydrates_100g": 55.0,
-    "sugars_100g": 1.0,
-    "proteins_100g": 12.0,
-    "fiber_100g": 12.0,
-    "salt_100g": 0.02,
-    "sodium_100g": 0.008
-   },
-   "product_name": "Müsli",
-   "product_name_de": "Müsli",
-   "product_name_en": "Basis-Müsli",
-   "_score": 7.0795097
+   "product_name_de": "Müsliriegel Schoko"
   },
   {
    "code": "4000539918780",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
    "brands": [
     "xx:lindt"
    ],
+   "quantity": "20g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 107.0
    },
-   "product_name_de": "heiße Schokolade",
-   "_score": 13.446672
+   "product_name_de": "heiße Schokolade"
   },
   {
    "code": "4024297013129",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:breakfasts",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:Naturata"
    ],
+   "quantity": "350 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 405.0,
     "energy-kj_100g": 1709.0,
@@ -3467,11 +4611,19 @@
     "sodium_100g": 0.04
    },
    "product_name": "Heiße Schokolade",
-   "product_name_de": "Heiße Schokolade",
-   "_score": 13.446672
+   "product_name_de": "Heiße Schokolade"
   },
   {
    "code": "4024297821069",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-beverages",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:naturata"
    ],
@@ -3486,24 +4638,45 @@
     "fiber_100g": 0.0
    },
    "product_name": "Heiße Schokolade",
-   "product_name_de": "Heiße Schokolade",
-   "_score": 13.446672
+   "product_name_de": "Heiße Schokolade"
   },
   {
    "code": "4260248063014",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:hot-beverages",
+    "en:beverage-preparations",
+    "en:cocoa-and-its-products",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:Xucker"
    ],
+   "quantity": "800g",
+   "product_quantity_unit": "g",
    "product_name": "Heiße Schokolade",
-   "product_name_de": "Heiße Schokolade",
-   "_score": 13.446672
+   "product_name_de": "Heiße Schokolade"
   },
   {
    "code": "7613037001297",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:cucina",
     "xx:nestle"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 393.0,
     "energy-kj_100g": 1658.0,
@@ -3518,14 +4691,24 @@
    },
    "product_name": "Heiße Schokolade",
    "product_name_de": "Heiße Schokolade",
-   "product_name_en": "Penne",
-   "_score": 13.331774
+   "product_name_en": "Penne"
   },
   {
    "code": "7613269261247",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:beverage-preparations",
+    "en:cocoa-and-its-products",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:Migros"
    ],
+   "quantity": "350 g",
+   "product_quantity_unit": "g",
    "serving_quantity": 15.0,
    "nutriments": {
     "energy-kcal_100g": 381.0,
@@ -3541,8 +4724,7 @@
    },
    "product_name": "Hot Chocolate",
    "product_name_de": "Heiße Schokolade",
-   "product_name_en": "Hot Chocolate",
-   "_score": 13.331774
+   "product_name_en": "Hot Chocolate"
   },
   {
    "code": "4024297018537",
@@ -3559,14 +4741,26 @@
     "proteins_100g": 12.0
    },
    "product_name": "Heiße Schokolade",
-   "product_name_de": "Heiße Schokolade",
-   "_score": 13.286751
+   "product_name_de": "Heiße Schokolade"
   },
   {
    "code": "4260248060044",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders",
+    "en:instant-chocolate-powders",
+    "de:Vegan"
+   ],
    "brands": [
     "xx:Xucker"
    ],
+   "quantity": "200g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 269.0,
     "energy-kj_100g": 1122.0,
@@ -3580,14 +4774,23 @@
     "sodium_100g": 0.008
    },
    "product_name": "Heiße Schokolade",
-   "product_name_de": "Heiße Schokolade",
-   "_score": 13.250584
+   "product_name_de": "Heiße Schokolade"
   },
   {
    "code": "5060280300004",
+   "categories": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:cocoa-and-its-products",
+    "en:chocolates",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders"
+   ],
    "brands": [
     "xx:hasslacher-s"
    ],
+   "quantity": "250g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 620.2,
     "energy-kj_100g": 2170.0,
@@ -3603,17 +4806,16 @@
    },
    "product_name": "Hot Drinking Chocolate",
    "product_name_en": "Hot Drinking Chocolate",
-   "product_name_de": "Hot Drinking Chocolate",
-   "_score": 12.884359
+   "product_name_de": "Hot Drinking Chocolate"
   },
   {
    "code": "4050886307881",
    "brands": [
     "xx:altes-gewurzamt"
    ],
+   "quantity": "1pcs",
    "product_name": "Heiße Schokolade Zimtblüten",
-   "product_name_de": "Heiße Schokolade Zimtblüten",
-   "_score": 11.240269
+   "product_name_de": "Heiße Schokolade Zimtblüten"
   },
   {
    "code": "8713305814457",
@@ -3629,14 +4831,27 @@
     "sodium_100g": 0.192
    },
    "product_name": "Heiße Schokolade Mix",
-   "product_name_de": "Heiße Schokolade Mix",
-   "_score": 11.204865
+   "product_name_de": "Heiße Schokolade Mix"
   },
   {
    "code": "4260003083912",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:beverage-preparations",
+    "en:cocoa-and-its-products",
+    "en:chocolates",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:Hof Löbke"
    ],
+   "quantity": "30 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 441.0,
     "energy-kj_100g": 1851.0,
@@ -3649,14 +4864,23 @@
     "sodium_100g": 0.004
    },
    "product_name": "Heiße Weihnachts-Schoki",
-   "product_name_de": "Heiße Weihnachts-Schoki",
-   "_score": 10.138171
+   "product_name_de": "Heiße Weihnachts-Schoki"
   },
   {
    "code": "4000539918865",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverage-preparations",
+    "en:cocoa-and-its-products",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:lindt"
    ],
+   "quantity": "20g",
+   "product_quantity_unit": "g",
    "serving_quantity": 105.0,
    "nutriments": {
     "energy-kcal_100g": 108.0,
@@ -3671,14 +4895,14 @@
    },
    "product_name": "Patisserie Arancia heiße Schokolade mit Orange",
    "product_name_de": "Patisserie Arancia heiße Schokolade mit Orange",
-   "product_name_en": "Patisserie Arancia",
-   "_score": 10.110473
+   "product_name_en": "Patisserie Arancia"
   },
   {
    "code": "9120106262438",
+   "quantity": "70g",
+   "product_quantity_unit": "g",
    "product_name": "Heißer Bock Haselnuss Schokolade",
-   "product_name_de": "Heißer Bock Haselnuss Schokolade",
-   "_score": 9.687019
+   "product_name_de": "Heißer Bock Haselnuss Schokolade"
   },
   {
    "code": "07612562",
@@ -3697,14 +4921,28 @@
     "sodium_100g": 0.063
    },
    "product_name": "Heisse Schokolade Haselnuss Milch",
-   "product_name_de": "Heisse Schokolade Haselnuss Milch",
-   "_score": 9.649836
+   "product_name_de": "Heisse Schokolade Haselnuss Milch"
   },
   {
    "code": "4005500222705",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:breakfasts",
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:chocolates",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:instant-chocolate-powders"
+   ],
    "brands": [
     "xx:nestle"
    ],
+   "quantity": "250 g",
+   "product_quantity_unit": "g",
    "serving_quantity": 15.0,
    "nutriments": {
     "energy-kcal_100g": 391.0,
@@ -3719,8 +4957,7 @@
     "sodium_100g": 0.04
    },
    "product_name": "Nestlé Feinste Heiße Schokolade",
-   "product_name_de": "Nestlé Feinste Heiße Schokolade",
-   "_score": 9.649836
+   "product_name_de": "Nestlé Feinste Heiße Schokolade"
   },
   {
    "code": "7612562435812",
@@ -3739,14 +4976,14 @@
     "sodium_100g": 0.063
    },
    "product_name": "Heisse Schokolade Haselnuss Milch",
-   "product_name_de": "Heisse Schokolade Haselnuss Milch",
-   "_score": 9.649836
+   "product_name_de": "Heisse Schokolade Haselnuss Milch"
   },
   {
    "code": "8718868063304",
    "brands": [
     "xx:bardollini"
    ],
+   "quantity": "6pcs",
    "nutriments": {
     "energy-kcal_100g": 408.0,
     "energy-kj_100g": 1680.0,
@@ -3759,14 +4996,30 @@
     "sodium_100g": 0.316
    },
    "product_name": "Heisse Schokolade Getränk Klassisch",
-   "product_name_de": "Heisse Schokolade Getränk Klassisch",
-   "_score": 9.649836
+   "product_name_de": "Heisse Schokolade Getränk Klassisch"
   },
   {
    "code": "7613037246902",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:cocoa-and-its-products",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:cocoa-powders",
+    "en:getränke",
+    "en:heißgetränke-zum-aufgließen",
+    "en:kakao--und-schokoladenpulver",
+    "en:kakaodrink",
+    "en:kakaohaltig",
+    "en:kakaohaltige-getränkepulver",
+    "en:kakaohaltiges-milchgetränk"
+   ],
    "brands": [
     "xx:nestle"
    ],
+   "quantity": "250g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 386.0,
     "energy-kj_100g": 1553.80006217957,
@@ -3779,23 +5032,34 @@
     "sodium_100g": 0.248
    },
    "product_name": "Feinste heiße Schokolade Haselnuss Geschmack",
-   "product_name_de": "Feinste heiße Schokolade Haselnuss Geschmack",
-   "_score": 8.55578
+   "product_name_de": "Feinste heiße Schokolade Haselnuss Geschmack"
   },
   {
    "code": "24598828",
+   "quantity": "1pcs",
    "product_name": "Rooibos Tee &quot;heisse schokolade&quot;",
-   "product_name_de": "Rooibos Tee &quot;heisse schokolade&quot;",
-   "_score": 7.7073374
+   "product_name_de": "Rooibos Tee &quot;heisse schokolade&quot;"
   },
   {
    "code": "0326111047162",
+   "quantity": "1pcs",
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "0884671126722",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:wurzener"
    ],
@@ -3812,23 +5076,50 @@
     "sodium_100g": 0.004
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "20223360",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:extruded-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:crownfield"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "25910209",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:Granola"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 371.0,
     "energy-kj_100g": 1561.0,
@@ -3843,14 +5134,28 @@
    },
    "product_name": "Haferflocken",
    "product_name_de": "Haferflocken",
-   "product_name_en": "Do NOT add English, this Barcode is not sold in English-speaking countries",
-   "_score": 8.880037
+   "product_name_en": "Do NOT add English, this Barcode is not sold in English-speaking countries"
   },
   {
    "code": "27000892",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:extruded-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:penny"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 371.0,
     "energy-kj_100g": 1561.0,
@@ -3864,37 +5169,53 @@
    },
    "product_name": "Haferflocken",
    "product_name_de": "Haferflocken",
-   "product_name_en": "",
-   "_score": 8.880037
+   "product_name_en": ""
   },
   {
    "code": "29045013",
    "brands": [
     "xx:gutbio"
    ],
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "quantity": "500g",
+   "product_quantity_unit": "g",
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4006040605089",
    "brands": [
     "xx:rapunzel"
    ],
+   "quantity": "1pcs",
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4008713714104",
+   "quantity": "1kg",
+   "product_quantity_unit": "g",
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4009418109509",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:extruded-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:tip"
    ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 372.0,
     "energy-kj_100g": 1566.0,
@@ -3907,8 +5228,7 @@
     "sodium_100g": 0.008
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4013200254742",
@@ -3916,6 +5236,8 @@
     "xx:bio-rinatura-haferflocken",
     "xx:rinatura"
    ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
    "serving_quantity": 100.0,
    "nutriments": {
     "energy-kcal_100g": 371.0,
@@ -3930,8 +5252,7 @@
     "sodium_100g": 0.08
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4013618063622",
@@ -3952,11 +5273,22 @@
     "sodium_100g": 0.007
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4015637003344",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:bauck-hof",
     "xx:bauckhof"
@@ -3974,14 +5306,18 @@
    },
    "product_name": "Haferflocken",
    "product_name_en": "Haferflocken zartblatt",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4015637827407",
+   "categories": [
+    "en:groceries"
+   ],
    "brands": [
     "xx:Bauck Mühle"
    ],
+   "quantity": "1000 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 370.0,
     "energy-kj_100g": 1560.0,
@@ -3996,17 +5332,17 @@
    },
    "product_name": "Haferflocken",
    "product_name_de": "Haferflocken",
-   "product_name_en": "",
-   "_score": 8.880037
+   "product_name_en": ""
   },
   {
    "code": "4250239118489",
    "brands": [
     "xx:russkoje-pole"
    ],
+   "quantity": "400g",
+   "product_quantity_unit": "g",
    "product_name": "haferflocken",
-   "product_name_de": "haferflocken",
-   "_score": 8.880037
+   "product_name_de": "haferflocken"
   },
   {
    "code": "4260312221555",
@@ -4014,11 +5350,24 @@
     "xx:gallertsreuther-muhle"
    ],
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4306188043140",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 375.0,
     "energy-kj_100g": 1580.0,
@@ -4032,16 +5381,30 @@
    },
    "product_name": "Haferflocken",
    "product_name_de": "Haferflocken",
-   "product_name_en": "flocken",
-   "_score": 8.880037
+   "product_name_en": "flocken"
   },
   {
    "code": "4306188047162",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:extruded-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:jeden-tag",
     "xx:Haferflocken",
     "xx:Nudeln"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 375.0,
     "energy-kj_100g": 1580.0,
@@ -4055,17 +5418,17 @@
     "sodium_100g": 0.008
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "4640008030713",
    "brands": [
     "xx:вышний-город"
    ],
+   "quantity": "410g",
+   "product_quantity_unit": "g",
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "8034073180170",
@@ -4073,8 +5436,7 @@
     "xx:biokistl"
    ],
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "9001613000204",
@@ -4095,14 +5457,28 @@
     "sodium_100g": 0.008
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "9120087696000",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:extruded-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
    "brands": [
     "xx:echt-bio"
    ],
+   "quantity": "400g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 223.2,
     "energy-kj_100g": 948.0,
@@ -4116,8 +5492,7 @@
     "sodium_100g": 0.0048
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.880037
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "18259115",
@@ -4136,15 +5511,24 @@
     "sodium_100g": 0.008
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.777214
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "2024000006624",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:cereals-and-potatoes",
+    "en:seeds",
+    "en:cereals-and-their-products",
+    "en:cereal-grains"
+   ],
    "brands": [
     "xx:gut-bio-spanien",
     "xx:gutbio"
    ],
+   "quantity": "500 gramos",
+   "product_quantity_unit": "g",
    "serving_quantity": 30.0,
    "nutriments": {
     "energy-kcal_100g": 383.333333333333,
@@ -4159,8 +5543,7 @@
     "sodium_100g": 0.0
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.777214
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "2200259328360",
@@ -4176,14 +5559,15 @@
     "sodium_100g": 0.0
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.777214
+   "product_name_de": "Haferflocken"
   },
   {
    "code": "2200314333100",
    "brands": [
     "xx:Müller Bioland"
    ],
+   "quantity": "600g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 349.0,
     "energy-kj_100g": 1401.7,
@@ -4196,8 +5580,7 @@
     "sodium_100g": 0.008
    },
    "product_name": "Haferflocken",
-   "product_name_de": "Haferflocken",
-   "_score": 8.777214
+   "product_name_de": "Haferflocken"
   }
  ]
 }

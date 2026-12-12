@@ -3,11 +3,25 @@
  "hits": [
   {
    "code": "4047247382144",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "en:instant-powder-for-cappuccino-with-chocolate",
+    "en:powdered-cappucino"
+   ],
    "brands": [
     "xx:aldi",
     "xx:deutsch-extrakt-kaffee",
     "xx:moreno"
    ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
    "serving_quantity": 150.0,
    "nutriments": {
     "energy-kcal_100g": 35.0,
@@ -21,14 +35,22 @@
     "sodium_100g": 0.048
    },
    "product_name": "Cappuccino Schoko",
-   "product_name_de": "Cappuccino Schoko",
-   "_score": 12.819927
+   "product_name_de": "Cappuccino Schoko"
   },
   {
    "code": "4052700005065",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:instant-coffees"
+   ],
    "brands": [
     "xx:K-Classic"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "serving_quantity": 12.5,
    "nutriments": {
     "energy-kcal_100g": 272.0,
@@ -44,23 +66,35 @@
    },
    "product_name": "Cappuccino Schoko",
    "product_name_de": "Cappuccino Schoko",
-   "product_name_en": "Cappuccino Schoko",
-   "_score": 12.66922
+   "product_name_en": "Cappuccino Schoko"
   },
   {
    "code": "4262408840640",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
    "brands": [
     "xx:Pelster's"
    ],
+   "quantity": "200g",
+   "product_quantity_unit": "g",
    "product_name": "Cappuccino Schoko",
-   "product_name_de": "Cappuccino Schoko",
-   "_score": 12.66922
+   "product_name_de": "Cappuccino Schoko"
   },
   {
    "code": "4305615462202",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:beverage-preparations",
+    "en:instant-beverages"
+   ],
    "brands": [
     "xx:Rossmann"
    ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 381.0,
     "energy-kj_100g": 1614.0,
@@ -73,8 +107,7 @@
     "sodium_100g": 0.416
    },
    "product_name": "Cappuccino  Schoko",
-   "product_name_de": "Cappuccino  Schoko",
-   "_score": 12.66922
+   "product_name_de": "Cappuccino  Schoko"
   },
   {
    "code": "4305615892580",
@@ -82,15 +115,34 @@
     "xx:laudatio",
     "xx:rossmann"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "product_name": "Cappuccino Schoko",
-   "product_name_de": "Cappuccino Schoko",
-   "_score": 12.66922
+   "product_name_de": "Cappuccino Schoko"
   },
   {
    "code": "20084035",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:cocoa-and-its-products",
+    "en:dried-products",
+    "en:beverage-preparations",
+    "en:dried-products-to-be-rehydrated",
+    "en:instant-beverages",
+    "en:cocoa-and-chocolate-powders",
+    "en:coffees",
+    "en:dehydrated-beverages",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
    "brands": [
     "xx:Lidl"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "serving_quantity": 100.0,
    "nutriments": {
     "energy-kcal_100g": 32.0,
@@ -106,24 +158,42 @@
    },
    "product_name": "Family Cappuccino Chocolate",
    "product_name_de": "Cappuccino Schoko",
-   "product_name_en": "Family Cappuccino Schoko",
-   "_score": 12.598895
+   "product_name_en": "Family Cappuccino Schoko"
   },
   {
    "code": "4262408840800",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
    "brands": [
     "xx:Pelster's"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "product_name": "Cappuccino Schoko",
-   "product_name_de": "Cappuccino Schoko",
-   "_score": 12.598895
+   "product_name_de": "Cappuccino Schoko"
   },
   {
    "code": "4052700068398",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:coffees",
+    "en:coffee-drinks",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
    "brands": [
     "xx:Krüger",
     "xx:Krüger Family"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "serving_quantity": 20.0,
    "nutriments": {
     "energy-kcal_100g": 388.0,
@@ -139,14 +209,22 @@
    },
    "product_name": "Cappuccino Schoko",
    "product_name_en": "",
-   "product_name_de": "Cappuccino Schoko",
-   "_score": 12.597238
+   "product_name_de": "Cappuccino Schoko"
   },
   {
    "code": "4316268719131",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:instant-coffees"
+   ],
    "brands": [
     "xx:CAFET"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 418.0,
     "energy-kj_100g": 1719.0,
@@ -159,14 +237,26 @@
     "sodium_100g": 0.48
    },
    "product_name": "Cappuccino Schoko",
-   "product_name_de": "Cappuccino Schoko",
-   "_score": 12.597238
+   "product_name_de": "Cappuccino Schoko"
   },
   {
    "code": "4052700082837",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:dried-products",
+    "en:beverage-preparations",
+    "en:dried-products-to-be-rehydrated",
+    "en:instant-beverages",
+    "en:dehydrated-beverages",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
    "brands": [
     "xx:kruger"
    ],
+   "quantity": "450g",
+   "product_quantity_unit": "g",
    "serving_quantity": 20.0,
    "nutriments": {
     "energy-kcal_100g": 372.0,
@@ -182,14 +272,19 @@
    },
    "product_name": "Krüger, Schoko Cappuccino, Schoko Cappuccino Getränke",
    "product_name_de": "Krüger, Schoko Cappuccino, Schoko Cappuccino Getränke",
-   "product_name_en": "Cappuccino Schoko",
-   "_score": 11.316767
+   "product_name_en": "Cappuccino Schoko"
   },
   {
    "code": "4052700083902",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages"
+   ],
    "brands": [
     "xx:Krüger"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 400.0,
     "energy-kj_100g": 1681.6,
@@ -202,15 +297,26 @@
     "sodium_100g": 0.6
    },
    "product_name": "Cappuccino,Schoko-goldnuss",
-   "product_name_de": "Cappuccino Schoko-Goldnuss",
-   "_score": 10.807829
+   "product_name_de": "Cappuccino Schoko-Goldnuss"
   },
   {
    "code": "4311501664698",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees"
+   ],
    "brands": [
     "xx:Edeka",
     "xx:Gut & Günstig"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 418.0,
     "energy-kj_100g": 1758.2,
@@ -225,14 +331,20 @@
    },
    "product_name": "Family Cappuccino Schoko",
    "product_name_en": "",
-   "product_name_de": "Family Cappuccino Schoko",
-   "_score": 10.681753
+   "product_name_de": "Family Cappuccino Schoko"
   },
   {
    "code": "4052700023526",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:Getränke"
+   ],
    "brands": [
     "xx:Krüger"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "serving_quantity": 27.0,
    "nutriments": {
     "energy-kcal_100g": 404.0,
@@ -247,15 +359,23 @@
    },
    "product_name": "Cappuccino, Schoko-Mocca",
    "product_name_en": "Cappuccino, Schoko-Mocca",
-   "product_name_de": "Cappuccino, Schoko-Mocca",
-   "_score": 10.624788
+   "product_name_de": "Cappuccino, Schoko-Mocca"
   },
   {
    "code": "4068134079107",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "en:instant-powder-for-cappuccino-with-chocolate"
+   ],
    "brands": [
     "xx:laudatio",
     "xx:Rossmann"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 379.0,
     "energy-kj_100g": 1578.7,
@@ -268,23 +388,35 @@
     "sodium_100g": 0.445
    },
    "product_name": "Typ Schoko Cappuccino",
-   "product_name_de": "Typ Schoko Cappuccino",
-   "_score": 10.624788
+   "product_name_de": "Typ Schoko Cappuccino"
   },
   {
    "code": "4311596438457",
    "brands": [
     "xx:edeka"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "product_name": "Cappuccino Family schoko",
-   "product_name_de": "Cappuccino Family schoko",
-   "_score": 10.624788
+   "product_name_de": "Cappuccino Family schoko"
   },
   {
    "code": "4052700089270",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
    "brands": [
     "xx:Grandoccino"
    ],
+   "quantity": "1pcs",
    "nutriments": {
     "energy-kcal_100g": 382.0,
     "energy-kj_100g": 1593.5,
@@ -297,14 +429,26 @@
     "sodium_100g": 0.584
    },
    "product_name": "Cappuccino",
-   "product_name_de": "Cappuccino mit Schoko-Note",
-   "_score": 10.616509
+   "product_name_de": "Cappuccino mit Schoko-Note"
   },
   {
    "code": "4311501639160",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:instant-beverages",
+    "en:coffees",
+    "en:instant-coffees",
+    "en:Aromatised instant coffees with chocolate flavor"
+   ],
    "brands": [
     "xx:edeka"
    ],
+   "quantity": "500 g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 394.0,
     "energy-kj_100g": 1659.0,
@@ -318,14 +462,26 @@
     "sodium_100g": 0.48
    },
    "product_name": "Family Cappuccino schoko",
-   "product_name_de": "Family Cappuccino schoko",
-   "_score": 10.616509
+   "product_name_de": "Family Cappuccino schoko"
   },
   {
    "code": "4052700078328",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "en:powdered-cappucino"
+   ],
    "brands": [
     "xx:kruger-family"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "serving_quantity": 20.0,
    "nutriments": {
     "energy-kcal_100g": 389.0,
@@ -339,8 +495,7 @@
     "sodium_100g": 0.6
    },
    "product_name": "Cappuccino, Double Schoko Kaffeegetränke",
-   "product_name_de": "Cappuccino, Double Schoko Kaffeegetränke",
-   "_score": 9.34165
+   "product_name_de": "Cappuccino, Double Schoko Kaffeegetränke"
   },
   {
    "code": "9010437046428",
@@ -360,11 +515,20 @@
     "sodium_100g": 0.079
    },
    "product_name": "Cappuccino Schoko-Pistazien Geschmack",
-   "product_name_de": "Cappuccino Schoko-Pistazien Geschmack",
-   "_score": 9.34165
+   "product_name_de": "Cappuccino Schoko-Pistazien Geschmack"
   },
   {
    "code": "4337185533976",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees"
+   ],
    "brands": [
     "xx:k-classic"
    ],
@@ -381,19 +545,31 @@
     "sodium_100g": 0.64
    },
    "product_name": "Family Typ Cappuccino Schoko",
-   "product_name_de": "Family Typ Cappuccino Schoko",
-   "_score": 9.233292
+   "product_name_de": "Family Typ Cappuccino Schoko"
   },
   {
    "code": "29034093",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:plant-based-foods",
+    "en:beverage-preparations",
+    "en:coffees",
+    "en:instant-beverages",
+    "en:instant-coffees",
+    "en:powdered-cappucino",
+    "en:sweetened-beverages"
+   ],
    "brands": [
     "xx:combo",
     "xx:moreno"
    ],
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "product_name": "Family Cappuccino , Schoko, Schokolade",
    "product_name_de": "Family Cappuccino , Schoko, Schokolade",
-   "product_name_en": "",
-   "_score": 9.185521
+   "product_name_en": ""
   }
  ]
 }

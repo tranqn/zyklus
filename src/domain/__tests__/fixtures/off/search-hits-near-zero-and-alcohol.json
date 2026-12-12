@@ -1,0 +1,145 @@
+{
+ "note": "recorded search.openfoodfacts.org hits 2026-12-12: diet cola (1,5 l), herbal tea bags, red wine with alcohol_100g, fibre-rich crispbread",
+ "hits": [
+  {
+   "code": "10001776",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:non-alcoholic-beverages",
+    "en:soft-drinks",
+    "en:artificially-sweetened-beverages",
+    "en:carbonated-drinks",
+    "en:flavoured-soft-drinks",
+    "en:diet-beverages",
+    "en:sodas",
+    "en:colas",
+    "en:diet-sodas",
+    "en:diet-cola-soft-drink"
+   ],
+   "brands": [
+    "xx:coca-cola"
+   ],
+   "quantity": "1,5 l",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 250.0,
+   "nutriments": {
+    "energy-kcal_100g": 0.2,
+    "energy-kj_100g": 0.0,
+    "fat_100g": 0.0,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 0.0,
+    "sugars_100g": 0.0,
+    "proteins_100g": 0.0,
+    "salt_100g": 0.02,
+    "sodium_100g": 0.008
+   },
+   "product_name": "Coca-Cola Zero",
+   "product_name_de": "Coca-Cola Zero"
+  },
+  {
+   "code": "4001257153002",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:plant-based-foods-and-beverages",
+    "en:beverages",
+    "en:hot-beverages",
+    "en:plant-based-beverages",
+    "en:beverage-preparations",
+    "en:teas",
+    "en:herbal-teas",
+    "en:teas-in-tea-bags",
+    "en:herbal-teas-in-tea-bags"
+   ],
+   "brands": [
+    "xx:Meßmer"
+   ],
+   "quantity": "56,25 g (25 x 2,25 g)",
+   "product_quantity_unit": "g",
+   "serving_quantity": 2.25,
+   "nutriments": {
+    "energy-kcal_100g": 1.0,
+    "energy-kj_100g": 3.0,
+    "fat_100g": 0.0,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 0.2,
+    "sugars_100g": 0.1,
+    "proteins_100g": 0.0,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0
+   },
+   "product_name": "Pfefferminztee",
+   "product_name_de": "Pfefferminztee"
+  },
+  {
+   "code": "8005286032853",
+   "categories": [
+    "en:beverages-and-beverages-preparations",
+    "en:beverages",
+    "en:alcoholic-beverages",
+    "en:wines",
+    "en:red-wines",
+    "en:wines-from-italy"
+   ],
+   "brands": [
+    "xx:Famiglia Rocca"
+   ],
+   "quantity": "0,75 L",
+   "product_quantity_unit": "ml",
+   "serving_quantity": 100.0,
+   "nutriments": {
+    "energy-kcal_100g": 85.0,
+    "energy-kj_100g": 356.0,
+    "fat_100g": 0.0,
+    "saturated-fat_100g": 0.0,
+    "carbohydrates_100g": 3.0,
+    "sugars_100g": 1.0,
+    "proteins_100g": 0.0,
+    "salt_100g": 0.0,
+    "sodium_100g": 0.0,
+    "alcohol_100g": 14.5
+   },
+   "product_name": "Primitivo Susumaniello",
+   "product_name_en": "Primitivo Susumaniello",
+   "product_name_de": "Primitivo Susumaniello Puglia IGT"
+  },
+  {
+   "code": "4012970011166",
+   "categories": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breads",
+    "en:crispbreads",
+    "en:Brote",
+    "en:Getreide und Kartoffeln",
+    "en:Knäckebrote",
+    "en:Pflanzliche Lebensmittel",
+    "en:Pflanzliche Lebensmittel und Getränke"
+   ],
+   "brands": [
+    "xx:Burger"
+   ],
+   "quantity": "250g",
+   "product_quantity_unit": "g",
+   "serving_quantity": 10.0,
+   "nutriments": {
+    "energy-kcal_100g": 351.0,
+    "energy-kj_100g": 1469.0,
+    "fat_100g": 4.6,
+    "saturated-fat_100g": 0.6,
+    "carbohydrates_100g": 53.0,
+    "sugars_100g": 1.5,
+    "proteins_100g": 9.3,
+    "fiber_100g": 30.0,
+    "salt_100g": 1.3,
+    "sodium_100g": 0.52
+   },
+   "product_name": "Knäckebrot Ballaststoff",
+   "product_name_en": "",
+   "product_name_de": "Knäckebrot Ballaststoff"
+  }
+ ]
+}

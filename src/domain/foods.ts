@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n/lang'
-import type { Food } from './types'
-import { kcalIssue, type KcalIssue } from './plausibility'
+import type { Food, FoodEntry } from './types'
+import { kcalIssue, type EnergyFacts, type KcalIssue } from './plausibility'
 
 /**
  * Built-in foods, values per 100 g as orientation (Bundeslebensmittelschlüssel, USDA, and for
@@ -233,15 +233,40 @@ export const FOODS: Food[] = ROWS.map((r) => {
   }
 })
 
-const BUILT_IN = new Set(FOODS.map((f) => f.id))
+/**
+ * What the plausibility check knows about a food. Only what came from Open Food Facts or was typed
+ * in by the user is checked; built-in foods are checked by a test instead (some, like mirin, get
+ * energy from alcohol, which the estimate cannot see), and a logged snapshot of unknown origin
+ * (a recipe, say) is left alone.
+ *   - own food (`custom`, also an edited Open Food Facts copy): the user typed the values, so
+ *     near-zero energy is taken as meant
+ *   - Open Food Facts (`off-<barcode>`): the facts toFood recorded; a copy saved before they
+ *     existed keeps the near-zero check, it is the case the check was made for
+ */
+export function energyFacts(f: Pick<Food, 'id' | 'custom' | 'offCheck'>): EnergyFacts | undefined {
+  const c = f.offCheck
+  // an edited Open Food Facts copy keeps what is true of the product (alcohol, fibre, polyols)
+  if (f.custom) return { nearZero: false, adjust: c?.adjust, alcoholic: c?.alcoholic }
+  if (!f.id.startsWith('off-')) return undefined
+  if (!c) return {}
+  return { adjust: c.adjust, alcoholic: c.alcoholic, nearZero: !!c.nearZeroSuspect, macrosIncomplete: c.macrosIncomplete, kcalFromKj: c.kcalFromKj }
+}
+
+/** Whether the app should warn before this food is logged, and why. */
+export function kcalCheck(f: Pick<Food, 'id' | 'per100' | 'custom' | 'offCheck'>): KcalIssue | undefined {
+  const facts = energyFacts(f)
+  return facts ? kcalIssue(f.per100, facts) : undefined
+}
 
 /**
- * Whether the app should warn before this food is logged. Built-in foods are checked by a test
- * instead (some, like mirin, get energy from alcohol, which the estimate cannot see); what comes
- * from Open Food Facts or was typed in by the user is checked here.
+ * A "recent" row: the food as it is now when it still exists (built-in values may have been
+ * corrected since, an own food edited), with the amount logged last time as its portion; the
+ * logged snapshot only when the food is unknown.
  */
-export function kcalCheck(f: Pick<Food, 'id' | 'per100'>): KcalIssue | undefined {
-  return BUILT_IN.has(f.id) ? undefined : kcalIssue(f.per100)
+export function recentAsFood(e: FoodEntry, byId: Map<string, Food>, label: string): Food {
+  const known = e.foodId ? byId.get(e.foodId) : undefined
+  if (known) return { ...known, portion: e.grams, portionLabel: label, portionLabels: undefined, viPortion: undefined }
+  return { id: e.foodId ?? e.id, name: e.name, per100: e.per100, portion: e.grams, portionLabel: label }
 }
 
 /** Name in the given language (custom and Open Food Facts foods keep their own name). */

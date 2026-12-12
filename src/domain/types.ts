@@ -221,6 +221,22 @@ export interface Food {
   micros?: Micros
   /** extra search words (any language) */
   aliases?: string[]
+  /** Open Food Facts only: what the plausibility check needs beyond per100 (see kcalIssue) */
+  offCheck?: OffCheck
+}
+
+/** Facts from an Open Food Facts product for the kcal plausibility check; every key is optional. */
+export interface OffCheck {
+  /** kcal per 100 g the 4/4/9 estimate misses: +2 per g fibre, polyols at 2.4 instead of 4 (erythritol 0) */
+  adjust?: number
+  /** alcohol stated or an alcoholic-beverage category: the estimate cannot see 7 kcal/g alcohol */
+  alcoholic?: true
+  /** a solid sold by weight and not tea, coffee, water, sweetener, salt or spice: near-zero energy is suspicious */
+  nearZeroSuspect?: true
+  /** protein, carbs and fat are not all stated */
+  macrosIncomplete?: true
+  /** kcal and kJ on the label contradict each other and the macros cannot tell which is right: kcal of the kJ value */
+  kcalFromKj?: number
 }
 
 export interface FoodEntry {

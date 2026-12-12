@@ -3,6 +3,8 @@
  "hits": [
   {
    "code": "4306188393818",
+   "quantity": "500g",
+   "product_quantity_unit": "g",
    "nutriments": {
     "energy-kcal_100g": 1.0,
     "energy-kj_100g": 8.5,
@@ -16,8 +18,7 @@
     "sodium_100g": 0.0
    },
    "product_name": "Schoko Capuccino",
-   "product_name_de": "Schoko Capuccino",
-   "_score": 16.247173
+   "product_name_de": "Schoko Capuccino"
   }
  ]
 }

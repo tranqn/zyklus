@@ -2,6 +2,18 @@
  "code": "4047247382120",
  "product": {
   "brands": "Moreno",
+  "categories": "Beverages, Coffees, Instant coffees, Instant Cappuccino",
+  "categories_tags": [
+   "en:beverages-and-beverages-preparations",
+   "en:plant-based-foods-and-beverages",
+   "en:beverages",
+   "en:plant-based-foods",
+   "en:beverage-preparations",
+   "en:instant-beverages",
+   "en:coffees",
+   "en:instant-coffees",
+   "en:Instant Cappuccino"
+  ],
   "code": "4047247382120",
   "nutriments": {
    "carbohydrates_prepared": 71.4285714285714,
@@ -60,6 +72,9 @@
   "nutrition_data_prepared_per": "100g",
   "product_name": "Cappuccino caramel",
   "product_name_de": "Cappuccino caramel",
+  "product_quantity": 500,
+  "product_quantity_unit": "g",
+  "quantity": "500 g",
   "serving_quantity": 14
  },
  "status": 1,
