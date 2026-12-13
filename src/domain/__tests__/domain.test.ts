@@ -158,6 +158,15 @@ describe('progression', () => {
     const t = nextTarget(bench, slot, se([[80, 8], [80, 7], [80, 7]]), 2, false)
     expect(t.weight).toBe(80)
     expect(t.reps).toBe(8)
+    expect(t.reason).toBe('beat_last')
+    expect(t.params).toEqual({ last: 7 })
+  })
+  it('names last time for bodyweight one-more-rep targets', () => {
+    const bw = { ...bench, loadType: 'koerpergewicht' as const }
+    const t = nextTarget(bw, slot, se([[0, 12], [0, 11]]), 2, false)
+    expect(t).toMatchObject({ reps: 12, reason: 'beat_last_bw', params: { last: 11 } })
+    // capped at repMax + 5: no "one more" promise
+    expect(nextTarget(bw, slot, se([[0, 20]]), 2, false).reason).toBe('one_more_rep_bw')
   })
   it('lowers weight when clearly below range', () => {
     const t = nextTarget(bench, slot, se([[100, 3], [100, 3]]), 2, false)

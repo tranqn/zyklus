@@ -77,7 +77,10 @@ export function nextTarget(
     if (!done.length) return { reps: repMin + 2, test: false, reason: 'start_easy' }
     const minReps = Math.min(...done.map((s) => s.reps ?? 0))
     if (deload) return { reps: Math.max(repMin, minReps - 2), test: false, reason: 'deload_bw' }
-    return { reps: Math.min(repMax + 5, minReps + 1), test: false, reason: 'one_more_rep_bw' }
+    const reps = Math.min(repMax + 5, minReps + 1)
+    // name last time's reps so the "one more" target is concrete
+    if (reps === minReps + 1) return { reps, test: false, reason: 'beat_last_bw', params: { last: minReps } }
+    return { reps, test: false, reason: 'one_more_rep_bw' }
   }
 
   if (!done.length) {
@@ -105,7 +108,8 @@ export function nextTarget(
     const w = roundLoad(est * pctFor(repMin, rir), ex.increment)
     return { weight: Math.min(w, topWeight), reps: repMin, test: false, reason: 'below_range' }
   }
-  return { weight: topWeight, reps: clamp(minReps + 1, repMin, repMax), test: false, reason: 'same_weight' }
+  // minReps lies in [repMin - 1, repMax - 1] here, so the target is always exactly one more rep
+  return { weight: topWeight, reps: clamp(minReps + 1, repMin, repMax), test: false, reason: 'beat_last', params: { last: minReps } }
 }
 
 export function readinessScore(c: CheckIn, muscles: Muscle[]): number {
