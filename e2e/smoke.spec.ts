@@ -205,7 +205,8 @@ test('mobility: the player shows the move animation', async ({ page }) => {
 test('flames: 15 minutes of cardio light the flame, achievements page and weekly goal', async ({ page }) => {
   await onboard(page)
   await expect(page.getByText('Zünde deine Flamme')).toBeVisible()
-  await page.getByRole('link', { name: 'Cardio' }).click()
+  await page.getByTestId('today.move').click()
+  await page.getByRole('link', { name: /^Cardio/ }).click()
   // 30 minutes by default, down to 15
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Dauer verringern' }).click()
   await page.getByRole('button', { name: 'Eintragen' }).click()
@@ -634,7 +635,7 @@ test('progress calendar: each type has a symbol, and the day names its types', a
 
 test('today: the quick tiles draw the home icons', async ({ page }) => {
   await onboard(page)
-  for (const name of ['weight', 'mobility', 'cardio']) {
+  for (const name of ['weight', 'move', 'history']) {
     const icon = page.locator(`[data-icon="./icons/home/${name}.svg"]`)
     await expect(icon).toBeVisible()
     expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(20)
@@ -642,6 +643,14 @@ test('today: the quick tiles draw the home icons', async ({ page }) => {
     const res = await page.request.get(`/icons/home/${name}.svg`)
     expect(res.ok()).toBe(true)
   }
+  // mobility and cardio share a tile: it opens a choice, and the history tile opens the history tab
+  await page.getByTestId('today.move').click()
+  await expect(page.getByTestId('today.move.mobility')).toBeVisible()
+  await page.getByTestId('today.move.cardio').click()
+  await expect(page).toHaveURL(/#\/cardio/)
+  await page.goBack()
+  await page.getByTestId('today.history').click()
+  await expect(page.getByRole('radio', { name: 'Verlauf' })).toBeChecked()
 })
 
 async function startWorkout(page: import('@playwright/test').Page) {

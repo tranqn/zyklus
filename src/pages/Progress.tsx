@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { weightTrend } from '../domain/nutrition'
 import { workSets } from '../domain/progression'
-import { muscleContributions, muscleRecovery, personalRecords, sessionMinutes, sessionSets, sessionVolume, weeklyMuscleSets, type MuscleRecovery } from '../domain/stats'
+import { muscleContributions, muscleRecovery, personalRecords, prsInSession, sessionMinutes, sessionSets, sessionVolume, volumeChange, weeklyMuscleSets, type MuscleRecovery } from '../domain/stats'
 import { flamesOf } from '../domain/motivation'
 import type { MeasureSite, Muscle, WorkoutSession } from '../domain/types'
 import { addDays, fmt, formatDate, parseDay, startOfWeek, today } from '../domain/util'
@@ -22,7 +23,10 @@ import { Input, NativeSelect } from '@/components/ui/input'
 type Tab = 'uebersicht' | 'kraft' | 'koerper' | 'verlauf'
 
 export default function Progress() {
-  const [tab, setTab] = useState<Tab>('uebersicht')
+  // "Heute" links here with ?tab=verlauf
+  const [params] = useSearchParams()
+  const initial = params.get('tab')
+  const [tab, setTab] = useState<Tab>(initial === 'kraft' || initial === 'koerper' || initial === 'verlauf' ? initial : 'uebersicht')
   const { t } = useT()
   return (
     <div className="page">
@@ -531,12 +535,32 @@ function History() {
                 {tr('progress.historyMeta', { date: formatDate(x.date, { weekday: 'short', day: 'numeric', month: 'short' }), sets: sessionSets(x), min: sessionMinutes(x) ?? 0 })} {x.deload ? tr('progress.deloadSuffix') : ''}
               </span>
             </span>
-            <span className="tabular-nums text-[0.85rem]">{fmt(sessionVolume(x) / 1000, 1)} t</span>
+            <HistoryTrend all={s.sessions} session={x} />
           </button>
         ))}
       </Card>
       <SessionDetail session={detail} onClose={() => setDetail(null)} />
     </>
+  )
+}
+
+/** Volume, its change against the previous session of the same plan day, and new PRs. */
+function HistoryTrend({ all, session }: { all: WorkoutSession[]; session: WorkoutSession }) {
+  const change = volumeChange(all, session)
+  const prs = prsInSession(all, session).length
+  return (
+    <span className="flex flex-col items-end tabular-nums text-[0.85rem]" style={{ gap: 2 }}>
+      <span>{fmt(sessionVolume(session) / 1000, 1)} t</span>
+      {change != null && (
+        <span
+          aria-label={tr('progress.volumeChange', { pct: `${change > 0 ? '+' : ''}${change}` })}
+          style={{ fontSize: '0.75rem', fontWeight: 600, color: change > 0 ? 'var(--ok)' : 'var(--muted)' }}
+        >
+          {change > 0 ? '▲' : change < 0 ? '▼' : '='} {change > 0 ? '+' : ''}{change} %
+        </span>
+      )}
+      {prs > 0 && <Badge variant="ok">{tr('progress.prCount', { n: prs })}</Badge>}
+    </span>
   )
 }
 

@@ -5,7 +5,7 @@ import { parseMealText, suggestAdjustment, targets } from '../nutrition'
 import { estimateMinutes, generateMesocycle, targetRir, weekSets } from '../planner'
 import { generateWinterArc } from '../presets'
 import { applyTestResult, buildSession, cyclePosition, e1rm, nextTarget, pctFor } from '../progression'
-import { muscleContributions, muscleRecovery, weeklyMuscleSets } from '../stats'
+import { muscleContributions, muscleRecovery, volumeChange, weeklyMuscleSets } from '../stats'
 import type { Profile, SessionExercise, WorkoutSession } from '../types'
 import { addDays, today } from '../util'
 
@@ -262,5 +262,20 @@ describe('muscle map', () => {
     expect(r.waden).toBeUndefined()
     // sessions finishing after "now" are ignored
     expect(muscleRecovery(sessions, lib, new Date('2026-10-21T00:00:00Z').getTime()).brust?.sets).toBe(4)
+  })
+})
+
+describe('volumeChange', () => {
+  const mk = (id: string, startedAt: string, dayKey: string, kg: number): WorkoutSession => ({
+    id, mesoId: 'm', planDayId: 'd', dayKey, dayName: dayKey, week: 0, deload: false, date: startedAt.slice(0, 10), startedAt, finishedAt: startedAt,
+    exercises: [{ key: 'k', exerciseId: 'x', slot: 'a', repMin: 6, repMax: 10, restSec: 90, sets: [{ kind: 'arbeit', weight: kg, reps: 10, targetReps: 10, targetRir: 2, done: true }] }],
+  }) as unknown as WorkoutSession
+  it('compares with the previous session of the same plan day', () => {
+    const a1 = mk('1', '2026-12-01T10:00:00Z', 'gk_a', 100)
+    const b1 = mk('2', '2026-12-03T10:00:00Z', 'gk_b', 50)
+    const a2 = mk('3', '2026-12-05T10:00:00Z', 'gk_a', 110)
+    expect(volumeChange([a1, b1, a2], a2)).toBe(10)
+    expect(volumeChange([a1, b1, a2], a1)).toBeUndefined()
+    expect(volumeChange([a1, b1, a2], b1)).toBeUndefined()
   })
 })

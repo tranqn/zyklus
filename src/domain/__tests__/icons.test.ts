@@ -13,7 +13,7 @@ describe('exercise icons', () => {
     expect([...idx].sort()).toEqual([...files].sort())
   })
   it('home icons exist and draw with currentColor', () => {
-    for (const n of ['weight', 'mobility', 'cardio']) expect(readFileSync(`public/icons/home/${n}.svg`, 'utf8')).toContain('currentColor')
+    for (const n of ['weight', 'mobility', 'cardio', 'move', 'history']) expect(readFileSync(`public/icons/home/${n}.svg`, 'utf8')).toContain('currentColor')
   })
   it('every icon is a 24 x 24 stroke icon in currentColor (so the theme colours it)', () => {
     for (const f of files) {

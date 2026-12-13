@@ -34,6 +34,7 @@ export default function Today() {
   const { t } = useT()
   const [checkIn, setCheckIn] = useState(false)
   const [weightOpen, setWeightOpen] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
   const [planOpen, setPlanOpen] = useRememberedOpen('today.plan')
   const [kcalOpen, setKcalOpen] = useRememberedOpen('today.kcal')
   const profile = s.profile!
@@ -57,6 +58,7 @@ export default function Today() {
   const isTrainingDay = profile.trainingDays.includes(weekdayIndex(d))
   const [now] = useState(() => nowMs())
   const lastWeight = s.weights[s.weights.length - 1]
+  const lastSession = useMemo(() => [...s.sessions].filter((x) => x.finishedAt).sort((a, b) => (a.startedAt < b.startedAt ? -1 : 1)).pop(), [s.sessions])
   const hour = currentHour()
   const hello = hour < 11 ? t('today.morning') : hour < 18 ? t('today.hello') : t('today.evening')
 
@@ -226,23 +228,53 @@ export default function Today() {
             {lastWeight ? `${fmt(lastWeight.kg, 1)} kg` : t('common.weight')}
           </span>
         </button>
-        <Link to="/mobility" className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
-          <HomeIcon name="mobility" />
-          <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
-            {t('common.mobility')}
+        <button className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6 }} onClick={() => setMoveOpen(true)} data-testid="today.move">
+          <HomeIcon name="move" />
+          <span className="text-[0.85rem] text-center leading-tight" style={{ fontWeight: 600 }}>
+            {t('today.move')}
           </span>
-        </Link>
-        <Link to="/cardio" className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
-          <HomeIcon name="cardio" />
-          <span className="text-[0.85rem]" style={{ fontWeight: 600 }}>
-            {t('common.cardio')}
+        </button>
+        <Link to="/fortschritt?tab=verlauf" className="glass-card rounded-[var(--radius)] p-3 text-card-foreground flex flex-col gap-2" style={{ alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }} data-testid="today.history">
+          <HomeIcon name="history" />
+          <span className="text-[0.85rem] text-center leading-tight min-w-0" style={{ fontWeight: 600 }}>
+            {t('today.history')}
+            <span className="block text-[0.75rem] text-muted-foreground" style={{ fontWeight: 400 }}>
+              {lastSession ? t('today.historyLast', { date: formatDate(lastSession.date, { weekday: 'short', day: 'numeric', month: 'numeric' }) }) : t('today.historyNone')}
+            </span>
           </span>
         </Link>
       </div>
 
       <CheckInSheet open={checkIn} muscles={muscles} onClose={() => setCheckIn(false)} onDone={start} />
       <WeightSheet open={weightOpen} onClose={() => setWeightOpen(false)} />
+      <MoveSheet open={moveOpen} onClose={() => setMoveOpen(false)} />
     </div>
+  )
+}
+
+/** Mobility and cardio share one tile on "Heute"; this sheet lets you pick one. */
+function MoveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useT()
+  const row = 'glass-card rounded-[var(--radius)] p-3 flex items-center gap-3'
+  return (
+    <Sheet open={open} onClose={onClose} title={t('today.moveChoose')}>
+      <div className="flex flex-col gap-2">
+        <Link to="/mobility" className={row} style={{ textDecoration: 'none', color: 'inherit', minHeight: 56 }} data-testid="today.move.mobility">
+          <HomeIcon name="mobility" size={28} />
+          <span className="min-w-0">
+            <span className="block" style={{ fontWeight: 600 }}>{t('common.mobility')}</span>
+            <span className="block text-[0.85rem] text-muted-foreground">{t('today.mobilityHint')}</span>
+          </span>
+        </Link>
+        <Link to="/cardio" className={row} style={{ textDecoration: 'none', color: 'inherit', minHeight: 56 }} data-testid="today.move.cardio">
+          <HomeIcon name="cardio" size={28} />
+          <span className="min-w-0">
+            <span className="block" style={{ fontWeight: 600 }}>{t('common.cardio')}</span>
+            <span className="block text-[0.85rem] text-muted-foreground">{t('today.cardioHint')}</span>
+          </span>
+        </Link>
+      </div>
+    </Sheet>
   )
 }
 

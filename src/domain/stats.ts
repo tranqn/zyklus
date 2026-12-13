@@ -119,6 +119,23 @@ export function sessionMinutes(s: WorkoutSession): number | undefined {
   return Math.round((new Date(s.finishedAt).getTime() - new Date(s.startedAt).getTime()) / 60000)
 }
 
+/**
+ * Volume change in percent against the previous finished session of the same plan day
+ * (same dayKey, else same day name); undefined without such a session or without volume.
+ */
+export function volumeChange(all: WorkoutSession[], session: WorkoutSession): number | undefined {
+  const same = (x: WorkoutSession) => (session.dayKey ? x.dayKey === session.dayKey : x.dayName === session.dayName)
+  const prev = all
+    .filter((x) => x.finishedAt && x.id !== session.id && x.startedAt < session.startedAt && same(x))
+    .sort((a, b) => (a.startedAt < b.startedAt ? -1 : 1))
+    .pop()
+  if (!prev) return undefined
+  const before = sessionVolume(prev)
+  const now = sessionVolume(session)
+  if (!before || !now) return undefined
+  return Math.round(((now - before) / before) * 100)
+}
+
 /** New PRs set in this session compared with everything before it. */
 export function prsInSession(all: WorkoutSession[], session: WorkoutSession): string[] {
   const before = personalRecords(all.filter((s) => s.id !== session.id && s.date <= session.date && s.startedAt < session.startedAt))

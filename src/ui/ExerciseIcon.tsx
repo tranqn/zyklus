@@ -30,6 +30,6 @@ export function ExerciseIcon({ exerciseId, size = 24, style }: { exerciseId?: st
 }
 
 /** The icons of the quick tiles on "Heute". */
-export function HomeIcon({ name, size = 24 }: { name: 'weight' | 'mobility' | 'cardio'; size?: number }) {
+export function HomeIcon({ name, size = 24 }: { name: 'weight' | 'mobility' | 'cardio' | 'move' | 'history'; size?: number }) {
   return <Mask src={`./icons/home/${name}.svg`} size={size} />
 }
