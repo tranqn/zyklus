@@ -1,11 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { currentGroup, exerciseGroups, restAfterSet } from '../workoutFlow'
+import { currentGroup, exerciseGroups, restAfter, restAfterSet, SUPERSET_SWITCH_SEC } from '../workoutFlow'
 import type { SessionExercise, SetEntry } from '../types'
 
 const set = (done: boolean, kind: SetEntry['kind'] = 'arbeit') => ({ kind, done, targetReps: 8, targetRir: 2 }) as SetEntry
 const ex = (key: string, sets: SetEntry[], extra: Partial<SessionExercise> = {}) => ({ key, exerciseId: key, slot: 'compound', repMin: 6, repMax: 10, restSec: 90, sets, ...extra }) as SessionExercise
 
 describe('restAfterSet: the rest after a set that was checked off', () => {
+  it('every checked set starts a timer (never 0 with a rest time)', () => {
+    const a = ex('a', [set(true), set(false)], { superset: 'A', restSec: 90 })
+    const b = ex('b', [set(false), set(false)], { superset: 'A', restSec: 90 })
+    for (const [e, i] of [[a, 0], [a, 1], [b, 0], [b, 1]] as const) expect(restAfterSet([a, b], e, i)).toBeGreaterThan(0)
+  })
+  it('triset: switch after the first and the second exercise, full rest after the third', () => {
+    const a = ex('a', [set(true)], { superset: 'T', restSec: 120 })
+    const b0 = ex('b', [set(false)], { superset: 'T', restSec: 120 })
+    const c0 = ex('c', [set(false)], { superset: 'T', restSec: 120 })
+    expect(restAfter([a, b0, c0], a, 0).kind).toBe('switch')
+    const b = { ...b0, sets: [set(true)] }
+    expect(restAfter([a, b, c0], b, 0).kind).toBe('switch')
+    const c = { ...c0, sets: [set(true)] }
+    expect(restAfter([a, b, c], c, 0)).toEqual({ secs: 120, kind: 'rest' })
+  })
   it('is the rest time of the slot', () => {
     const a = ex('a', [set(true), set(false)], { restSec: 120 })
     expect(restAfterSet([a], a, 0)).toBe(120)
@@ -19,10 +34,10 @@ describe('restAfterSet: the rest after a set that was checked off', () => {
     const a = ex('a', [set(true, 'test')], { restSec: 150 })
     expect(restAfterSet([a], a, 0)).toBe(150)
   })
-  it('superset: no rest after the first exercise of the pair while the partner still has its set', () => {
+  it('superset: a short switch timer after the first exercise of the pair while the partner still has its set', () => {
     const a = ex('a', [set(true), set(false)], { superset: 'A', restSec: 90 })
     const b = ex('b', [set(false), set(false)], { superset: 'A', restSec: 90 })
-    expect(restAfterSet([a, b], a, 0)).toBe(0)
+    expect(restAfter([a, b], a, 0)).toEqual({ secs: SUPERSET_SWITCH_SEC, kind: 'switch' })
   })
   it('superset: rest after the second exercise of the pair', () => {
     const a = ex('a', [set(true), set(false)], { superset: 'A' })
@@ -43,7 +58,7 @@ describe('restAfterSet: the rest after a set that was checked off', () => {
     // A has 3 warm-ups before its first work set (index 3), B has 2 (work set 1 at index 2)
     const a = ex('a', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true), set(false)], { superset: 'A', restSec: 90 })
     const b = ex('b', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(false), set(false)], { superset: 'A' })
-    expect(restAfterSet([a, b], a, 3)).toBe(0) // B still has its first work set
+    expect(restAfterSet([a, b], a, 3)).toBe(SUPERSET_SWITCH_SEC) // B still has its first work set
     // B's first work set is done: A rests
     const b2 = ex('b', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true), set(false)], { superset: 'A' })
     expect(restAfterSet([a, b2], a, 3)).toBe(90)
@@ -52,15 +67,15 @@ describe('restAfterSet: the rest after a set that was checked off', () => {
     const a = ex('a', [set(true), set(false)], { superset: 'A', restSec: 80 })
     const b = ex('b', [set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(true, 'aufwaermen'), set(false), set(false)], { superset: 'A' })
     // raw index 0 of B is a done warm-up, but A's first work set pairs with B's first WORK set, which is open
-    expect(restAfterSet([a, b], a, 0)).toBe(0)
+    expect(restAfterSet([a, b], a, 0)).toBe(SUPERSET_SWITCH_SEC)
   })
   it('superset: a shorter partner leaves the extra sets with a rest, a longer one does not matter', () => {
     const a = ex('a', [set(true), set(true), set(true)], { superset: 'A', restSec: 60 })
     const shorter = ex('b', [set(false), set(false)], { superset: 'A' })
-    expect(restAfterSet([a, shorter], a, 1)).toBe(0)
+    expect(restAfterSet([a, shorter], a, 1)).toBe(SUPERSET_SWITCH_SEC)
     expect(restAfterSet([a, shorter], a, 2)).toBe(60)
     const longer = ex('b', [set(false), set(false), set(false), set(false)], { superset: 'A' })
-    expect(restAfterSet([a, longer], a, 2)).toBe(0)
+    expect(restAfterSet([a, longer], a, 2)).toBe(SUPERSET_SWITCH_SEC)
   })
   it('no rest without a rest time', () => {
     const a = ex('a', [set(true)], { restSec: 0 })

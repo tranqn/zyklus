@@ -9,7 +9,7 @@ import { Icon, Sheet } from '../ui/kit'
 import { confirmAction, toast } from '../ui/notify'
 import { ExerciseAnimation } from '../ui/ExerciseAnimation'
 import { ExerciseIcon } from '../ui/ExerciseIcon'
-import { currentGroup, exerciseGroups, restAfterSet } from '../domain/workoutFlow'
+import { currentGroup, exerciseGroups, restAfter, type RestKind } from '../domain/workoutFlow'
 import { t as tr, useT } from '../i18n'
 import { exerciseCues, exerciseName } from '../i18n/content/exercises'
 import { noteText, sessionDayName } from '../i18n/display'
@@ -23,7 +23,7 @@ export default function Workout() {
   const nav = useNavigate()
   const active = s.active
   const lib = useMemo(() => exerciseMap(s), [s])
-  const [rest, setRest] = useState<{ end: number; total: number } | null>(null)
+  const [rest, setRest] = useState<RestState | null>(null)
   const [info, setInfo] = useState<Exercise | null>(null)
   const [swapKey, setSwapKey] = useState<string | null>(null)
   const [finishOpen, setFinishOpen] = useState(false)
@@ -72,11 +72,12 @@ export default function Workout() {
       return
     }
     s.updateSet(se.key, idx, patch)
-    // every checked set rests (restAfterSet: the slot's rest time, 60 s after a warm-up, superset pairs rest after the second)
-    const secs = restAfterSet(active.exercises, se, idx)
+    // every checked set starts a timer (restAfter: the slot's rest time, 60 s after a warm-up, a short switch inside a
+    // superset); only the exercises shown count, so a hidden superset partner cannot swallow the rest
+    const { secs, kind } = restAfter(active.exercises.filter((e) => lib.has(e.exerciseId)), se, idx)
     if (secs > 0) {
-      setRest({ end: nowMs() + secs * 1000, total: secs })
-      announce(tr('workout.restAnnounce', { s: secs }))
+      setRest({ end: nowMs() + secs * 1000, total: secs, kind })
+      announce(tr(kind === 'switch' ? 'workout.switchAnnounce' : 'workout.restAnnounce', { s: secs }))
     }
   }
 
@@ -168,7 +169,7 @@ export default function Workout() {
     {focusOn && <FocusMode since={active.startedAt} stale={stale} groups={groups} card={card} onExit={() => setFocus(false)} />}
     {/* rest timer, its announcement and the sheets live here once, outside the page and the focus overlay, so toggling focus mode
         never remounts them (a remounted timer would fire its end beep and vibration again) */}
-    {rest && <RestTimer rest={rest} onChange={setRest} sound={s.settings.restTimerSound} vibrate={s.settings.restTimerVibrate} onEnd={() => announce(tr('workout.go'))} />}
+    {rest && <RestTimer rest={rest} onChange={setRest} onExpire={(end) => setRest((r) => (r?.end === end ? null : r))} sound={s.settings.restTimerSound} vibrate={s.settings.restTimerVibrate} onEnd={() => announce(tr('workout.go'))} />}
     <span className="sr-only" aria-live="polite" data-testid="workout.announce">
       {announced}
     </span>
@@ -547,12 +548,16 @@ function beep() {
   }
 }
 
-function RestTimer({ rest, onChange, sound, vibrate, onEnd }: { rest: { end: number; total: number }; onChange: (r: { end: number; total: number } | null) => void; sound: boolean; vibrate: boolean; onEnd?: () => void }) {
+type RestState = { end: number; total: number; kind?: RestKind }
+
+function RestTimer({ rest, onChange, onExpire, sound, vibrate, onEnd }: { rest: RestState; onChange: (r: RestState | null) => void; onExpire: (end: number) => void; sound: boolean; vibrate: boolean; onEnd?: () => void }) {
   const now = useNow(250)
   const fired = useRef(false)
   const endRef = useRef(onEnd)
+  const expireRef = useRef(onExpire)
   useEffect(() => {
     endRef.current = onEnd
+    expireRef.current = onExpire
   })
   useEffect(() => {
     fired.current = false
@@ -564,20 +569,23 @@ function RestTimer({ rest, onChange, sound, vibrate, onEnd }: { rest: { end: num
       endRef.current?.()
       if (sound) beep()
       if (vibrate && 'vibrate' in navigator) navigator.vibrate([200, 100, 200])
-      const t = window.setTimeout(() => onChange(null), 2500)
+      // close only this timer: a set checked in the meantime has started a new one, which must stay
+      const end = rest.end
+      const t = window.setTimeout(() => expireRef.current(end), 2500)
       return () => window.clearTimeout(t)
     }
-  }, [left, sound, vibrate, onChange])
+  }, [left, sound, vibrate, rest.end])
   const m = Math.floor(left / 60)
   const sec = left % 60
   return (
-    <div className="timer-bar" role="timer" aria-live="off" aria-label={tr('workout.rest')} data-testid="workout.timer">
+    <div className="timer-bar" role="timer" aria-live="off" aria-label={tr(rest.kind === 'switch' ? 'workout.switch' : 'workout.rest')} data-testid="workout.timer" data-kind={rest.kind ?? 'rest'}>
       <Icon name="timer" />
+      {rest.kind === 'switch' && <span className="text-[0.8rem]" style={{ fontWeight: 600 }}>{tr('workout.switchLabel')}</span>}
       <span className="t">{left === 0 ? tr('workout.go') : `${m}:${String(sec).padStart(2, '0')}`}</span>
       <button onClick={() => onChange({ ...rest, end: rest.end - 15000 })} aria-label={tr('workout.minus15')} data-testid="workout.timer.minus15">
         −15
       </button>
-      <button onClick={() => onChange({ end: rest.end + 15000, total: rest.total + 15 })} aria-label={tr('workout.plus15')} data-testid="workout.timer.plus15">
+      <button onClick={() => onChange({ ...rest, end: rest.end + 15000, total: rest.total + 15 })} aria-label={tr('workout.plus15')} data-testid="workout.timer.plus15">
         +15
       </button>
       <button onClick={() => onChange(null)} aria-label={tr('workout.skipRest')} data-testid="workout.timer.skip">

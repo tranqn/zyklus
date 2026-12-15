@@ -885,6 +885,15 @@ test('workout: the rest announcement is one live region, and toggling focus mode
   await expect(page.getByTestId('workout.focus')).toHaveCount(0)
   await expect(timer).toHaveAttribute('data-mark', 'same')
   expect(await page.evaluate(() => (window as unknown as { __vibrations: number }).__vibrations)).toBe(1)
+
+  // a set checked while "Los!" still shows starts a new rest that the closing of the old one must not take away
+  const third = rows.nth(2)
+  if (await third.count()) {
+    await checkSet(third)
+    await expect(timer).not.toContainText('Los')
+    await page.waitForTimeout(3000)
+    await expect(timer).toBeVisible()
+  }
 })
 
 test('workout: a forgotten session has no running clock in focus mode', async ({ page }) => {
