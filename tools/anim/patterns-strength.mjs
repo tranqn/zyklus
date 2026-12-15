@@ -880,3 +880,29 @@ export const STRENGTH = {
   },
   // @@VARIANTS@@
 }
+
+// ---- equipment variants (12/2026): the motion of an existing pattern with other equipment ----
+const variant = (base, label, props, extra = {}) => ({ ...STRENGTH[base], label, props, ...extra })
+const BRIDGE_UP = { torso: 233, chest: 255 }
+const bridgeSingle = ({ torso, chest }, leg) => ({
+  torso, chest, armN: [92, 90], armF: [92, 90], legN: feet(244), legF: [leg, leg, leg - 70],
+  root: { by: 'hip', at: hipFromShoulder2(86, 304, torso, chest) },
+})
+Object.assign(STRENGTH, {
+  glute_bridge_single: {
+    label: 'Einbeinige Glute Bridge',
+    phases: [
+      { pose: bridgeSingle({ torso: 270, chest: 270 }, 40), hold: 0.2, move: 0.9 },
+      { pose: bridgeSingle(BRIDGE_UP, 52), hold: 0.4, move: 0.9 },
+    ],
+  },
+  curl_barbell: variant('curl', 'Bizepscurl (Langhantel)', [{ type: 'plate', d: 40 }]),
+  curl_cable: variant('curl', 'Bizepscurl am Kabel', [{ type: 'block', x: 300, y: 250, w: 14, h: 150 }, { type: 'cable', at: [294, 312], to: 'handN' }, { type: 'handle' }]),
+  curl_band: variant('curl', 'Bizepscurl mit Band', [{ type: 'band', at: 'ankleN', to: 'handN' }, { type: 'band', at: 'ankleF', to: 'handF' }, { type: 'handle' }]),
+  incline_press_db: variant('incline_press', 'Schrägbankdrücken (Kurzhanteln)', [{ type: 'cable', at: [187, 261], to: [73, 195] }, { type: 'bench', x: 196, y: 262, w: 70 }, { type: 'dumbbells' }]),
+  incline_press_machine: variant('incline_press', 'Schrägbank-Brustpresse (Maschine)', [{ type: 'cable', at: [187, 261], to: [73, 195] }, { type: 'bench', x: 196, y: 262, w: 70 }, { type: 'block', x: 64, y: 230, w: 14, h: 160 }, { type: 'cable', at: [70, 170], to: 'handN' }, { type: 'handle' }]),
+  shoulder_press_machine: variant('shoulder_press', 'Schulterpresse (Maschine)', [{ type: 'bench', x: 168, y: 268, w: 70 }, { type: 'block', x: 132, y: 200, w: 16, h: 150 }, { type: 'cable', at: [128, 150], to: 'handN' }, { type: 'handle' }]),
+  row_seated_band: variant('row_seated', 'Rudern mit Band (sitzend)', [{ type: 'block', x: 132, y: 300, w: 64, h: 16 }, { type: 'band', at: 'ankleN', to: 'handN' }, { type: 'handle' }]),
+  triceps_pushdown_band: variant('triceps_pushdown', 'Trizepsdrücken mit Band', [{ type: 'block', x: 226, y: 14, w: 90, h: 14 }, { type: 'band', at: [226, 20], to: 'handN' }, { type: 'handle' }]),
+  fly_front_band: variant('fly_front', 'Fliegende mit Band (Frontansicht)', [{ type: 'block', x: 60, y: 230, w: 14, h: 180 }, { type: 'block', x: 300, y: 230, w: 14, h: 180 }, { type: 'band', at: [294, 170], to: 'handN', front: true }, { type: 'band', at: [66, 170], to: 'handF', front: true }, { type: 'handle' }]),
+})

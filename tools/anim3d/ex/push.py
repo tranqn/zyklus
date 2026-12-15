@@ -400,4 +400,89 @@ EXERCISES = {
             {"pose": {**_FLY_STAND, "hands": hands(0.551, -0.458, 1.315)}, "hold": 0, "move": 0.6},
         ],
     },
+    # ---- equipment variants (12/2026) ----
+    "incline_press_db": {
+        "label": "Schrägbankdrücken (Kurzhanteln)",
+        "muscles": ["pecs", "delts", "triceps"],
+        "camera": {"az": 62, "el": 16},
+        # same bench and lean as incline_press; the dumbbells start wide beside the chest and meet above it
+        "props": [{"type": "dumbbells", "hands": "both"}, {"type": "bench", "center": (0, 0, 0.4), "dims": (0.3, 1.4, 0.1), "incline": 30, "hinge_y": -0.21}],
+        "hints": {"elbow": (0.8, 0.6, 0.1)},
+        "phases": [
+            {"pose": {"pelvis": {"at": (0, -0.252, 0.572), "rot": (-60, 0, 0)}, "feet": feet(0.24, y=-0.72, follow_body=False), "hands": hands(0.16, 0.1, 1.31)}, "hold": 0.3, "move": 1.3},
+            {"pose": {"pelvis": {"at": (0, -0.252, 0.572), "rot": (-60, 0, 0)}, "feet": feet(0.24, y=-0.72, follow_body=False), "hands": hands(0.32, 0.0, 0.95)}, "hold": 0.1, "move": 1.0},
+        ],
+    },
+    "incline_press_machine": {
+        "label": "Schrägbank-Brustpresse (Maschine)",
+        "muscles": ["pecs", "delts", "triceps"],
+        "camera": {"az": 62, "el": 16},
+        # incline seat; two lever arms swing from pivots low behind the backrest up to the handles
+        "props": [
+            {"type": "bench", "center": (0, 0, 0.4), "dims": (0.3, 1.4, 0.1), "incline": 30, "hinge_y": -0.21},
+            {"type": "box", "center": (0, 0.62, 0.55), "dims": (0.9, 0.12, 0.12), "mat": "gear"},
+            {"type": "handle", "hands": "both"},
+            {"type": "lever", "a": (0.42, 0.62, 0.55), "b": "wrist.L"},
+            {"type": "lever", "a": (-0.42, 0.62, 0.55), "b": "wrist.R"},
+        ],
+        "hints": {"elbow": (0.7, 0.7, 0.1)},
+        "phases": [
+            {"pose": {"pelvis": {"at": (0, -0.252, 0.572), "rot": (-60, 0, 0)}, "feet": feet(0.24, y=-0.72, follow_body=False), "hands": hands(0.22, 0.1, 1.31)}, "hold": 0.3, "move": 1.2},
+            {"pose": {"pelvis": {"at": (0, -0.252, 0.572), "rot": (-60, 0, 0)}, "feet": feet(0.24, y=-0.72, follow_body=False), "hands": hands(0.3, 0.0, 0.96)}, "hold": 0.1, "move": 1.0},
+        ],
+    },
+    "shoulder_press_machine": {
+        "label": "Schulterpresse (Maschine)",
+        "muscles": ["delts", "triceps"],
+        "camera": {"az": 32, "el": 10},
+        # upright machine seat, handles from shoulder height to overhead; the levers pivot behind the back pad
+        "props": [
+            *_MACHINE_SEAT,
+            {"type": "box", "center": (0, 0.36, 1.62), "dims": (0.9, 0.1, 0.1), "mat": "gear"},
+            {"type": "handle", "hands": "both"},
+            {"type": "lever", "a": (0.42, 0.36, 1.62), "b": "wrist.L"},
+            {"type": "lever", "a": (-0.42, 0.36, 1.62), "b": "wrist.R"},
+        ],
+        "hints": {"elbow": (0.9, 0.2, -0.4)},
+        "phases": [
+            {"pose": {**_SEATED, "hands": hands(0.32, 0.02, 1.24)}, "hold": 0.2, "move": 1.0},
+            {"pose": {**_SEATED, "hands": hands(0.22, 0.0, 1.5)}, "hold": 0.25, "move": 1.1},
+        ],
+    },
+    "triceps_pushdown_band": {
+        "label": "Trizepsdrücken mit Band",
+        "muscles": ["triceps"],
+        "camera": {"az": 62, "el": 8},
+        # band looped over a bar above the door frame, same stance and path as the cable pushdown
+        "props": [
+            {"type": "pullup_bar", "at": (0, -0.5, 2.1), "length": 1.0},
+            {"type": "handle", "hands": "both"},
+            {"type": "band", "a": (0.04, -0.5, 2.1), "b": "wrist.L"},
+            {"type": "band", "a": (-0.04, -0.5, 2.1), "b": "wrist.R"},
+        ],
+        "phases": [
+            {"pose": {"pelvis": {"at": (0, 0.05, 0.95), "rot": (8, 0, 0)}, "feet": feet(0.12, y=0.05), "hands": {"L": (0.1, -0.23, 1.2), "R": (-0.1, -0.23, 1.2)}}, "hold": 0.2, "move": 0.9},
+            {"pose": {"pelvis": {"at": (0, 0.05, 0.95), "rot": (8, 0, 0)}, "feet": feet(0.12, y=0.05), "hands": {"L": (0.12, -0.08, 0.88), "R": (-0.12, -0.08, 0.88)}}, "hold": 0.3, "move": 1.0},
+        ],
+    },
+    "fly_front_band": {
+        "label": "Fliegende mit Band",
+        "muscles": ["pecs", "delts"],
+        "camera": {"az": 20, "el": 12},
+        # bands anchored on two posts behind the body at chest height, same arc as the cable crossover
+        "props": [
+            {"type": "box", "center": (0.85, 0.35, 0.8), "dims": (0.08, 0.08, 1.6), "mat": "gear"},
+            {"type": "box", "center": (-0.85, 0.35, 0.8), "dims": (0.08, 0.08, 1.6), "mat": "gear"},
+            {"type": "handle", "hands": "both"},
+            {"type": "band", "a": (0.81, 0.35, 1.32), "b": "wrist.L"},
+            {"type": "band", "a": (-0.81, 0.35, 1.32), "b": "wrist.R"},
+        ],
+        "hints": {"elbow": (0.5, 0.0, -0.8)},
+        "phases": [
+            {"pose": {**_FLY_STAND, "hands": hands(0.712, 0.022, 1.315)}, "hold": 0.2, "move": 0.55},
+            {"pose": {**_FLY_STAND, "hands": hands(0.551, -0.458, 1.315)}, "hold": 0, "move": 0.55},
+            {"pose": {**_FLY_STAND, "hands": hands(0.062, -0.584, 1.315)}, "hold": 0.3, "move": 0.6},
+            {"pose": {**_FLY_STAND, "hands": hands(0.551, -0.458, 1.315)}, "hold": 0, "move": 0.6},
+        ],
+    },
 }

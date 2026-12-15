@@ -105,6 +105,22 @@ def _bridge(k, ay=-0.36):
             "feet": feet(0.12, y=ay, z=0.085 if ay > -0.5 else 0.075, yaw=6, pitch=0 if ay > -0.5 else -30), "hands": hands(0.27, S0[0] - 0.52, 0.04), "hands_flat": True}
 
 
+def _bridge_single(k):
+    """Single-leg glute bridge: the left foot pushes, the right leg stays straight in line with the left thigh
+    (knees level), so it rises with the hips. Thigh 0.42 + shin 0.415 m; the knee comes from the two-bone IK."""
+    p = _bridge(k)
+    pel, lean = p["pelvis"]["at"][1:], p["pelvis"]["rot"][0]
+    hy, hz = carry(pel, lean, (0, 0.92))
+    ay, az = -0.36, 0.085
+    d = math.hypot(ay - hy, az - hz)
+    ang = math.atan2(az - hz, ay - hy) - math.acos((0.42 ** 2 + d * d - 0.415 ** 2) / (2 * 0.42 * d))
+    uy, uz = math.cos(ang), math.sin(ang)
+    p["feet"] = {"L": {"at": (0.1, ay, az), "yaw": 6},
+                 "R": {"at": (-0.1, round(hy + 0.835 * uy, 4), round(hz + 0.835 * uz, 4)), "follow_body": False,
+                       "pitch": round(-math.degrees(math.atan2(uz, -uy)))}}
+    return p
+
+
 def _bulg(k, extra=None):
     """Bulgarian split squat, k = 0 standing, 1 bottom. Rear foot (R) instep on the bench, front foot (L) on the floor."""
     extra = extra or {}
@@ -436,6 +452,16 @@ EXERCISES = {
         "phases": [
             {"pose": _bridge(0), "hold": 0.2, "move": 0.8},
             {"pose": _bridge(1), "hold": 0.4, "move": 0.8},
+        ],
+    },
+    "glute_bridge_single": {
+        "label": "Einbeinige Glute Bridge",
+        "muscles": ["glutes", "hamstrings"],
+        "camera": {"az": 72, "el": 12},
+        "hints": {"knee": (0.15, -1, 0.3), "elbow": (1, 0, 0)},
+        "phases": [
+            {"pose": _bridge_single(0), "hold": 0.2, "move": 0.9},
+            {"pose": _bridge_single(1), "hold": 0.4, "move": 0.9},
         ],
     },
     "bulgarian": {

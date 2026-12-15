@@ -350,5 +350,45 @@
  "deep_squat_shift": {
   "duration": 4.8,
   "label": "Tiefe Hocke mit Gewichtsverlagerung (Frontansicht)"
+ },
+ "glute_bridge_single": {
+  "duration": 2.4,
+  "label": "Einbeinige Glute Bridge"
+ },
+ "curl_barbell": {
+  "duration": 2.5,
+  "label": "Bizepscurl (Langhantel)"
+ },
+ "curl_cable": {
+  "duration": 2.5,
+  "label": "Bizepscurl am Kabel"
+ },
+ "curl_band": {
+  "duration": 2.5,
+  "label": "Bizepscurl mit Band"
+ },
+ "incline_press_db": {
+  "duration": 2.5,
+  "label": "Schrägbankdrücken (Kurzhanteln)"
+ },
+ "incline_press_machine": {
+  "duration": 2.5,
+  "label": "Schrägbank-Brustpresse (Maschine)"
+ },
+ "shoulder_press_machine": {
+  "duration": 2.53,
+  "label": "Schulterpresse (Maschine)"
+ },
+ "row_seated_band": {
+  "duration": 2.43,
+  "label": "Rudern mit Band (sitzend)"
+ },
+ "triceps_pushdown_band": {
+  "duration": 2.33,
+  "label": "Trizepsdrücken mit Band"
+ },
+ "fly_front_band": {
+  "duration": 2.7,
+  "label": "Fliegende mit Band (Frontansicht)"
  }
 }

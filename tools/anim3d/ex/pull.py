@@ -623,4 +623,56 @@ EXERCISES = {
             {"pose": _flag(55, True), "hold": 0, "move": 0.6},
         ],
     },
+    # ---- equipment variants (12/2026) ----
+    "curl_barbell": {
+        "label": "Bizepscurl (Langhantel)",
+        "muscles": ["biceps"],
+        "camera": {"az": 55, "el": 8},
+        "props": [{"type": "barbell", "length": 1.4}],
+        "grip": {"prop": "bar", "dx": 0.2},
+        "phases": [
+            {"pose": {**_STAND, "bar": (0, -0.12, 0.86)}, "hold": 0.25, "move": 1.0},
+            {"pose": {**_STAND, "bar": (0, -0.17, 1.32)}, "hold": 0.15, "move": 1.1},
+        ],
+    },
+    "curl_cable": {
+        "label": "Bizepscurl am Kabel",
+        "muscles": ["biceps"],
+        "camera": {"az": 55, "el": 8},
+        # facing a low pulley, straight bar handle
+        "props": [{"type": "pulley", "name": "pulley", "at": (0, -0.55, 0.2), "height": 0.4}, {"type": "handle", "hands": "both"}, {"type": "cable", "a": "prop:pulley", "b": "hands"}],
+        "phases": [
+            {"pose": {**_STAND, "hands": hands(0.17, -0.02, 0.875)}, "hold": 0.25, "move": 1.0},
+            {"pose": {**_STAND, "hands": hands(0.17, -0.14, 1.34)}, "hold": 0.15, "move": 1.1},
+        ],
+    },
+    "curl_band": {
+        "label": "Bizepscurl mit Band",
+        "muscles": ["biceps"],
+        "camera": {"az": 55, "el": 8},
+        # standing on the band, one handle per hand
+        "props": [{"type": "handle", "hands": "both"}, {"type": "band", "a": (0.12, -0.05, 0.03), "b": "wrist.L"}, {"type": "band", "a": (-0.12, -0.05, 0.03), "b": "wrist.R"}],
+        "phases": [
+            {"pose": {**_STAND, "hands": hands(0.2, 0.0, 0.875)}, "hold": 0.25, "move": 1.0},
+            {"pose": {**_STAND, "hands": hands(0.2, -0.13, 1.34)}, "hold": 0.15, "move": 1.1},
+        ],
+    },
+    "row_seated_band": {
+        "label": "Rudern mit Band (sitzend)",
+        "muscles": ["upper_back", "lats", "biceps"],
+        "camera": {"az": 70, "el": 10},
+        # sitting on the floor, legs almost straight, heels down; the band loops around both feet
+        "props": [
+            {"type": "handle", "hands": "both"},
+            {"type": "band", "a": "ankle.L", "b": "wrist.L"},
+            {"type": "band", "a": "ankle.R", "b": "wrist.R"},
+        ],
+        "hints": {"elbow": (0.4, 1.0, -0.2), "knee": (0.1, -0.3, 1.0)},
+        "phases": [
+            {"pose": {"pelvis": {"at": (0, 0.05, 0.14), "rot": (14, 0, 0)}, "feet": feet(0.13, y=-0.74, z=0.09, pitch=-60), "hands": hands(0.1, -0.58, 0.46)}, "hold": 0.25, "move": 0.5},
+            {"pose": {"pelvis": {"at": (0, 0.05, 0.14), "rot": (6, 0, 0)}, "feet": feet(0.13, y=-0.74, z=0.09, pitch=-60), "hands": hands(0.1, -0.38, 0.4)}, "hold": 0, "move": 0.5},
+            {"pose": {"pelvis": {"at": (0, 0.05, 0.14), "rot": (-4, 0, 0)}, "chest": (-6, 0, 0), "feet": feet(0.13, y=-0.74, z=0.09, pitch=-60), "hands": hands(0.1, -0.16, 0.36)}, "hold": 0.35, "move": 0.5},
+            {"pose": {"pelvis": {"at": (0, 0.05, 0.14), "rot": (6, 0, 0)}, "feet": feet(0.13, y=-0.74, z=0.09, pitch=-60), "hands": hands(0.1, -0.38, 0.4)}, "hold": 0, "move": 0.7},
+        ],
+    },
 }
