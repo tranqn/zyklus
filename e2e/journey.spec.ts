@@ -759,6 +759,19 @@ test('more: vacation and sick mode, knowledge page, every setting', async ({ pag
   await page.getByRole('radio', { name: 'System' }).click()
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/)
 
+  // colour theme (Farbwelt): stored on the device, survives a reload, Aurora removes the attribute
+  for (const palette of ['spielplatz', 'glut', 'rubin'] as const) {
+    await page.getByTestId(`settings.palette.${palette}`).click()
+    await expect(page.locator('html')).toHaveAttribute('data-palette', palette)
+    await expect(page.getByTestId(`settings.palette.${palette}`)).toHaveAttribute('aria-pressed', 'true')
+    await audit(page, 'einstellungen', ux(info.project.name))
+  }
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'rubin')
+  await expect(page.getByTestId('settings.palette.rubin')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTestId('settings.palette.aurora').click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.+/)
+
   await page.getByRole('radio', { name: 'English' }).click()
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
   await page.getByRole('radio', { name: 'Deutsch' }).click()

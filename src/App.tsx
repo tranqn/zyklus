@@ -97,7 +97,7 @@ function Shell() {
       {!hideNav && (
         <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3.5 pb-[max(12px,var(--safe-b))]" aria-label={t('shell.nav.main')}>
           {/* floating liquid-glass capsule; the active tab is a glass drop inside it */}
-          <div className="glass-lens glass-refract pointer-events-auto mx-auto grid h-16 max-w-[500px] grid-cols-5 gap-0.5 rounded-full p-1.5 [--glass-glow:0_18px_40px_-16px_rgb(0_0_0/0.3)] [--lens-a:34%] [--lens-blur:10px] [--lens-w:18px]">
+          <div data-tabbar className="glass-lens glass-refract pointer-events-auto mx-auto grid h-16 max-w-[500px] grid-cols-5 gap-0.5 rounded-full p-1.5 [--glass-glow:0_18px_40px_-16px_rgb(0_0_0/0.3)] [--lens-a:34%] [--lens-blur:10px] [--lens-w:18px]">
             {TABS.map((tab) => (
               <NavLink
                 key={tab.to}

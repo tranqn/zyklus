@@ -207,6 +207,7 @@ export const TEST_IDS: TestId[] = [
     ['settings.sound', 'rest timer sound switch'],
     ['settings.vibrate', 'rest timer vibration switch'],
     ['settings.theme', 'appearance (segmented); options settings.theme.auto, .light, .dark'],
+    ['settings.palette.<palette>', 'colour theme (Farbwelt) choice: aurora, spielplatz, glut, rubin; aria-pressed on the active one; stored on the device'],
     ['settings.backup', 'download backup'],
     ['settings.restore', 'restore backup'],
     ['settings.stash.restore', 'restore previous device data', true],

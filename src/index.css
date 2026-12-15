@@ -6,6 +6,7 @@
 @import 'tw-animate-css';
 @import './styles/glass.css';
 @import './styles/app.css';
+@import './styles/palettes.css';
 
 /* dark mode follows the system unless the user picked light or dark (data-theme, see More.tsx) */
 @custom-variant dark {

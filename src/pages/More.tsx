@@ -9,6 +9,7 @@ import { canRestoreStash, readStashes, removeStash, stashKey, useSync } from '..
 import { t as tr, tk as tkr, tx, useT, weekdaysShort } from '../i18n'
 import { exerciseName } from '../i18n/content/exercises'
 import { LanguagePicker } from '../ui/LanguagePicker'
+import { applyPalette, PALETTES, storedPalette, SWATCH, type Palette } from '../ui/palette'
 import { useFlames } from '../ui/useFlames'
 import { GYM_EQUIPMENT, HOME_EQUIPMENT_CHOICES } from '../domain/exercises'
 import { targets, tdee } from '../domain/nutrition'
@@ -512,6 +513,7 @@ export function SettingsPage() {
             ]}
           />
         </div>
+        <PalettePicker />
       </Card>
 
       <Card className="flex flex-col gap-2">
@@ -578,5 +580,40 @@ export function Knowledge() {
       ))}
       <p className="text-xs text-muted-foreground">{tr('more.knowledge.disclaimer')}</p>
     </SubPage>
+  )
+}
+
+/** "Farbwelt": the colour theme, on top of light/dark; stored on the device. */
+function PalettePicker() {
+  const [palette, setPalette] = useState<Palette>(storedPalette)
+  return (
+    <div className="flex flex-col gap-2" role="group" aria-labelledby="palette-label">
+      <span id="palette-label" className="text-[0.85rem] font-semibold text-muted-foreground">{tr('more.settings.palette')}</span>
+      <div className="grid grid-cols-2 gap-2">
+        {PALETTES.map((p) => (
+          <Button
+            key={p}
+            variant="option"
+            aria-pressed={palette === p}
+            data-testid={`settings.palette.${p}`}
+            className="flex-col items-start gap-2 p-3"
+            onClick={() => {
+              setPalette(p)
+              applyPalette(p)
+            }}
+          >
+            <span aria-hidden="true" className="flex" style={{ gap: 4 }}>
+              {SWATCH[p].map((c) => (
+                <span key={c} style={{ width: 18, height: 18, borderRadius: 999, background: c, boxShadow: 'inset 0 0 0 1.5px rgb(0 0 0 / 0.12)' }} />
+              ))}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-semibold">{tkr(`more.settings.paletteName.${p}`)}</span>
+              <span className="block text-[0.8rem] text-muted-foreground leading-snug">{tkr(`more.settings.paletteHint.${p}`)}</span>
+            </span>
+          </Button>
+        ))}
+      </div>
+    </div>
   )
 }
