@@ -299,7 +299,8 @@ function SlotEditor({ edit, onClose }: { edit: { day: PlanDay; slot: PlanSlot } 
         <Button variant="ghost"
           className="w-full whitespace-normal text-center leading-tight py-2.5"
           onClick={() => {
-            s.updateSettings({ excludedExercises: [...s.settings.excludedExercises, live.exerciseId] })
+            // once is enough: a second tap must not store the id twice
+            if (!s.settings.excludedExercises.includes(live.exerciseId)) s.updateSettings({ excludedExercises: [...s.settings.excludedExercises, live.exerciseId] })
             toast(tr('plan.excluded'))
           }}
         >

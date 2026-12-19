@@ -57,7 +57,7 @@ export default function Workout() {
   const onSetDone = (se: SessionExercise, idx: number) => {
     const set = se.sets[idx]
     if (set.done) {
-      s.updateSet(se.key, idx, { done: false })
+      s.updateSet(se.key, idx, { done: false }, active.id)
       return
     }
     const patch: Partial<SetEntry> = {
@@ -71,7 +71,9 @@ export default function Workout() {
       toast(tr('workout.weightFirst'))
       return
     }
-    s.updateSet(se.key, idx, patch)
+    s.updateSet(se.key, idx, patch, active.id)
+    // a pull replaced the session in between: the set was not checked, so no timer either
+    if (useStore.getState().active?.id !== active.id) return
     // every checked set starts a timer (restAfter: the slot's rest time, 60 s after a warm-up, a short switch inside a
     // superset); only the exercises shown count, so a hidden superset partner cannot swallow the rest
     const { secs, kind } = restAfter(active.exercises.filter((e) => lib.has(e.exerciseId)), se, idx)
@@ -92,9 +94,9 @@ export default function Workout() {
         onInfo={() => setInfo(ex)}
         onSwap={() => setSwapKey(se.key)}
         onDone={(i) => onSetDone(se, i)}
-        onChange={(i, patch) => s.updateSet(se.key, i, patch)}
-        onAdd={() => s.addSet(se.key)}
-        onRemove={(i) => s.removeSet(se.key, i)}
+        onChange={(i, patch) => s.updateSet(se.key, i, patch, active.id)}
+        onAdd={() => s.addSet(se.key, active.id)}
+        onRemove={(i) => s.removeSet(se.key, i, active.id)}
       />
     )
   }

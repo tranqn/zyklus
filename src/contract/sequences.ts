@@ -144,6 +144,20 @@ function definitions(): Record<string, SequenceDef> {
         { now: at(70), action: 'deleteSession', args: (s) => [s.sessions[0].id] },
       ],
     },
+    'set-session': {
+      description: 'Set changes carry the id of the session the page showed: with a matching id they apply, with another id (a pull replaced the session in between) nothing changes and nothing is stamped; without an id they apply as before.',
+      steps: [
+        { now: at(0), action: 'completeOnboarding', args: [profile()] },
+        { now: at(5), action: 'startSession', args: (s) => [buildSession({ meso: s.meso!, day: s.meso!.days[0], week: 0, level: 'fortgeschritten', library: LIB, history: s.sessions, warmupSets: false })] },
+        { now: at(6), action: 'updateSet', note: 'matching session id: applies', args: (s) => [s.active!.exercises[0].key, 0, { weight: 40, reps: 10, rir: 2, done: true }, s.active!.id] },
+        { now: at(7), action: 'updateSet', note: 'another session id: nothing changes', args: (s) => [s.active!.exercises[0].key, 1, { weight: 40, reps: 10, rir: 2, done: true }, 'other-session'] },
+        { now: at(8), action: 'addSet', note: 'another session id: nothing changes', args: (s) => [s.active!.exercises[0].key, 'other-session'] },
+        { now: at(9), action: 'removeSet', note: 'another session id: nothing changes', args: (s) => [s.active!.exercises[0].key, 0, 'other-session'] },
+        { now: at(10), action: 'addSet', note: 'matching session id: applies', args: (s) => [s.active!.exercises[0].key, s.active!.id] },
+        { now: at(11), action: 'removeSet', note: 'matching session id: applies', args: (s) => [s.active!.exercises[0].key, s.active!.exercises[0].sets.length - 1, s.active!.id] },
+        { now: at(12), action: 'updateSet', note: 'without an id (older callers): applies', args: (s) => [s.active!.exercises[0].key, 1, { weight: 40, reps: 9, rir: 1, done: true }] },
+      ],
+    },
     deletes: {
       description: 'Deletes leave tombstones (collection:id) at max(now, item stamp + 1); re-adding a date-keyed entry stamps it above its tombstone.',
       steps: [

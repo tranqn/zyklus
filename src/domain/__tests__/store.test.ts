@@ -204,3 +204,33 @@ describe('store: own foods', () => {
     expect(useStore.getState().foods[0].per100.kcal).toBe(1)
   })
 })
+
+describe('store: set changes are bound to the session the page showed', () => {
+  beforeEach(() => useStore.getState().reset())
+
+  const session = (id: string) => ({
+    id,
+    date: today(),
+    startedAt: new Date().toISOString(),
+    dayId: 'd1',
+    dayName: 'Tag 1',
+    week: 0,
+    exercises: [{ key: 'k1', exerciseId: 'bankdruecken-lh', slot: 'brust_compound' as const, repMin: 8, repMax: 12, restSec: 90, sets: [{ kind: 'arbeit' as const, targetReps: 10, targetRir: 2, done: false }, { kind: 'arbeit' as const, targetReps: 10, targetRir: 2, done: false }] }],
+  })
+
+  it('applies with the id of the active session and without an id', () => {
+    useStore.getState().startSession(session('a') as never)
+    useStore.getState().updateSet('k1', 0, { done: true, reps: 10 }, 'a')
+    useStore.getState().updateSet('k1', 1, { done: true, reps: 9 })
+    expect(useStore.getState().active!.exercises[0].sets.map((x) => x.done)).toEqual([true, true])
+  })
+
+  it('changes nothing when a pull replaced the session in between', () => {
+    useStore.getState().startSession(session('b') as never)
+    const before = useStore.getState().active
+    useStore.getState().updateSet('k1', 0, { done: true }, 'a')
+    useStore.getState().addSet('k1', 'a')
+    useStore.getState().removeSet('k1', 0, 'a')
+    expect(useStore.getState().active).toBe(before)
+  })
+})

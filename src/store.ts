@@ -83,9 +83,10 @@ interface Actions {
   completeOnboarding(p: Profile): void
   updateProfile(p: Partial<Profile>, regenerate?: boolean): void
   startSession(s: WorkoutSession): void
-  updateSet(exKey: string, setIdx: number, patch: Partial<SetEntry>): void
-  addSet(exKey: string): void
-  removeSet(exKey: string, setIdx: number): void
+  /** With `sessionId`, the change only applies while that session is still the active one (a pull may have replaced it). */
+  updateSet(exKey: string, setIdx: number, patch: Partial<SetEntry>, sessionId?: string): void
+  addSet(exKey: string, sessionId?: string): void
+  removeSet(exKey: string, setIdx: number, sessionId?: string): void
   swapExercise(exKey: string, exerciseId: string, permanent: boolean): void
   finishSession(rating?: number, notes?: string): void
   discardSession(): void
@@ -189,8 +190,10 @@ function unbooked<T extends Partial<FoodEntry>>(f: T): T {
   return out
 }
 
-function mapActive(s: State, exKey: string, fn: (sets: SetEntry[]) => SetEntry[]): Partial<State> {
+function mapActive(s: State, exKey: string, fn: (sets: SetEntry[]) => SetEntry[], sessionId?: string): Partial<State> {
   if (!s.active) return {}
+  // the page acted on a session that is no longer the active one (a pull replaced it): change nothing
+  if (sessionId !== undefined && s.active.id !== sessionId) return {}
   return {
     active: {
       ...s.active,
@@ -233,9 +236,9 @@ export const useStore = create<State & Actions>()(
         set({ active: session })
       },
 
-      updateSet(exKey, setIdx, patch) {
+      updateSet(exKey, setIdx, patch, sessionId) {
         set((s) => {
-          const next = mapActive(s, exKey, (sets) => sets.map((x, i) => (i === setIdx ? { ...x, ...patch } : x)))
+          const next = mapActive(s, exKey, (sets) => sets.map((x, i) => (i === setIdx ? { ...x, ...patch } : x)), sessionId)
           // a finished test set calibrates the remaining sets
           const active = next.active
           if (active && patch.done) {
@@ -249,17 +252,17 @@ export const useStore = create<State & Actions>()(
         })
       },
 
-      addSet(exKey) {
+      addSet(exKey, sessionId) {
         set((s) =>
           mapActive(s, exKey, (sets) => {
             const last = [...sets].reverse().find((x) => x.kind !== 'aufwaermen') ?? sets[sets.length - 1]
             return [...sets, { ...last, kind: 'arbeit', done: false, weight: undefined, reps: undefined, rir: undefined }]
-          }),
+          }, sessionId),
         )
       },
 
-      removeSet(exKey, setIdx) {
-        set((s) => mapActive(s, exKey, (sets) => sets.filter((_, i) => i !== setIdx)))
+      removeSet(exKey, setIdx, sessionId) {
+        set((s) => mapActive(s, exKey, (sets) => sets.filter((_, i) => i !== setIdx), sessionId))
       },
 
       swapExercise(exKey, exerciseId, permanent) {

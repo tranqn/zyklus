@@ -560,6 +560,8 @@ test('plan: slot editor, add from the library, own exercise, exclude, regenerate
   await slots.nth(1).locator('button').first().click()
   await sheet.getByRole('button', { name: 'Übung künftig ausschließen' }).click()
   await toast(page, 'Wird bei neuen Plänen nicht mehr verwendet')
+  // a second tap does not store it twice (one chip in the settings below)
+  await sheet.getByRole('button', { name: 'Übung künftig ausschließen' }).click()
   await sheet.getByRole('button', { name: 'Aus dieser Einheit entfernen' }).click()
   await expect(sheet).toBeHidden()
   await expect(slots).toHaveCount(before.length - 1)
@@ -587,7 +589,7 @@ test('plan: slot editor, add from the library, own exercise, exclude, regenerate
   await expect(page.getByText('Ausgeschlossene Übungen')).toBeVisible()
   // the exercise that was excluded is the one that replaced the first, now second
   const chip = page.getByRole('button', { name: after[1].trim() })
-  await expect(chip).toBeVisible()
+  await expect(chip).toHaveCount(1)
   await chip.click()
   await expect(page.getByText('Ausgeschlossene Übungen')).toHaveCount(0)
 
